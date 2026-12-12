@@ -1,4 +1,6 @@
 """Pestaña "Historial de cambios": quién cambió qué y cuándo, legible, paginada, aislada y sin campos internos."""
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -66,6 +68,16 @@ class ChangesTabTests(TestCase):
         entries = patient_changes(self.patient)
         self.assertEqual([e.action for e in entries[:2]], ['restored', 'archived'])
         self.assertEqual(entries[1].changes[0].new, 'Alta')
+
+    def test_same_timestamp_keeps_chronological_order(self):
+        from unittest import mock
+        frozen = self.patient.created_at + timedelta(days=1)
+        with mock.patch('simple_history.models.timezone.now', return_value=frozen):
+            self.patient.archived_at, self.patient.archive_reason = frozen, 'Alta'
+            self.patient.save()
+            self.patient.archived_at, self.patient.archive_reason = None, ''
+            self.patient.save()
+        self.assertEqual([e.action for e in patient_changes(self.patient)[:2]], ['restored', 'archived'])
 
     def test_never_shows_internal_fields_paths_or_hashes(self):
         self.patient.photo = 'patient_photos/secreto-interno.jpg'

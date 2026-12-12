@@ -4,7 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
-from csp.constants import NONE, SELF
+from csp.constants import NONCE, NONE, SELF
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,6 +38,25 @@ DEBUG = env_bool('DEBUG')
 # /admin/ solo existe si se pide explícitamente (T16): no hay modelos registrados y es superficie de ataque.
 ADMIN_ENABLED = env_bool('ADMIN_ENABLED')
 
+# URL pública del sitio, sin barra final (p. ej. https://sigmundfiles.onrender.com). La usan canonical,
+# Open Graph, robots.txt y sitemap.xml. Al cambiar de dominio basta con cambiar esta variable.
+SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
+if SITE_URL and not SITE_URL.startswith(('https://', 'http://')):
+    raise ImproperlyConfigured('SITE_URL debe empezar con https:// (p. ej. https://sigmundfiles.onrender.com).')
+# Dominio propio: con True, cualquier otro host (p. ej. *.onrender.com) redirige con 301 a SITE_URL.
+# Apagado por defecto; ver docs/DOMINIO.md. /healthz queda fuera de la redirección.
+CANONICAL_HOST_REDIRECT = env_bool('CANONICAL_HOST_REDIRECT')
+if CANONICAL_HOST_REDIRECT and not SITE_URL:
+    raise ImproperlyConfigured('CANONICAL_HOST_REDIRECT=True requiere SITE_URL.')
+
+# Códigos de verificación de buscadores (opcionales). Si existen, la landing imprime su meta tag.
+GOOGLE_SITE_VERIFICATION = os.environ.get('GOOGLE_SITE_VERIFICATION', '').strip()
+BING_SITE_VERIFICATION = os.environ.get('BING_SITE_VERIFICATION', '').strip()
+if RUNNING_TESTS:
+    SITE_URL = 'https://sitio.example.test'
+    GOOGLE_SITE_VERIFICATION = BING_SITE_VERIFICATION = ''
+    CANONICAL_HOST_REDIRECT = False  # nunca la del .env: las pruebas no dependen del entorno
+
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
@@ -61,13 +80,21 @@ INSTALLED_APPS = [
     'csp',
     'accounts',
     'patients',
+    'seo',
+    'django.contrib.sitemaps',
 ]
 
 MIDDLEWARE = [
+    # Primero: /healthz responde 200 sin validar host, sin HTTPS forzado y sin base de datos.
+    'seo.middleware.HealthCheckMiddleware',
+    # Antes de SecurityMiddleware: un solo salto de http://host-viejo a https://dominio-canónico.
+    'seo.middleware.CanonicalHostMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'csp.middleware.CSPMiddleware',
     'sigmundfiles.middleware.PermissionsPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    # noindex central (después de WhiteNoise para no tocar los estáticos).
+    'seo.middleware.NoIndexMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -93,6 +120,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'accounts.context_processors.navigation',
+                'seo.context_processors.site',
             ],
         },
     },
@@ -243,7 +271,8 @@ SECURE_REFERRER_POLICY = 'same-origin'
 CONTENT_SECURITY_POLICY = {
     'DIRECTIVES': {
         'default-src': [SELF],
-        'script-src': [SELF],
+        # NONCE: solo entra en la cabecera si la página lo usa (hoy, el JSON-LD de la landing).
+        'script-src': [SELF, NONCE],
         'style-src': [SELF],
         'img-src': [SELF, 'blob:', 'https://res.cloudinary.com', 'https://api.cloudinary.com'],
         'font-src': [SELF],
@@ -315,6 +344,7 @@ LOGGING = {
     'loggers': {
         'axes': {'level': 'WARNING' if RUNNING_TESTS else 'INFO'},
         'accounts.mail': {'level': 'WARNING' if RUNNING_TESTS else 'INFO'},
+        'accounts.password_reset': {'level': 'ERROR' if RUNNING_TESTS else 'INFO'},
         # WeasyPrint registra cada paso del render; solo interesan los errores.
         'weasyprint': {'level': 'ERROR'},
         'fontTools': {'level': 'ERROR'},

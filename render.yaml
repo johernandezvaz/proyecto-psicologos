@@ -10,7 +10,7 @@ services:
     # duerme tras 15 min sin tráfico (el primer acceso tarda ~1 min) y tiene menos memoria.
     plan: starter
     region: oregon
-    healthCheckPath: /
+    healthCheckPath: /healthz  # 200 sin base de datos ni redirecciones (seo.middleware)
     autoDeploy: true
     envVars:
       - key: SECRET_KEY
@@ -31,6 +31,18 @@ services:
         sync: false
       - key: CLOUDINARY_FOLDER
         value: sigmundfiles
+      # URL pública sin barra final (p. ej. https://sigmundfiles.onrender.com). Se pone en el panel
+      # para no escribir el dominio en el repo; al comprar el dominio solo cambia este valor.
+      - key: SITE_URL
+        sync: false
+      # Opcionales: códigos de verificación (meta tag) de Google Search Console y Bing.
+      # Dominio propio (ver docs/DOMINIO.md): "True" redirige con 301 cualquier otro host a SITE_URL.
+      - key: CANONICAL_HOST_REDIRECT
+        value: "False"
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
+      - key: BING_SITE_VERIFICATION
+        sync: false
       # Correo (recuperación de contraseña, avisos de seguridad). Sin ellas la app arranca
       # pero no envía correos. Los valores se ponen en el panel, nunca aquí.
       - key: EMAIL_HOST

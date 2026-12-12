@@ -17,7 +17,7 @@ def load_settings(CHECK_EXPR='settings.USE_CLOUDINARY', **env):
         'DJANGO_SETTINGS_MODULE': 'sigmundfiles.settings', 'SECRET_KEY': 'x', 'DEBUG': 'False',
         'DATABASE_URL': 'sqlite:///:memory:', 'CLOUDINARY_CLOUD_NAME': '', 'CLOUDINARY_API_KEY': '',
         'CLOUDINARY_API_SECRET': '', 'EMAIL_BACKEND': '', 'EMAIL_HOST': '', 'EMAIL_PORT': '',
-        'EMAIL_USE_TLS': '', 'EMAIL_HOST_USER': '', 'EMAIL_HOST_PASSWORD': '', 'DEFAULT_FROM_EMAIL': '', **env,
+        'EMAIL_USE_TLS': '', 'EMAIL_HOST_USER': '', 'EMAIL_HOST_PASSWORD': '', 'DEFAULT_FROM_EMAIL': '', 'SITE_URL': '', **env,
     })
     return subprocess.run([sys.executable, '-c', CHECK.format(expr=CHECK_EXPR)], cwd=BASE_DIR, env=base,
                           capture_output=True, text=True, timeout=120)

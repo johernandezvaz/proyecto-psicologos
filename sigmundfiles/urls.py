@@ -8,6 +8,7 @@ from accounts.views.landing import LandingView
 
 urlpatterns = [
     path('', LandingView.as_view(), name='landing'),
+    path('', include('seo.urls')),
     path('accounts/', include('accounts.urls')),
     path('patients/', include('patients.urls')),
 ]

@@ -1,6 +1,10 @@
 {% extends "base_landing.html" %}
 
 {% block title %}SigmundFiles · Expediente clínico para psicólogos{% endblock %}
+{% block description %}Datos, historial médico, familia y notas de cada sesión en un solo lugar. Escribe o dicta la nota entre una consulta y otra, sin papeles.{% endblock %}
+{% block og_title %}El expediente de tus pacientes, en orden y a salvo.{% endblock %}
+{% block structured_data %}{% load seo %}{% landing_json_ld %}{% endblock %}
+{% block site_verification %}{% load seo %}{% site_verification %}{% endblock %}
 
 {% block content %}
 {# Regla de esta página (DESIGN.md › feature-card): solo se promete lo que ya existe en la app. #}

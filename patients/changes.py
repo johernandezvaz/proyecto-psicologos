@@ -63,6 +63,7 @@ class Entry:
     subject: str
     action: str
     changes: list = field(default_factory=list)
+    order: int = 0  # history_id: desempata entradas con la misma fecha (resolución del reloj)
 
 
 def _display(model, name, value):
@@ -146,8 +147,8 @@ def patient_changes(patient):
                     changes = [Change('Motivo de la baja', '—', _display(model, 'archive_reason', record.archive_reason))]
                 entries.append(Entry(
                     when=record.history_date, who=_who(record), section=SECTIONS[model],
-                    subject=_subject(model, record), action=action, changes=changes,
+                    subject=_subject(model, record), action=action, changes=changes, order=record.history_id,
                 ))
                 previous = record
-    entries.sort(key=lambda entry: entry.when, reverse=True)
+    entries.sort(key=lambda entry: (entry.when, entry.order), reverse=True)
     return entries

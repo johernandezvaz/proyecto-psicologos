@@ -27,6 +27,7 @@ media
 # Documentación y diseño (no se sirven)
 docs
 design
+scripts
 
 # Docker
 Dockerfile

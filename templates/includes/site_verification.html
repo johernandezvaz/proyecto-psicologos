@@ -1,0 +1,4 @@
+{% comment %}Verificación de Search Console y Bing Webmaster Tools: solo en la landing y solo si hay variable.{% endcomment %}
+{% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">
+    {% endif %}{% if bing_site_verification %}<meta name="msvalidate.01" content="{{ bing_site_verification }}">
+{% endif %}

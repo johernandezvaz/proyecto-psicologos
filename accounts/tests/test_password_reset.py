@@ -123,6 +123,38 @@ class PasswordResetFlowTests(TestCase):
         self.assertEqual(mail.outbox, [])
 
 
+@override_settings(TRUSTED_PROXY_COUNT=0)
+class PasswordResetLoggingTests(TestCase):
+    """Cada solicitud deja en el log por qué se envió o no, sin el correo ni la IP."""
+
+    def setUp(self):
+        self.user = make_psychologist()
+
+    def logs_for(self, email, level='INFO', ip='198.51.100.1'):
+        with self.assertLogs('accounts.password_reset', level) as logs:
+            self.client.post(reverse('password_reset'), {'email': email}, REMOTE_ADDR=ip)
+        text = '\n'.join(logs.output)
+        self.assertNotIn(email, text)
+        self.assertNotIn(ip, text)
+        return text
+
+    def test_logs_sending(self):
+        self.assertIn('enviando enlace', self.logs_for(self.user.email))
+
+    def test_logs_unknown_account(self):
+        self.assertIn('no hay una cuenta activa', self.logs_for('nadie@example.test'))
+
+    def test_logs_per_email_limit(self):
+        for _ in range(3):
+            self.client.post(reverse('password_reset'), {'email': self.user.email}, REMOTE_ADDR='198.51.100.9')
+        self.assertIn('ya tuvo 3 solicitudes', self.logs_for(self.user.email, 'WARNING'))
+
+    def test_logs_per_ip_limit(self):
+        for n in range(10):
+            self.client.post(reverse('password_reset'), {'email': f'otro{n}@example.test'}, REMOTE_ADDR='198.51.100.1')
+        self.assertIn('límite de 10 solicitudes por IP', self.logs_for(self.user.email, 'WARNING'))
+
+
 class AccessLogRedactionTests(TestCase):
     def test_reset_token_is_removed_from_access_logs(self):
         line = 'GET /accounts/reset/MQ/cv3x5k-0123456789abcdef/ HTTP/1.1'

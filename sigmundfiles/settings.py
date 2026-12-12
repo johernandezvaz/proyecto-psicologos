@@ -124,15 +124,18 @@ CLOUDINARY = {
     'folder': os.environ.get('CLOUDINARY_FOLDER', 'sigmundfiles'),
     'url_ttl': int(os.environ.get('CLOUDINARY_URL_TTL', '3600')),
 }
-RUNNING_TESTS = len(sys.argv) > 1 and sys.argv[1] == 'test'  # las pruebas nunca suben a Cloudinary
-USE_CLOUDINARY = all(CLOUDINARY[k] for k in ('cloud_name', 'api_key', 'api_secret')) and not RUNNING_TESTS
+MANAGE_COMMAND = sys.argv[1] if len(sys.argv) > 1 and sys.argv[0].endswith('manage.py') else ''
+RUNNING_TESTS = MANAGE_COMMAND == 'test'  # las pruebas nunca suben a Cloudinary
+# collectstatic corre al construir la imagen de Docker, sin secretos, y solo toca los estáticos.
+WITHOUT_MEDIA = RUNNING_TESTS or MANAGE_COMMAND == 'collectstatic'
+USE_CLOUDINARY = all(CLOUDINARY[k] for k in ('cloud_name', 'api_key', 'api_secret')) and not WITHOUT_MEDIA
 if USE_CLOUDINARY and not CLOUDINARY['api_key'].isdigit():
     # La API key de Cloudinary es numérica. Si no lo es, casi siempre es la API secret pegada
     # en el lugar equivocado; Cloudinary respondería con un error que la incluye en el log.
     raise ImproperlyConfigured(
         'CLOUDINARY_API_KEY debe ser la API key numérica (Settings > API Keys), no la API secret.'
     )
-if not DEBUG and not USE_CLOUDINARY and not RUNNING_TESTS:
+if not DEBUG and not USE_CLOUDINARY and not WITHOUT_MEDIA:
     raise ImproperlyConfigured(
         'Faltan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY o CLOUDINARY_API_SECRET: '
         'en producción el disco del servidor se borra en cada despliegue.'

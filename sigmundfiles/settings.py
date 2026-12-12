@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
@@ -113,15 +114,41 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+# ---------- Archivos subidos ----------
+# Con las credenciales de Cloudinary, las imágenes se guardan ahí como privadas
+# (ver sigmundfiles/media_storage.py). Sin ellas (desarrollo sin red, pruebas) van a MEDIA_ROOT.
+CLOUDINARY = {
+    'cloud_name': os.environ.get('CLOUDINARY_CLOUD_NAME', ''),
+    'api_key': os.environ.get('CLOUDINARY_API_KEY', ''),
+    'api_secret': os.environ.get('CLOUDINARY_API_SECRET', ''),
+    'folder': os.environ.get('CLOUDINARY_FOLDER', 'sigmundfiles'),
+    'url_ttl': int(os.environ.get('CLOUDINARY_URL_TTL', '3600')),
+}
+RUNNING_TESTS = len(sys.argv) > 1 and sys.argv[1] == 'test'  # las pruebas nunca suben a Cloudinary
+USE_CLOUDINARY = all(CLOUDINARY[k] for k in ('cloud_name', 'api_key', 'api_secret')) and not RUNNING_TESTS
+if USE_CLOUDINARY and not CLOUDINARY['api_key'].isdigit():
+    # La API key de Cloudinary es numérica. Si no lo es, casi siempre es la API secret pegada
+    # en el lugar equivocado; Cloudinary respondería con un error que la incluye en el log.
+    raise ImproperlyConfigured(
+        'CLOUDINARY_API_KEY debe ser la API key numérica (Settings > API Keys), no la API secret.'
+    )
+if not DEBUG and not USE_CLOUDINARY and not RUNNING_TESTS:
+    raise ImproperlyConfigured(
+        'Faltan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY o CLOUDINARY_API_SECRET: '
+        'en producción el disco del servidor se borra en cada despliegue.'
+    )
+
 STORAGES = {
-    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'default': {'BACKEND': (
+        'sigmundfiles.media_storage.PrivateCloudinaryStorage' if USE_CLOUDINARY
+        else 'django.core.files.storage.FileSystemStorage'
+    )},
     # Comprime y versiona los estáticos (nombre con hash) para servirlos con WhiteNoise.
     # Tolera referencias a archivos inexistentes (ver sigmundfiles/storage.py).
     'staticfiles': {'BACKEND': 'sigmundfiles.storage.TolerantStaticFilesStorage'},
 }
 
 MEDIA_URL = '/media/'
-# En Render, apunta MEDIA_ROOT al punto de montaje de un disco persistente.
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT', os.path.join(BASE_DIR, 'media'))
 
 # ---------- Producción (detrás del proxy HTTPS de Render) ----------

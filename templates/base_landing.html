@@ -4,39 +4,70 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SigmundFiles{% endblock %}</title>
+    <meta name="description" content="{% block description %}Expediente clínico para psicólogos: pacientes, historial médico, familia y notas de sesión en un solo lugar.{% endblock %}">
     {% load static %}
-{% include "includes/head_brand.html" %}    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% include "includes/head_brand.html" %}
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'css/landing.css' %}">
 </head>
-<body>
-    <header class="landing-header">
-        <nav class="landing-nav">
-            <div class="nav-logo">
-                {% url 'landing' as landing_url %}{% include "includes/brand.html" with href=landing_url %}
-            </div>
-            <div class="nav-links">
+<body class="landing">
+    <a href="#contenido" class="skip-link">Saltar al contenido</a>
+
+    {# top-nav (DESIGN.md): logo a la izquierda, secciones al centro, acciones a la derecha #}
+    <header class="top-nav">
+        <nav class="top-nav__inner" aria-label="Principal">
+            {% url 'landing' as landing_url %}{% include "includes/brand.html" with href=landing_url %}
+            <ul class="top-nav__links">
+                <li><a href="{{ landing_url }}#funciones">Funciones</a></li>
+                <li><a href="{{ landing_url }}#seguridad">Seguridad</a></li>
+            </ul>
+            <div class="top-nav__actions">
                 {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Ir a mi consultorio</a>
                 {% else %}
-                    <a href="{% url 'login' %}" class="nav-link">Iniciar Sesión</a>
-                    <a href="{% url 'register' %}" class="btn btn-primary">Registrarse</a>
+                <a href="{% url 'login' %}" class="btn btn-outline">Iniciar sesión</a>
+                <a href="{% url 'register' %}" class="btn btn-primary top-nav__register">Crear cuenta</a>
                 {% endif %}
             </div>
         </nav>
     </header>
 
-    <main>
+    <main id="contenido">
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="landing-footer">
-        <div class="footer-content">
-            <div class="footer-logo">
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__brand">
                 {% include "includes/brand.html" with on_dark=True size="sm" %}
+                <p>Expediente clínico para psicólogos.</p>
             </div>
-            <p class="footer-copyright">&copy; {% now "Y" %} SigmundFiles. Todos los derechos reservados.</p>
+            <nav class="site-footer__col" aria-labelledby="footer-product">
+                <h2 id="footer-product">Producto</h2>
+                <ul>
+                    <li><a href="{{ landing_url }}#funciones">Funciones</a></li>
+                    <li><a href="{{ landing_url }}#como-funciona">Cómo funciona</a></li>
+                    <li><a href="{{ landing_url }}#seguridad">Seguridad</a></li>
+                </ul>
+            </nav>
+            <nav class="site-footer__col" aria-labelledby="footer-account">
+                <h2 id="footer-account">Cuenta</h2>
+                <ul>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'dashboard' %}">Ir a mi consultorio</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}">Iniciar sesión</a></li>
+                    <li><a href="{% url 'register' %}">Crear cuenta</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% comment %}
+            Pendiente (DESIGN.md › footer): columna "Legal" con aviso de privacidad, términos y contacto.
+            No se enlazan hasta que existan esas páginas: la landing solo promete lo que existe.
+            {% endcomment %}
         </div>
+        <p class="site-footer__legal">&copy; {% now "Y" %} SigmundFiles</p>
     </footer>
 </body>
 </html>

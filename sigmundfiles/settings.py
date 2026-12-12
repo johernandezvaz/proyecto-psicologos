@@ -1,14 +1,29 @@
 import os
 from pathlib import Path
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-your-secret-key-here'
+# Lee el archivo .env de la raíz del proyecto. Las variables que ya existan
+# en el entorno (por ejemplo, las del servidor de producción) tienen prioridad.
+load_dotenv(BASE_DIR / '.env')
 
-DEBUG = True
 
-ALLOWED_HOSTS = []
+def env_list(name, default=''):
+    """Convierte 'a, b, c' en ['a', 'b', 'c']."""
+    return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
+
+
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('Falta la variable de entorno SECRET_KEY (ver .env.example).')
+
+DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
+
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -56,32 +71,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sigmundfiles.wsgi.application'
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': 'sigmundfiles',
-#         'USER': 'sigmundfiles',
-#         'PASSWORD': 'Chihuahua2',
-#         'HOST': 'mysql.itch2.org',
-#         'PORT': '3306',
-#         'OPTIONS': {
-#             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-#             'charset': 'utf8mb4',
-#         }
-#     }
-# }
-
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
+if not os.environ.get('DATABASE_URL'):
+    raise ImproperlyConfigured(
+        'Falta la variable de entorno DATABASE_URL (ver .env.example). '
+        'Para desarrollo local sin servidor puedes usar sqlite:///db.sqlite3'
+    )
 
 DATABASES = {
-    'default': dj_database_url.config(default=os.environ.get('DATABASE_URL'))
+    'default': dj_database_url.config(conn_max_age=600)
 }
 
 AUTH_PASSWORD_VALIDATORS = [

@@ -3,6 +3,10 @@ django-crispy-forms==2.1
 crispy-tailwind==1.0.3
 Pillow==11.2.1
 python-dotenv==1.0.0
+dj-database-url==2.3.0
+whitenoise==6.8.2
+gunicorn==23.0.0
+psycopg[binary]==3.3.10
 django-simple-history==3.4.0
 pytesseract==0.3.10
 nltk==3.8.1

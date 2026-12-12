@@ -1,0 +1,35 @@
+/* flash-banner (DESIGN.md › Feedback) */
+.flash-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    max-width: var(--layout-content-max);
+    margin: 0 auto var(--space-lg);
+}
+
+.flash {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-base);
+    border-radius: var(--rounded-lg);
+    font-size: var(--type-body-sm-size);
+    transition: opacity 0.3s ease;
+}
+
+.flash.is-leaving {
+    opacity: 0;
+}
+
+.flash__text {
+    flex: 1;
+}
+
+.flash__close {
+    color: inherit;
+}
+
+.flash--success { background: var(--color-success-bg); color: var(--color-success); }
+.flash--warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.flash--error   { background: var(--color-error-bg);   color: var(--color-error); }
+.flash--info    { background: var(--color-info-bg);    color: var(--color-info); }

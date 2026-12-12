@@ -1,31 +1,145 @@
-/* Variables globales */
+/*
+ * Base de SigmundFiles. Depende de tokens.css (cargado antes en head_brand.html).
+ * Fuente de verdad del diseño: design/DESIGN.md.
+ */
+
+/* ---------- Compatibilidad: variables antiguas mapeadas a tokens ----------
+ * Las pantallas aún no rediseñadas usan estos nombres. Así heredan la paleta
+ * nueva sin tocarlas una por una. No los uses en CSS nuevo: usa los tokens. */
 :root {
-    --primary-blue: #2daec6;
-    --primary-dark: #14335e;
-    --white: #feffff;
-    --text-dark: #14335e;
-    --text-light: #6b7280;
-    --error: #e53e3e;
-    --gradient: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    --sidebar-width: 280px;
+    --primary-blue: var(--color-primary);
+    --primary-dark: var(--color-primary-active);
+    --white: var(--color-surface-card);
+    --text-dark: var(--color-ink);
+    --text-light: var(--color-muted);
+    --error: var(--color-error);
+    --gradient: var(--color-primary);
+    --sidebar-width: var(--layout-sidebar-width);
 }
 
-/* Reset básico */
-* {
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: var(--text-dark);
-    line-height: 1.5;
-    background-color: #f7fafc;
-    min-height: 100vh;
+html {
+    -webkit-text-size-adjust: 100%;
 }
 
-/* Layout base */
+body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body-md-size);
+    font-weight: var(--type-body-md-weight);
+    line-height: var(--type-body-md-lh);
+    letter-spacing: var(--type-body-md-ls);
+    color: var(--color-body);
+    background-color: var(--color-canvas);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+}
+
+ul[class],
+ol[class] {
+    list-style: none;
+}
+
+a {
+    color: var(--color-primary);
+}
+
+h1, h2, h3, h4 {
+    color: var(--color-ink);
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* ---------- Utilidades ---------- */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.skip-link {
+    position: absolute;
+    left: var(--space-base);
+    top: -100px;
+    z-index: 100;
+    padding: var(--space-xs) var(--space-base);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border-radius: var(--rounded-pill);
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: var(--space-base);
+}
+
+.text-muted {
+    color: var(--color-muted);
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* ---------- Tipografía de la app ---------- */
+.page-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-display-md-size);
+    font-weight: var(--type-display-md-weight);
+    line-height: var(--type-display-md-lh);
+    letter-spacing: var(--type-display-md-ls);
+    color: var(--color-ink);
+}
+
+.page-subtitle {
+    margin-top: var(--space-xxs);
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-lh);
+    color: var(--color-muted);
+}
+
+.section-title {
+    font-size: var(--type-title-md-size);
+    font-weight: var(--type-title-md-weight);
+    line-height: var(--type-title-md-lh);
+    color: var(--color-ink);
+}
+
+/* ---------- Layout ---------- */
 .layout {
     min-height: 100vh;
     display: flex;
@@ -34,70 +148,98 @@ body {
 .main-content {
     flex: 1;
     min-width: 0;
-    margin-left: var(--sidebar-width);
-    background: #f7fafc;
+    margin-left: var(--layout-sidebar-width);
+    padding: var(--space-xl);
     min-height: 100vh;
-    width: calc(100% - var(--sidebar-width));
 }
 
-/* Formularios base */
-.form-group {
-    margin-bottom: 1rem;
-}
-
-.form-label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--text-dark);
-    margin-bottom: 0.5rem;
-}
-
-.form-input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 2px solid #e2e8f0;
-    border-radius: 0.75rem;
-    font-size: 0.875rem;
-    transition: all 0.2s ease;
-    background-color: var(--white);
-}
-
-.form-input:focus {
+.main-content:focus {
     outline: none;
-    border-color: var(--primary-blue);
-    box-shadow: 0 0 0 3px rgba(45, 174, 198, 0.1);
 }
 
-/* Botones base */
-.btn {
+.page {
+    width: 100%;
+    max-width: var(--layout-content-max);
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-base);
+    margin-bottom: var(--space-xl);
+}
+
+.card {
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-xl);
+    padding: var(--space-lg);
+}
+
+/* ---------- Avatar con iniciales ---------- */
+.avatar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.75rem;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--rounded-full);
+    background: var(--color-surface-strong);
+    color: var(--color-ink);
+    font-size: var(--type-body-sm-size);
     font-weight: 600;
-    font-size: 0.875rem;
-    transition: all 0.2s ease;
-    cursor: pointer;
+    letter-spacing: 0.02em;
+    object-fit: cover;
+}
+
+.avatar--sm {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+
+/* ---------- Botón de icono ---------- */
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
     border: none;
-}
-
-.btn-primary {
-    background: var(--gradient);
-    color: var(--white);
-}
-
-.btn-outline {
-    border: 2px solid var(--primary-blue);
-    color: var(--primary-blue);
+    border-radius: var(--rounded-pill);
     background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
 }
 
-/* Media queries */
-@media (max-width: 1024px) {
+.icon-button:hover {
+    background: var(--color-surface-strong);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1023px) {
+    .main-content {
+        margin-left: var(--layout-sidebar-collapsed);
+        padding: var(--space-lg);
+    }
+}
+
+@media (max-width: 767px) {
     .main-content {
         margin-left: 0;
-        width: 100%;
+        padding: var(--space-base);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
     }
 }

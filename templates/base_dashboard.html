@@ -5,90 +5,82 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SigmundFiles{% endblock %}</title>
     {% load static %}
-{% include "includes/head_brand.html" %}    <!-- Estilos base -->
+{% include "includes/head_brand.html" %}    <!-- Estilos base (los tokens se cargan en head_brand) -->
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <!-- Componentes -->
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/forms.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components/mobile-nav.css' %}">
-    <!-- Layouts -->
+    <link rel="stylesheet" href="{% static 'css/components/flash.css' %}">
     <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-    <!-- Estilos adicionales -->
     {% block extra_css %}{% endblock %}
+    <script src="{% static 'js/app-shell.js' %}" defer></script>
 </head>
-<body>
+<body class="app">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
     <div class="layout has-sidebar">
-        <!-- Botón de menú móvil -->
-        <button class="mobile-nav-toggle" id="mobileMenuBtn" aria-label="Menú">
-            <span></span>
-        </button>
-        
-        <!-- Overlay para móvil -->
-        <div class="mobile-nav-overlay" id="mobileOverlay"></div>
-        
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
+        <!-- Barra superior: solo en móvil -->
+        <header class="app-topbar">
+            {% url 'dashboard' as dashboard_url %}{% include "includes/brand.html" with href=dashboard_url size="sm" %}
+            <button type="button" class="icon-button" id="navToggle"
+                    aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú">
+                {% include "includes/icon.html" with name="menu" %}
+            </button>
+        </header>
+        <div class="sidebar-scrim" id="sidebarScrim" hidden></div>
+
+        <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
             <div class="sidebar-header">
-                {% url 'dashboard' as dashboard_url %}{% include "includes/brand.html" with href=dashboard_url %}
+                {% include "includes/brand.html" with href=dashboard_url %}
+                <button type="button" class="icon-button sidebar-close" id="navClose" aria-label="Cerrar menú">
+                    {% include "includes/icon.html" with name="x" %}
+                </button>
             </div>
-            
+
             <nav class="sidebar-nav">
-                <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-                    <span class="nav-icon">📊</span>
-                    <span>Dashboard</span>
-                </a>
-                <a href="{% url 'patient_list' %}" class="nav-item {% if 'patient' in request.resolver_match.url_name %}active{% endif %}">
-                    <span class="nav-icon">👥</span>
-                    <span>Pacientes</span>
-                </a>
-                <a href="{% url 'profile' %}" class="nav-item {% if 'profile' in request.resolver_match.url_name %}active{% endif %}">
-                    <span class="nav-icon">👤</span>
-                    <span>Perfil</span>
-                </a>
+                <ul>
+                    <li>
+                        <a href="{{ dashboard_url }}" class="nav-item{% if nav_section == 'home' %} is-active{% endif %}"
+                           {% if nav_section == 'home' %}aria-current="page"{% endif %}>
+                            {% include "includes/icon.html" with name="home" %}<span class="nav-label">Inicio</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'patient_list' %}" class="nav-item{% if nav_section == 'patients' %} is-active{% endif %}"
+                           {% if nav_section == 'patients' %}aria-current="page"{% endif %}>
+                            {% include "includes/icon.html" with name="users" %}<span class="nav-label">Pacientes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'profile' %}" class="nav-item{% if nav_section == 'profile' %} is-active{% endif %}"
+                           {% if nav_section == 'profile' %}aria-current="page"{% endif %}>
+                            {% include "includes/icon.html" with name="user" %}<span class="nav-label">Perfil</span>
+                        </a>
+                    </li>
+                </ul>
             </nav>
-            
+
             <div class="sidebar-footer">
                 <div class="user-info">
-                    <div class="user-avatar">
-                        {{ user.first_name|make_list|first }}{{ user.last_name|make_list|first }}
-                    </div>
+                    <span class="avatar avatar--sm" aria-hidden="true">{{ user.first_name|make_list|first|upper }}{{ user.last_name|make_list|first|upper }}</span>
                     <div class="user-details">
-                        <p class="user-name">{{ user.get_full_name }}</p>
-                        <p class="user-role">Psicólogo</p>
+                        <p class="user-name">{{ user.first_name }} {{ user.last_name }}</p>
+                        <p class="user-meta">Céd. {{ user.professional_license }}</p>
                     </div>
                 </div>
-                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" class="logout-btn">
-                        <span class="nav-icon">🚪</span>
-                        <span>Cerrar Sesión</span>
+                    <button type="submit" class="nav-item nav-item--button">
+                        {% include "includes/icon.html" with name="log-out" %}<span class="nav-label">Cerrar sesión</span>
                     </button>
                 </form>
             </div>
         </aside>
 
-        <!-- Contenido principal -->
-        <main class="main-content">
+        <main class="main-content" id="contenido" tabindex="-1">
+            {% include "includes/messages.html" %}
             {% block content %}{% endblock %}
         </main>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('mobileOverlay');
-
-            function toggleMenu() {
-                mobileMenuBtn.classList.toggle('active');
-                sidebar.classList.toggle('open');
-                overlay.classList.toggle('active');
-            }
-
-            mobileMenuBtn.addEventListener('click', toggleMenu);
-            overlay.addEventListener('click', toggleMenu);
-        });
-    </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,59 +1,217 @@
-/* Sidebar Layout */
+/*
+ * Sidebar de la app (DESIGN.md › Navegación › sidebar).
+ * ≥1024px: completo (248px) · 768–1023px: solo iconos (72px) · <768px: drawer + barra superior.
+ */
+
 .sidebar {
-    background: var(--white);
-    border-right: 1px solid #e2e8f0;
-    padding: 1.5rem;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
     display: flex;
     flex-direction: column;
-    position: fixed;
-    width: var(--sidebar-width);
-    height: 100vh;
+    width: var(--layout-sidebar-width);
+    padding: var(--space-lg) var(--space-base);
+    background: var(--color-surface-card);
+    border-right: 1px solid var(--color-hairline);
     overflow-y: auto;
-    left: 0;
-    top: 0;
-    z-index: 50;
-    transition: transform 0.3s ease;
 }
 
-/* Resto de estilos del sidebar... */
-
-/* Estilos para el botón de logout */
-.logout-form {
-    width: 100%;
-}
-
-.logout-btn {
-    width: 100%;
+.sidebar-header {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    color: #dc2626;
-    background: transparent;
+    justify-content: space-between;
+    padding: 0 var(--space-xs);
+    margin-bottom: var(--space-xl);
+}
+
+.sidebar-close {
+    display: none;
+}
+
+.sidebar-nav {
+    flex: 1;
+}
+
+.sidebar-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+    list-style: none;
+}
+
+/* Ítem de navegación */
+.nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-sm);
     border: none;
-    border-radius: 0.5rem;
+    border-radius: var(--rounded-md);
+    background: transparent;
+    color: var(--color-body);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: left;
     cursor: pointer;
-    transition: all 0.2s ease;
-    font-size: 0.875rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.logout-btn:hover {
-    background: #fee2e2;
+.nav-item:hover {
+    background: var(--color-canvas);
+    color: var(--color-ink);
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
+.nav-item.is-active {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+/* Barra de 3px turquesa a la izquierda del ítem activo (decorativa). */
+.nav-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: var(--rounded-pill);
+    background: var(--color-accent);
+}
+
+/* Pie: usuario y cerrar sesión */
+.sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-top: var(--space-base);
+    border-top: 1px solid var(--color-hairline-soft);
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    min-width: 0;
+}
+
+.user-details {
+    min-width: 0;
+}
+
+.user-name {
+    font-size: var(--type-body-sm-size);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-meta {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Barra superior y velo: solo móvil */
+.app-topbar,
+.sidebar-scrim {
+    display: none;
+}
+
+/* ---------- Tablet: riel de iconos ---------- */
+@media (min-width: 768px) and (max-width: 1023px) {
     .sidebar {
-        transform: translateX(-100%);
-        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+        width: var(--layout-sidebar-collapsed);
+        padding: var(--space-lg) var(--space-sm);
+        align-items: center;
     }
 
-    .sidebar.open {
-        transform: translateX(0);
-    }
-    
-    /* Ajustar header del sidebar en móvil */
     .sidebar-header {
-        padding-right: 48px; /* Espacio para el botón de cerrar */
+        padding: 0;
+        justify-content: center;
+    }
+
+    .sidebar .brand__wordmark,
+    .sidebar .nav-label,
+    .sidebar .user-details {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .sidebar .brand {
+        --brand-size: 36px;
+    }
+
+    .nav-item {
+        justify-content: center;
+        padding: 0;
+        width: var(--touch-target);
+    }
+
+    .user-info {
+        padding: var(--space-xs) 0;
+        justify-content: center;
+    }
+}
+
+/* ---------- Móvil: drawer ---------- */
+@media (max-width: 767px) {
+    .app-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 56px;
+        padding: 0 var(--space-xs) 0 var(--space-base);
+        background: var(--color-canvas);
+        border-bottom: 1px solid var(--color-hairline);
+    }
+
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: min(var(--layout-sidebar-width), 85vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.2s ease, visibility 0.2s;
+    }
+
+    .sidebar.is-open {
+        transform: translateX(0);
+        visibility: visible;
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .sidebar-close {
+        display: inline-flex;
+    }
+
+    .sidebar-scrim:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        background: var(--scrim);
+    }
+
+    body.nav-open {
+        overflow: hidden;
     }
 }

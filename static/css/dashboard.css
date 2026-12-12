@@ -1,14 +1,201 @@
-.dashboard {
-    padding: 2rem;
-    height: 100%;
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
+/* Inicio (dashboard). Componentes: stat, patient-card, note-feed, empty-state. */
+
+/* ---------- Resumen ---------- */
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xxl);
 }
 
-@media (max-width: 1024px) {
-    .dashboard {
-        padding: 1rem;
-        padding-top: 5rem; /* Espacio para el botón de menú */
+.stat {
+    padding: var(--space-md) var(--space-lg);
+}
+
+.stat__label {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+.stat__value {
+    margin-top: var(--space-xxs);
+    font-family: var(--font-serif);
+    font-size: var(--type-display-md-size);
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.stat__value--text {
+    font-size: var(--type-display-sm-size);
+    line-height: 1.5;  /* alinea con el número de las otras tarjetas */
+}
+
+.stat__value--empty {
+    color: var(--color-muted);
+}
+
+/* ---------- Secciones ---------- */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-xl);
+    align-items: start;
+}
+
+.section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-base);
+    margin-bottom: var(--space-base);
+}
+
+/* ---------- patient-card (lista) ---------- */
+.patient-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.patient-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-base);
+    padding: var(--space-base);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-lg);
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.patient-card:hover {
+    border-color: var(--color-hairline-strong);
+    box-shadow: var(--shadow-hover);
+}
+
+.patient-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.patient-card__name {
+    font-size: var(--type-title-md-size);
+    font-weight: var(--type-title-md-weight);
+    line-height: var(--type-title-md-lh);
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.patient-card__meta {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+/* ---------- Últimas notas ---------- */
+.note-feed {
+    padding: var(--space-xs) 0;
+}
+
+.note-feed li + li {
+    border-top: 1px solid var(--color-hairline-soft);
+}
+
+.note-feed__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.note-feed__item:hover {
+    background: var(--color-canvas-soft);
+}
+
+.note-feed__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.note-feed__patient {
+    font-weight: 500;
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.note-feed__date {
+    font-size: var(--type-body-sm-size);
+}
+
+.note-feed--empty {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-body);
+}
+
+/* ---------- empty-state ---------- */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: var(--space-xxl) var(--space-lg);
+}
+
+.empty-state__art {
+    width: 160px;
+    height: auto;
+    margin-bottom: var(--space-lg);
+}
+
+.empty-state__title {
+    font-family: var(--font-serif);
+    font-size: var(--type-display-md-size);
+    font-weight: 300;
+    line-height: var(--type-display-md-lh);
+    color: var(--color-ink);
+}
+
+.empty-state__text {
+    max-width: 44ch;
+    margin: var(--space-xs) 0 var(--space-lg);
+    color: var(--color-body);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1023px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 639px) {
+    .stat-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+        margin-bottom: var(--space-xl);
+    }
+
+    .stat {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: var(--space-sm) var(--space-base);
+    }
+
+    .stat__value,
+    .stat__value--text {
+        margin-top: 0;
+        font-size: var(--type-display-sm-size);
     }
 }

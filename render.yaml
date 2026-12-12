@@ -1,0 +1,28 @@
+# Blueprint de Render: https://render.com/docs/blueprint-spec
+# En Render: New › Blueprint › elige este repositorio.
+services:
+  - type: web
+    name: sigmundfiles
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter            # El plan free se duerme y no admite discos persistentes.
+    region: oregon
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true  # Render genera una clave aleatoria la primera vez.
+      - key: DATABASE_URL
+        sync: false          # Pega aquí la URL de tu PostgreSQL al crear el servicio.
+      - key: DEBUG
+        value: "False"
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: MEDIA_ROOT
+        value: /var/data/media
+    # Fotos de pacientes, imágenes de notas y nubes de palabras.
+    # Sin disco, se borran en cada despliegue.
+    disk:
+      name: media
+      mountPath: /var/data
+      sizeGB: 1

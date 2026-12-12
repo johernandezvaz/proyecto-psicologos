@@ -1,0 +1,35 @@
+# Secretos: nunca dentro de la imagen
+.env
+.env.*
+!.env.example
+
+# Control de versiones y herramientas
+.git
+.gitignore
+.claude
+.vscode
+.idea
+
+# Python
+__pycache__
+*.py[cod]
+.venv
+venv
+env
+
+# Artefactos locales
+db.sqlite3
+db.sqlite3-journal
+staticfiles
+media
+*.log
+
+# Documentación y diseño (no se sirven)
+docs
+design
+static/img/DESIGN.md
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml

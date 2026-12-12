@@ -1,18 +1,23 @@
+# Núcleo
 Django==5.0.1
+django-simple-history==3.4.0
 django-crispy-forms==2.1
 crispy-tailwind==1.0.3
 Pillow==11.2.1
 python-dotenv==1.0.0
+
+# Base de datos y despliegue
 dj-database-url==2.3.0
+psycopg[binary]==3.3.10
 whitenoise==6.8.2
 gunicorn==23.0.0
-psycopg[binary]==3.3.10
-django-simple-history==3.4.0
-pytesseract==0.3.10
+
+# Notas: análisis de texto y nubes de palabras
 nltk==3.8.1
-wordcloud==1.9.2
+wordcloud==1.9.4
 matplotlib==3.8.2
-opencv-python-headless==4.11.0.86
-transformers==4.36.2
-torch==2.1.2
-mysqlclient==2.2.1
+numpy==1.26.4
+
+# Quitados porque ningún módulo en uso los importa (solo el código OCR sin conectar):
+#   torch, transformers, opencv-python-headless, pytesseract.
+# Quitado mysqlclient: la base ahora es PostgreSQL.

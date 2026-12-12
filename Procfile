@@ -1,1 +1,0 @@
-web: gunicorn sigmundfiles.wsgi

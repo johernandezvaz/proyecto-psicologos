@@ -10,5 +10,6 @@ urlpatterns = [
     path('<int:pk>/notes/', notes.NoteListView.as_view(), name='patient_notes'),
     path('<int:pk>/notes/create/', notes.NoteCreateView.as_view(), name='note_create'),
     path('notes/<int:pk>/edit/', notes.NoteUpdateView.as_view(), name='note_edit'),
-    path('notes/<int:pk>/delete/', notes.NoteDeleteView.as_view(), name='note_delete'),
+    path('notes/<int:pk>/archive/', notes.NoteArchiveView.as_view(), name='note_archive'),
+    path('notes/<int:pk>/restore/', notes.NoteRestoreView.as_view(), name='note_restore'),
 ]

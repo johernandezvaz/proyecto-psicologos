@@ -11,7 +11,7 @@ NAV_SECTIONS = {
     'patient_notes': 'patients',
     'note_create': 'patients',
     'note_edit': 'patients',
-    'note_delete': 'patients',
+    'note_archive': 'patients',
     'profile': 'profile',
     'profile_edit': 'profile',
 }

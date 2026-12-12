@@ -1,0 +1,262 @@
+/* Notas de sesión: note-editor, dictation-toggle, adjuntos y confirm-dialog (DESIGN.md › Notas de sesión). */
+
+.page--note {
+    max-width: calc(var(--layout-note-measure) + 2 * var(--space-xl));
+}
+
+.note-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.note-header__meta {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+/* ---------- note-editor ---------- */
+.note-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-base);
+    padding: var(--space-xl);
+    border-radius: var(--rounded-xl);
+}
+
+.note-editor__meta {
+    max-width: 480px;
+}
+
+.note-editor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: calc(var(--space-sm) * -1);
+}
+
+.note-editor__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.note-editor__text.form-input {
+    min-height: 360px;
+    padding: var(--space-base) var(--space-lg);
+    font-size: var(--type-body-note-size);
+    line-height: var(--type-body-note-lh);
+    letter-spacing: 0.1px;
+    border-radius: var(--rounded-lg);
+}
+
+.note-editor__text.is-dictating {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.draft-status {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+/* ---------- Borrador recuperable ---------- */
+.draft-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-base);
+    border-radius: var(--rounded-lg);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: var(--type-body-sm-size);
+}
+
+.draft-banner[hidden] {
+    display: none;
+}
+
+.draft-banner p {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.draft-banner__actions {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+/* ---------- dictation-toggle ---------- */
+.dictation-toggle[aria-pressed="true"] {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+}
+
+.dictation-toggle[aria-pressed="true"] .icon {
+    animation: dictation-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dictation-pulse {
+    50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dictation-toggle[aria-pressed="true"] .icon {
+        animation: none;
+    }
+}
+
+.dictation-toggle:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ---------- Adjunto ---------- */
+.attachment {
+    display: flex;
+    align-items: center;
+    gap: var(--space-base);
+    padding-top: var(--space-base);
+    border-top: 1px solid var(--color-hairline-soft);
+}
+
+.attachment__thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    border-radius: var(--rounded-md);
+    background: var(--color-surface-strong);
+    color: var(--color-muted);
+    overflow: hidden;
+}
+
+.attachment__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.attachment__controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+}
+
+.attachment input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.attachment__controls .btn:focus-within,
+.attachment input[type="file"]:focus-visible + * {
+    box-shadow: var(--focus-ring);
+}
+
+.note-editor__actions {
+    margin-top: var(--space-sm);
+}
+
+.note-editor__archive {
+    margin-right: auto;
+}
+
+/* ---------- Lista de notas (pestaña del expediente) ---------- */
+.notes-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-base);
+}
+
+.notes-archived-link {
+    margin-top: var(--space-lg);
+}
+
+.note-item--archived {
+    background: var(--color-canvas-soft);
+}
+
+/* ---------- confirm-dialog ---------- */
+.confirm-dialog {
+    max-width: 480px;
+    padding: var(--space-xl);
+    border: none;
+    border-radius: var(--rounded-xl);
+    background: var(--color-surface-card);
+    color: var(--color-body);
+    box-shadow: 0 24px 48px rgba(26, 53, 96, 0.18);
+}
+
+/* El reset global quita el margin:auto con que el navegador centra los <dialog>. */
+dialog.confirm-dialog {
+    margin: auto;
+    width: calc(100% - 2 * var(--space-base));
+}
+
+.confirm-dialog::backdrop {
+    background: rgba(17, 24, 39, 0.45);
+}
+
+.confirm-dialog p + p {
+    margin-top: var(--space-sm);
+}
+
+.confirm-dialog--page {
+    margin: var(--space-xl) 0;
+    box-shadow: none;
+}
+
+.confirm-dialog__title {
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-serif);
+    font-size: var(--type-display-sm-size);
+    font-weight: 300;
+    line-height: var(--type-display-sm-lh);
+    color: var(--color-ink);
+}
+
+.confirm-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+}
+
+@media (max-width: 639px) {
+    .note-editor {
+        padding: var(--space-base);
+    }
+
+    .note-editor__text.form-input {
+        min-height: 280px;
+        padding: var(--space-sm) var(--space-base);
+    }
+
+    .note-editor__archive {
+        margin-right: 0;
+    }
+
+    .confirm-dialog__actions {
+        flex-direction: column-reverse;
+    }
+
+    .confirm-dialog__actions .btn {
+        width: 100%;
+    }
+}

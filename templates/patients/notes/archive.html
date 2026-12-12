@@ -1,0 +1,33 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Archivar nota · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/notes.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page page--note">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
+            <li><a href="{% url 'patient_detail' patient.pk %}">Expediente</a></li>
+            <li><a href="{% url 'note_edit' note.pk %}">Nota</a></li>
+            <li aria-current="page">Archivar</li>
+        </ol>
+    </nav>
+
+    {# confirm-dialog: título claro, consecuencia y "Cancelar" con el foco inicial #}
+    <section class="card confirm-dialog confirm-dialog--page" aria-labelledby="archive-title">
+        <h1 class="confirm-dialog__title" id="archive-title">¿Archivar esta nota?</h1>
+        <p>La nota del {{ note.session_date|date:"j \d\e F \d\e Y"|lower }} dejará de aparecer en el expediente. No se borra: podrás consultarla y restaurarla desde <em>Notas archivadas</em>.</p>
+        <form method="post" class="confirm-dialog__actions">
+            {% csrf_token %}
+            <a href="{% url 'note_edit' note.pk %}" class="btn btn-outline" autofocus>Cancelar</a>
+            <button type="submit" class="btn btn-danger">{% include "includes/icon.html" with name="archive" %}Archivar nota</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

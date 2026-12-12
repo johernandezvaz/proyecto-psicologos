@@ -1,25 +1,51 @@
+{% if show_archived %}
+<div class="notes-toolbar">
+    <h2 class="section-title">Notas archivadas</h2>
+    <a href="?seccion=notas" class="btn btn-text">{% include "includes/icon.html" with name="chevron-left" %}Volver a las notas</a>
+</div>
+{% endif %}
+
 {% if notes %}
 <ul class="note-list">
     {% for note in notes %}
-    <li class="note-item card">
+    <li class="note-item card{% if note.is_archived %} note-item--archived{% endif %}">
         <div class="note-item__head">
-            <h2 class="note-item__date tabular">{{ note.created_at|date:"l j \d\e F Y · H:i"|lower|capfirst }}</h2>
+            <h2 class="note-item__date tabular">{{ note.session_date|date:"l j \d\e F Y"|lower|capfirst }}</h2>
             <span class="note-item__flags">
+                {% if note.duration_minutes %}<span class="badge-pill tabular">{{ note.duration_minutes }} min</span>{% endif %}
                 {% if note.image %}<span class="badge-pill">{% include "includes/icon.html" with name="paperclip" %}Imagen</span>{% endif %}
                 {% if note.was_edited %}<span class="badge-pill">Editada</span>{% endif %}
+                {% if note.is_archived %}<span class="badge-pill">Archivada</span>{% endif %}
             </span>
         </div>
-        <p class="note-item__excerpt">{{ note.content|truncatewords:45 }}</p>
+        <p class="note-item__excerpt">{{ note.content }}</p>
         <div class="note-item__actions">
-            <a href="{% url 'note_edit' note.pk %}" class="btn btn-text">Abrir y editar</a>
+            {% if note.is_archived %}
+            <form method="post" action="{% url 'note_restore' note.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-text">Restaurar nota</button>
+            </form>
+            {% else %}
+            <a href="{% url 'note_edit' note.pk %}" class="btn btn-text">Abrir nota<span class="visually-hidden"> del {{ note.session_date|date:"j \d\e F Y"|lower }}</span></a>
+            {% endif %}
         </div>
     </li>
     {% endfor %}
 </ul>
+{% elif show_archived %}
+<section class="card empty-state empty-state--inline">
+    <h2 class="empty-state__title">Sin notas archivadas</h2>
+</section>
 {% else %}
 <section class="card empty-state empty-state--inline">
     <h2 class="empty-state__title">Sin notas de sesión</h2>
     <p class="empty-state__text">Escribe o dicta la nota de la primera sesión.</p>
     <a href="{% url 'note_create' patient.pk %}" class="btn btn-outline">Escribir nota</a>
 </section>
+{% endif %}
+
+{% if not show_archived and archived_count %}
+<p class="notes-archived-link">
+    <a href="?seccion=notas&amp;archivadas=1" class="btn btn-text">{% include "includes/icon.html" with name="archive" %}Ver notas archivadas ({{ archived_count }})</a>
+</p>
 {% endif %}

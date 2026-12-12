@@ -3,7 +3,7 @@ import unicodedata
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -33,7 +33,7 @@ class PatientListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         queryset = (
             Patient.objects.filter(psychologist=self.request.user)
-            .annotate(last_note_at=Max('notes__created_at'))
+            .annotate(last_note_at=Max('notes__session_date', filter=Q(notes__archived_at__isnull=True)))
             .order_by('last_name', 'first_name')
         )
         words = [fold(word) for word in self.get_search().split()]
@@ -123,7 +123,8 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
         parents = list(patient.parents.all())
         siblings = list(patient.siblings.all())
         household = list(patient.household_members.all())
-        notes = patient.notes.all()
+        notes = patient.notes.active()
+        show_archived = tab == 'notas' and self.request.GET.get('archivadas') == '1'
 
         # Completitud: invita a completar el expediente, nunca bloquea.
         checks = [
@@ -144,7 +145,9 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
             'siblings': siblings,
             'household': household,
             'family_count': len(parents) + len(siblings) + len(household),
-            'notes': notes if tab == 'notas' else None,
+            'notes': (patient.notes.archived() if show_archived else notes) if tab == 'notas' else None,
+            'show_archived': show_archived,
+            'archived_count': patient.notes.archived().count() if tab == 'notas' else 0,
             'note_count': notes.count(),
             'last_note': notes.first(),
             'completeness': round(done * 100 / total),

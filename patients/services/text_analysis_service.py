@@ -9,9 +9,9 @@ import os
 
 class TextAnalysisService:
     def __init__(self):
-        # Descargar recursos necesarios de NLTK
-        nltk.download('punkt')
-        nltk.download('stopwords')
+        # Los datos de NLTK (punkt, stopwords) vienen en la imagen de Docker (ver Dockerfile).
+        # No se descargan aquí: eso hacía una petición a internet en cada nota guardada.
+        # En local: python -m nltk.downloader punkt stopwords
         self.stop_words = set(stopwords.words('spanish'))
 
     def process_text(self, text):

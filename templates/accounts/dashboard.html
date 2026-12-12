@@ -36,7 +36,7 @@
         <div class="stat card">
             <p class="stat__label">Última nota</p>
             {% if last_note %}
-            <p class="stat__value stat__value--text tabular">{{ last_note.created_at|date:"j M Y"|lower }}</p>
+            <p class="stat__value stat__value--text tabular">{{ last_note.session_date|date:"j M Y"|lower }}</p>
             {% else %}
             <p class="stat__value stat__value--text stat__value--empty">Sin notas aún</p>
             {% endif %}
@@ -80,11 +80,11 @@
             <ul class="note-feed card">
                 {% for note in recent_notes %}
                 <li>
-                    <a href="{% url 'patient_notes' note.patient.pk %}" class="note-feed__item">
+                    <a href="{% url 'note_edit' note.pk %}" class="note-feed__item">
                         {% include "includes/icon.html" with name="note" %}
                         <span class="note-feed__body">
                             <span class="note-feed__patient">{{ note.patient.first_name }} {{ note.patient.last_name }}</span>
-                            <span class="note-feed__date tabular">{{ note.created_at|date:"j M Y · H:i"|lower }}</span>
+                            <span class="note-feed__date tabular">{{ note.session_date|date:"j M Y"|lower }}</span>
                         </span>
                     </a>
                 </li>

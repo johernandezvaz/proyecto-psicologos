@@ -6,7 +6,7 @@
                 {% if note_count %}<a href="?seccion=notas" class="btn btn-text">Ver las {{ note_count }}</a>{% endif %}
             </div>
             {% if last_note %}
-            <p class="note-date tabular">{{ last_note.created_at|date:"l j \d\e F Y · H:i"|lower|capfirst }}</p>
+            <p class="note-date tabular">{{ last_note.session_date|date:"l j \d\e F Y"|lower|capfirst }}</p>
             <p class="note-excerpt">{{ last_note.content|truncatewords:60 }}</p>
             {% else %}
             <p class="muted-text">Aún no hay notas de sesión. Usa «Nueva nota» para escribir o dictar la primera.</p>

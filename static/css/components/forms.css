@@ -163,41 +163,7 @@ select.form-input {
     color: var(--color-error);
 }
 
-/* ---------- Compatibilidad con pantallas aún no migradas (login, registro, perfil, notas) ---------- */
-.form-group {
-    margin-bottom: var(--space-base);
-}
-
-.form-label {
-    display: block;
-    margin-bottom: 6px;
-}
-
-.form-section {
-    background: var(--color-surface-card);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--rounded-xl);
-    padding: var(--space-lg);
-    margin-bottom: var(--space-lg);
-}
-
-.form-section-title {
-    font-size: var(--type-title-md-size);
-    font-weight: var(--type-title-md-weight);
-    color: var(--color-ink);
-    margin-bottom: var(--space-base);
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: var(--space-md);
-}
-
-.form-group.full-width {
-    grid-column: 1 / -1;
-}
-
+/* ---------- Acciones del formulario ---------- */
 .form-actions {
     display: flex;
     justify-content: flex-end;

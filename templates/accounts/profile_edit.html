@@ -1,37 +1,46 @@
 {% extends "base_dashboard.html" %}
+{% load static %}
 
 {% block title %}Editar perfil · SigmundFiles{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/form.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}" defer></script>
+{% endblock %}
+
 {% block content %}
-<div class="bg-white shadow rounded-lg p-6">
-    <h1 class="text-2xl font-bold mb-6">Editar Perfil</h1>
-    
-    <form method="POST" class="space-y-6">
+<div class="page page--form">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'profile' %}">Perfil</a></li>
+            <li aria-current="page">Editar</li>
+        </ol>
+    </nav>
+
+    <header class="form-header">
+        <h1 class="page-title">Editar perfil</h1>
+    </header>
+
+    {% include "includes/error_summary.html" %}
+
+    <form method="post" novalidate data-auth-form>
         {% csrf_token %}
-        
-        {% for field in form %}
-        <div>
-            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
-                {{ field.label }}
-            </label>
-            <div class="mt-1">
-                {{ field }}
-                {% if field.errors %}
-                <div class="text-red-500 text-sm mt-1">
-                    {{ field.errors }}
-                </div>
-                {% endif %}
+        <section class="card form-card" aria-labelledby="profile-form-title">
+            <h2 class="section-title" id="profile-form-title">Datos de la cuenta</h2>
+            <div class="field-grid">
+                {% include "includes/field.html" with field=form.first_name %}
+                {% include "includes/field.html" with field=form.last_name %}
+                {% include "includes/field.html" with field=form.email class_name="field--wide" %}
+                {% include "includes/field.html" with field=form.institution class_name="field--wide" %}
             </div>
-        </div>
-        {% endfor %}
-        
-        <div class="flex justify-end space-x-4">
-            <a href="{% url 'profile' %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300">
-                Cancelar
-            </a>
-            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
-                Guardar Cambios
-            </button>
+        </section>
+        <div class="form-actions">
+            <a href="{% url 'profile' %}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary" data-saving-label="Guardando…">Guardar cambios</button>
         </div>
     </form>
 </div>

@@ -5,14 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SigmundFiles{% endblock %}</title>
     {% load static %}
-{% include "includes/head_brand.html" %}    <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    {% include "includes/head_brand.html" %}
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/forms.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/flash.css' %}">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <script src="{% static 'js/app-shell.js' %}" defer></script>
+    <script src="{% static 'js/auth.js' %}" defer></script>
 </head>
-<body>
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+<body class="auth">
+    <a href="#contenido" class="skip-link">Saltar al contenido</a>
+    <div class="auth-layout">
+        <main class="auth-main" id="contenido">
+            <div class="auth-main__inner">
+                <a href="{% url 'landing' %}" class="auth-back">{% include "includes/icon.html" with name="chevron-left" %}Volver al inicio</a>
+                <div class="auth-brand">
+                    {% url 'landing' as landing_url %}{% include "includes/brand.html" with href=landing_url %}
+                </div>
+                {% include "includes/messages.html" %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        {# Panel de marca: navy con el logo claro. Solo en pantallas anchas. #}
+        <aside class="auth-panel" aria-hidden="true">
+            <div class="auth-panel__orb"></div>
+            <div class="auth-panel__content">
+                {% include "includes/brand.html" with on_dark=True %}
+                <p class="auth-panel__quote">El expediente de tus pacientes, en orden y a salvo.</p>
+                <ul class="auth-panel__points">
+                    <li>{% include "includes/icon.html" with name="lock" %}Solo tú ves a tus pacientes</li>
+                    <li>{% include "includes/icon.html" with name="history" %}Las notas se archivan, no se borran</li>
+                    <li>{% include "includes/icon.html" with name="smartphone" %}En la compu o en el celular</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
 </body>
 </html>

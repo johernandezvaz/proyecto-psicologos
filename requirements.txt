@@ -1,8 +1,6 @@
 # Núcleo
 Django==5.0.1
 django-simple-history==3.4.0
-django-crispy-forms==2.1
-crispy-tailwind==1.0.3
 Pillow==11.2.1
 python-dotenv==1.0.0
 

@@ -1,0 +1,12 @@
+{% extends "base_error.html" %}
+{% block title %}Formulario caducado{% endblock %}
+{% block code %}Error 403{% endblock %}
+{% block heading %}El formulario caducó{% endblock %}
+{% block text %}
+<p>Por seguridad, no se guardó lo que enviaste. Suele pasar cuando la página estuvo abierta mucho tiempo o se abrió en otra pestaña.</p>
+<p>Vuelve atrás, recarga la página y envíala de nuevo. Si estabas escribiendo una nota, el borrador sigue en esa pestaña.</p>
+{% endblock %}
+{% block actions %}
+<a href="{% url 'dashboard' %}" class="btn btn-primary">Ir a mi consultorio</a>
+<a href="{% url 'login' %}" class="btn btn-outline">Iniciar sesión</a>
+{% endblock %}

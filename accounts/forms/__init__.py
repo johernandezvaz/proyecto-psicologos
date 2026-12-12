@@ -1,4 +1,4 @@
-from accounts.forms.auth import PsychologistRegistrationForm
-from accounts.forms.profile import ProfileEditForm
+from accounts.forms.auth import LoginForm, PsychologistRegistrationForm
+from accounts.forms.profile import PasswordForm, ProfileEditForm
 
-__all__ = ['PsychologistRegistrationForm', 'ProfileEditForm']
+__all__ = ['LoginForm', 'PsychologistRegistrationForm', 'ProfileEditForm', 'PasswordForm']

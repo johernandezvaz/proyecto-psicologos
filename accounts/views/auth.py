@@ -1,24 +1,53 @@
+from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
-from django.views.generic import CreateView
-from django.urls import reverse_lazy
-from django.contrib.auth import logout
 from django.shortcuts import redirect
-from accounts.models import Psychologist
-from accounts.forms.auth import PsychologistRegistrationForm
+from django.urls import reverse_lazy
+from django.views.generic import CreateView
 
-class LoginView(auth_views.LoginView):
+from accounts.forms.auth import LoginForm, PsychologistRegistrationForm
+from accounts.models import Psychologist
+from patients.forms.base import error_entries
+
+
+class ErrorSummaryMixin:
+    """Pasa los errores del formulario al resumen de errores (includes/error_summary.html)."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context.get('form')
+        context['error_list'] = error_entries(form) if form is not None and form.is_bound else []
+        return context
+
+
+class LoginView(ErrorSummaryMixin, auth_views.LoginView):
     template_name = 'accounts/login.html'
+    form_class = LoginForm
+    redirect_authenticated_user = True
+
 
 class LogoutView(auth_views.LogoutView):
+    """Solo POST (el botón del sidebar es un formulario): un enlace o una imagen no pueden cerrar la sesión."""
     next_page = reverse_lazy('login')
-    
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            logout(request)
-        return redirect(self.next_page)
 
-class RegisterView(CreateView):
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        messages.info(request, 'Cerraste sesión.')
+        return response
+
+
+class RegisterView(ErrorSummaryMixin, CreateView):
     model = Psychologist
     form_class = PsychologistRegistrationForm
     template_name = 'accounts/register.html'
-    success_url = reverse_lazy('login')
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('dashboard')
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        user = form.save()
+        login(self.request, user, backend='django.contrib.auth.backends.ModelBackend')
+        messages.success(self.request, 'Cuenta creada. Agrega a tu primer paciente cuando quieras.')
+        return redirect('dashboard')

@@ -1,52 +1,60 @@
 {% extends "base_dashboard.html" %}
+{% load static %}
 
 {% block title %}Perfil · SigmundFiles{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="profile-container">
-    <div class="profile-header">
-        <h1 class="profile-title">Mi Perfil</h1>
-        <a href="{% url 'profile_edit' %}" class="btn btn-primary profile-edit-btn">
-            Editar Perfil
-        </a>
-    </div>
-    
-    <div class="profile-content">
-        <div class="profile-section">
-            <h2 class="profile-section-title">Información Personal</h2>
-            <div class="profile-grid">
-                <div class="profile-field">
-                    <div class="profile-field-label">Nombre Completo</div>
-                    <div class="profile-field-value">{{ user.get_full_name }}</div>
-                </div>
-                <div class="profile-field">
-                    <div class="profile-field-label">Email</div>
-                    <div class="profile-field-value">{{ user.email }}</div>
-                </div>
-                <div class="profile-field">
-                    <div class="profile-field-label">Cédula Profesional</div>
-                    <div class="profile-field-value">{{ user.professional_license }}</div>
-                </div>
-                <div class="profile-field">
-                    <div class="profile-field-label">Institución</div>
-                    <div class="profile-field-value">{{ user.institution|default:"No especificada" }}</div>
-                </div>
-            </div>
+<div class="page page--profile">
+    <header class="profile-header">
+        <span class="avatar avatar--lg" aria-hidden="true">{{ user.first_name|make_list|first|upper }}{{ user.last_name|make_list|first|upper }}</span>
+        <div class="profile-header__text">
+            <h1 class="page-title">{{ user.get_full_name|default:user.email }}</h1>
+            <p class="page-subtitle">Cédula profesional {{ user.professional_license }}{% if user.institution %} · {{ user.institution }}{% endif %}</p>
         </div>
-        
-        <div class="profile-section">
-            <h2 class="profile-section-title">Estadísticas</h2>
-            <div class="profile-grid">
-                <div class="profile-field">
-                    <div class="profile-field-label">Total de Pacientes</div>
-                    <div class="profile-field-value">{{ user.patients.count }}</div>
-                </div>
-                <div class="profile-field">
-                    <div class="profile-field-label">Miembro desde</div>
-                    <div class="profile-field-value">{{ user.date_joined|date:"d/m/Y" }}</div>
-                </div>
-            </div>
+        <div class="profile-header__actions">
+            <a href="{% url 'profile_edit' %}" class="btn btn-outline">{% include "includes/icon.html" with name="pencil" %}Editar perfil</a>
         </div>
+    </header>
+
+    <div class="profile-grid">
+        <section class="card" aria-labelledby="account-title">
+            <div class="card__header">
+                <h2 class="section-title" id="account-title">Datos de la cuenta</h2>
+                <a href="{% url 'profile_edit' %}" class="btn btn-text">Editar</a>
+            </div>
+            <dl class="data-grid">
+                <div><dt>Nombre(s)</dt><dd>{{ user.first_name|default:"—" }}</dd></div>
+                <div><dt>Apellidos</dt><dd>{{ user.last_name|default:"—" }}</dd></div>
+                <div><dt>Correo electrónico</dt><dd>{{ user.email }}</dd></div>
+                <div><dt>Cédula profesional</dt><dd class="tabular">{{ user.professional_license }}</dd></div>
+                <div class="data-grid__wide"><dt>Institución o consultorio</dt><dd>{{ user.institution|default:"—" }}</dd></div>
+            </dl>
+            <p class="field__help profile-note">La cédula no se puede cambiar desde aquí: identifica tu cuenta.</p>
+        </section>
+
+        <aside class="profile-aside">
+            <section class="card" aria-labelledby="stats-title">
+                <h2 class="section-title" id="stats-title">Tu consultorio</h2>
+                <dl class="fact-list">
+                    <div><dt>Pacientes</dt><dd class="tabular">{{ patient_count }}</dd></div>
+                    <div><dt>Notas de sesión</dt><dd class="tabular">{{ note_count }}</dd></div>
+                    <div><dt>Cuenta desde</dt><dd>{{ user.date_joined|date:"F Y"|lower }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="card" aria-labelledby="security-title">
+                <h2 class="section-title" id="security-title">Seguridad</h2>
+                <dl class="fact-list">
+                    <div><dt>Último acceso</dt><dd>{% if user.last_login %}{{ user.last_login|date:"j M Y · H:i"|lower }}{% else %}—{% endif %}</dd></div>
+                </dl>
+                <a href="{% url 'password_change' %}" class="btn btn-outline profile-aside__action">{% include "includes/icon.html" with name="lock" %}Cambiar contraseña</a>
+            </section>
+        </aside>
     </div>
 </div>
 {% endblock %}

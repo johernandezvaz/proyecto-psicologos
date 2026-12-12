@@ -1,0 +1,85 @@
+/* Páginas de error (400, 403, 404, 500). Autónomas: no cargan el layout de la app. */
+
+.error-page {
+    background: var(--color-canvas);
+}
+
+.error-page__main {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    padding: var(--space-lg) var(--space-base);
+}
+
+.error-page__orb {
+    position: absolute;
+    top: -200px;
+    right: -160px;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-mist-teal) 0%, transparent 70%);
+    filter: blur(60px);
+    opacity: 0.7;
+}
+
+.error-card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    padding: var(--space-xxl) var(--space-xl);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-xl);
+}
+
+.error-card__code {
+    margin-top: var(--space-xl);
+    font-size: var(--type-caption-upper-size);
+    font-weight: var(--type-caption-upper-weight);
+    letter-spacing: var(--type-caption-upper-ls);
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.error-card__title {
+    margin-top: var(--space-xs);
+    font-family: var(--font-serif);
+    font-size: var(--type-display-md-size);
+    font-weight: var(--type-display-md-weight);
+    line-height: var(--type-display-md-lh);
+    color: var(--color-ink);
+}
+
+.error-card__text {
+    margin-top: var(--space-base);
+    color: var(--color-body);
+    line-height: 1.6;
+}
+
+.error-card__text p + p {
+    margin-top: var(--space-sm);
+}
+
+.error-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+}
+
+@media (max-width: 639px) {
+    .error-card {
+        padding: var(--space-xl) var(--space-lg);
+    }
+
+    .error-card__actions {
+        flex-direction: column;
+    }
+
+    .error-card__actions .btn {
+        width: 100%;
+    }
+}

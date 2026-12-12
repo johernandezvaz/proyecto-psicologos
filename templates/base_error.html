@@ -1,0 +1,34 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}Error{% endblock %} · SigmundFiles</title>
+    {% comment %}
+    Sin variables de contexto ni consultas a la base de datos: la página 500 se dibuja
+    cuando algo ya falló, así que no puede depender de la sesión, del usuario ni de los context processors.
+    {% endcomment %}
+    {% include "includes/head_brand.html" %}
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
+    <link rel="stylesheet" href="{% static 'css/error.css' %}">
+</head>
+<body class="error-page">
+    <main class="error-page__main">
+        <div class="error-page__orb" aria-hidden="true"></div>
+        <div class="error-card">
+            {% url 'landing' as landing_url %}{% include "includes/brand.html" with href=landing_url %}
+            <p class="error-card__code">{% block code %}{% endblock %}</p>
+            <h1 class="error-card__title">{% block heading %}{% endblock %}</h1>
+            <div class="error-card__text">{% block text %}{% endblock %}</div>
+            <div class="error-card__actions">
+                {% block actions %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Ir a mi consultorio</a>
+                <a href="{% url 'landing' %}" class="btn btn-outline">Página principal</a>
+                {% endblock %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>

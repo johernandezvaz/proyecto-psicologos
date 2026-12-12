@@ -1,0 +1,12 @@
+{% extends "base_error.html" %}
+{% block title %}Página no encontrada{% endblock %}
+{% block code %}Error 404{% endblock %}
+{% block heading %}No encontramos esta página{% endblock %}
+{% block text %}
+<p>Puede que el enlace esté mal escrito, que la página ya no exista o que pertenezca a otra cuenta.</p>
+<p>Si buscabas a un paciente, búscalo desde tu lista de pacientes.</p>
+{% endblock %}
+{% block actions %}
+<a href="{% url 'patient_list' %}" class="btn btn-primary">Ir a mis pacientes</a>
+<a href="{% url 'dashboard' %}" class="btn btn-outline">Ir al inicio</a>
+{% endblock %}

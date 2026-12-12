@@ -8,7 +8,11 @@ from patients.models import Note
 from django.views.generic import TemplateView, UpdateView
 from django.urls import reverse_lazy
 from accounts.models import Psychologist
-from accounts.forms.profile import ProfileEditForm
+from django.contrib import messages
+from django.contrib.auth import views as auth_views
+
+from accounts.forms.profile import PasswordForm, ProfileEditForm
+from accounts.views.auth import ErrorSummaryMixin
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'accounts/dashboard.html'
@@ -45,11 +49,34 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 class ProfileView(LoginRequiredMixin, TemplateView):
     template_name = 'accounts/profile.html'
 
-class ProfileEditView(LoginRequiredMixin, UpdateView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['patient_count'] = user.patients.count()
+        context['note_count'] = Note.objects.active().filter(patient__psychologist=user).count()
+        return context
+
+
+class ProfileEditView(LoginRequiredMixin, ErrorSummaryMixin, UpdateView):
     model = Psychologist
     form_class = ProfileEditForm
     template_name = 'accounts/profile_edit.html'
     success_url = reverse_lazy('profile')
 
-    def get_object(self):
+    def get_object(self, queryset=None):
         return self.request.user
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Perfil actualizado.')
+        return super().form_valid(form)
+
+
+class PasswordChangeView(LoginRequiredMixin, ErrorSummaryMixin, auth_views.PasswordChangeView):
+    """Mantiene la sesión abierta en este navegador y cierra las demás (Django actualiza el hash de sesión)."""
+    form_class = PasswordForm
+    template_name = 'accounts/password_change.html'
+    success_url = reverse_lazy('profile')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Contraseña cambiada.')
+        return super().form_valid(form)

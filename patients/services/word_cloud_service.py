@@ -7,7 +7,8 @@ class WordCloudService:
 
     def update_word_clouds(self, patient, text):
         """
-        Actualiza las nubes de palabras para un paciente específico y la nube global
+        Actualiza la nube de palabras del paciente. Solo existe la nube por paciente:
+        la nube "global" mezclaba texto clínico de pacientes de distintos psicólogos y se eliminó.
         """
         # Procesar el texto
         frequencies = self.text_analysis.process_text(text)
@@ -17,11 +18,7 @@ class WordCloudService:
             print("No se encontraron palabras significativas para la nube de palabras")
             return
         
-        # Actualizar nube individual del paciente
         self._update_cloud(patient, frequencies, 'individual')
-        
-        # Actualizar nube global
-        self._update_global_cloud(frequencies)
 
     def _update_cloud(self, patient, frequencies, cloud_type):
         """
@@ -38,7 +35,7 @@ class WordCloudService:
             
             # Actualizar o crear nube de palabras
             cloud, created = WordCloud.objects.get_or_create(
-                patient=patient if cloud_type == 'individual' else None,
+                patient=patient,
                 cloud_type=cloud_type,
                 defaults={'data': frequencies}
             )
@@ -52,25 +49,10 @@ class WordCloudService:
             
             # Guardar nueva imagen
             cloud.image.save(
-                f'wordcloud_{cloud_type}_{patient.id if patient else "global"}.png',
+                f'wordcloud_{cloud_type}_{patient.id}.png',
                 image_content,
                 save=True
             )
         except Exception as e:
             print(f"Error al actualizar la nube de palabras: {str(e)}")
-            # No propagar el error para que no afecte el guardado de la nota
-
-    def _update_global_cloud(self, frequencies):
-        """
-        Actualiza la nube de palabras global
-        """
-        try:
-            # Verificar si hay notas en el sistema
-            if Note.objects.exists():
-                self._update_cloud(None, frequencies, 'global')
-            else:
-                # Si no hay notas, eliminar la nube global
-                WordCloud.objects.filter(cloud_type='global').delete()
-        except Exception as e:
-            print(f"Error al actualizar la nube de palabras global: {str(e)}")
             # No propagar el error para que no afecte el guardado de la nota

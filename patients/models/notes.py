@@ -43,8 +43,7 @@ class Note(models.Model):
 
 class WordCloud(models.Model):
     CLOUD_TYPES = [
-        ('individual', 'Individual'),
-        ('global', 'Global'),
+        ('individual', 'Individual'),  # una por paciente; ya no hay nube global
     ]
     
     patient = models.ForeignKey(
@@ -64,6 +63,4 @@ class WordCloud(models.Model):
         unique_together = [['patient', 'cloud_type']]
 
     def __str__(self):
-        if self.patient:
-            return f"Nube de palabras {self.get_cloud_type_display()} - {self.patient}"
-        return f"Nube de palabras {self.get_cloud_type_display()}"
+        return f"Nube de palabras {self.pk}"  # sin nombre del paciente

@@ -1,10 +1,9 @@
 import unicodedata
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import Max, Q
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView
@@ -13,6 +12,7 @@ from patients.constants import MEDICAL_HISTORY_QUESTIONS
 from patients.forms import FAMILY_GROUPS, MedicalHistoryForm, PatientForm
 from patients.forms.base import error_entries
 from patients.models import MedicalHistory, Patient
+from patients.permissions import PsychologistScopedMixin
 
 
 def fold(text):
@@ -21,7 +21,7 @@ def fold(text):
     return ''.join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
-class PatientListView(LoginRequiredMixin, ListView):
+class PatientListView(PsychologistScopedMixin, ListView):
     model = Patient
     template_name = 'patients/patient_list.html'
     context_object_name = 'patients'
@@ -32,7 +32,7 @@ class PatientListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = (
-            Patient.objects.filter(psychologist=self.request.user)
+            super().get_queryset()
             .annotate(last_note_at=Max('notes__session_date', filter=Q(notes__archived_at__isnull=True)))
             .order_by('last_name', 'first_name')
         )
@@ -54,11 +54,11 @@ class PatientListView(LoginRequiredMixin, ListView):
         # Distingue "aún no hay pacientes" de "la búsqueda no encontró nada".
         context['has_patients'] = (
             context['paginator'].count > 0
-            or Patient.objects.filter(psychologist=self.request.user).exists()
+            or self.scope(Patient.objects.all()).exists()
         )
         return context
 
-class PatientCreateView(LoginRequiredMixin, CreateView):
+class PatientCreateView(PsychologistScopedMixin, CreateView):
     """Alta mínima: datos personales y contacto. Historial y familia se completan desde el expediente."""
     model = Patient
     form_class = PatientForm
@@ -81,7 +81,7 @@ class PatientCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class PatientDetailView(LoginRequiredMixin, DetailView):
+class PatientDetailView(PsychologistScopedMixin, DetailView):
     """Expediente con pestañas. Cada pestaña es una URL: ?seccion=datos, historial, familia, notas."""
     model = Patient
     template_name = 'patients/patient_detail.html'
@@ -96,7 +96,7 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         return (
-            Patient.objects.filter(psychologist=self.request.user)
+            super().get_queryset()
             .select_related('medical_history')
             .prefetch_related('parents', 'siblings', 'household_members')
         )
@@ -155,7 +155,7 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
         })
         return context
 
-class PatientUpdateView(LoginRequiredMixin, View):
+class PatientUpdateView(PsychologistScopedMixin, View):
     """Edición por secciones: ?seccion=datos (por defecto), historial o familia.
     Cada sección se guarda por separado; nada se borra y recrea en bloque."""
     template_name = 'patients/patient_form.html'
@@ -164,10 +164,6 @@ class PatientUpdateView(LoginRequiredMixin, View):
         'historial': ('Historial médico', 'historial'),
         'familia': ('Familia', 'familia'),
     }
-
-    def get_patient(self):
-        # Solo pacientes del psicólogo en sesión: cualquier otro id da 404.
-        return get_object_or_404(Patient, pk=self.kwargs['pk'], psychologist=self.request.user)
 
     def get_section(self):
         section = self.request.GET.get('seccion', 'datos')

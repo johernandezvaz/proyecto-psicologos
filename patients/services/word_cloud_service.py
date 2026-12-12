@@ -1,58 +1,48 @@
-from patients.models import WordCloud, Note
+"""Nube de palabras por paciente (T12).
+
+Se recalcula desde cero con las notas activas del paciente cada vez que una nota se crea,
+se edita, se archiva o se restaura. Así la imagen y las frecuencias siempre corresponden
+a lo que hoy dice el expediente. (Antes la imagen solo reflejaba la última nota, y editar o
+archivar no la actualizaba.)
+
+Solo existe la nube por paciente: la "global" mezclaba texto de distintos psicólogos y se eliminó.
+"""
+import logging
+
+from patients.models import WordCloud
 from patients.services.text_analysis_service import TextAnalysisService
+
+logger = logging.getLogger(__name__)
+
 
 class WordCloudService:
     def __init__(self):
         self.text_analysis = TextAnalysisService()
 
-    def update_word_clouds(self, patient, text):
-        """
-        Actualiza la nube de palabras del paciente. Solo existe la nube por paciente:
-        la nube "global" mezclaba texto clínico de pacientes de distintos psicólogos y se eliminó.
-        """
-        # Procesar el texto
-        frequencies = self.text_analysis.process_text(text)
-        
-        # Verificar si hay palabras significativas
+    def rebuild(self, patient):
+        text = '\n'.join(patient.notes.active().values_list('content', flat=True))
+        frequencies = self.text_analysis.process_text(text) if text else {}
+        existing = WordCloud.objects.filter(patient=patient, cloud_type='individual').first()
+
         if not frequencies:
-            print("No se encontraron palabras significativas para la nube de palabras")
-            return
-        
-        self._update_cloud(patient, frequencies, 'individual')
+            if existing:
+                existing.image.delete(save=False)
+                existing.delete()
+            return None
 
-    def _update_cloud(self, patient, frequencies, cloud_type):
-        """
-        Actualiza o crea una nube de palabras específica
-        """
-        try:
-            # Si no hay frecuencias y es una nube individual, eliminar la nube existente
-            if not frequencies and cloud_type == 'individual':
-                WordCloud.objects.filter(patient=patient, cloud_type=cloud_type).delete()
-                return
+        image = self.text_analysis.generate_wordcloud(frequencies)
+        cloud = existing or WordCloud(patient=patient, cloud_type='individual')
+        if existing and existing.image:
+            existing.image.delete(save=False)  # sin archivos huérfanos en media/
+        cloud.data = frequencies
+        cloud.image.save(f'wordcloud_{patient.pk}.png', image, save=False)
+        cloud.save()
+        return cloud
 
-            # Generar imagen de nube de palabras
-            image_content = self.text_analysis.generate_wordcloud(frequencies)
-            
-            # Actualizar o crear nube de palabras
-            cloud, created = WordCloud.objects.get_or_create(
-                patient=patient,
-                cloud_type=cloud_type,
-                defaults={'data': frequencies}
-            )
-            
-            if not created:
-                # Combinar frecuencias existentes con nuevas
-                existing_data = cloud.data
-                for word, freq in frequencies.items():
-                    existing_data[word] = existing_data.get(word, 0) + freq
-                cloud.data = existing_data
-            
-            # Guardar nueva imagen
-            cloud.image.save(
-                f'wordcloud_{cloud_type}_{patient.id}.png',
-                image_content,
-                save=True
-            )
-        except Exception as e:
-            print(f"Error al actualizar la nube de palabras: {str(e)}")
-            # No propagar el error para que no afecte el guardado de la nota
+
+def refresh_word_cloud(patient):
+    """La nube es accesoria: si falla, se registra y la nota se guarda igual."""
+    try:
+        WordCloudService().rebuild(patient)
+    except Exception:
+        logger.exception('No se pudo actualizar la nube de palabras del paciente %s', patient.pk)

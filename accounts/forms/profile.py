@@ -37,6 +37,13 @@ class ProfileEditForm(AccessibleFormMixin, forms.ModelForm):
             raise forms.ValidationError('Ya hay otra cuenta con este correo.')
         return email
 
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.username = user.email  # username sigue al correo (antes conservaba el anterior)
+        if commit:
+            user.save()
+        return user
+
 
 class PasswordForm(AccessibleFormMixin, PasswordChangeForm):
     def __init__(self, *args, **kwargs):

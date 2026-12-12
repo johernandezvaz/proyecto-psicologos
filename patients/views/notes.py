@@ -1,9 +1,6 @@
-"""Notas de sesión. Toda consulta se limita a pacientes del psicólogo en sesión:
+"""Notas de sesión. Toda consulta pasa por PsychologistScopedMixin (patients/permissions.py):
 una nota o paciente ajeno responde 404, igual que uno inexistente."""
-import logging
-
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -12,10 +9,9 @@ from django.views.generic import CreateView, TemplateView, UpdateView
 
 from patients.forms.base import error_entries
 from patients.forms.notes import NoteForm
-from patients.models import Note, Patient
-from patients.services.word_cloud_service import WordCloudService
-
-logger = logging.getLogger(__name__)
+from patients.models import Note
+from patients.permissions import PsychologistScopedMixin
+from patients.services.word_cloud_service import refresh_word_cloud
 
 
 def notes_tab_url(patient, archived=False):
@@ -23,17 +19,11 @@ def notes_tab_url(patient, archived=False):
     return url + '&archivadas=1' if archived else url
 
 
-class OwnNotesMixin(LoginRequiredMixin):
-    def get_queryset(self):
-        return Note.objects.filter(patient__psychologist=self.request.user).select_related('patient')
-
-
-class NoteListView(LoginRequiredMixin, View):
+class NoteListView(PsychologistScopedMixin, View):
     """La lista de notas vive en la pestaña Notas del expediente; esta URL solo redirige."""
 
     def get(self, request, pk):
-        patient = get_object_or_404(Patient, pk=pk, psychologist=request.user)
-        return redirect(notes_tab_url(patient))
+        return redirect(notes_tab_url(self.get_patient()))
 
 
 class NoteFormMixin:
@@ -51,21 +41,18 @@ class NoteFormMixin:
         return notes_tab_url(self.patient)
 
 
-class NoteCreateView(LoginRequiredMixin, NoteFormMixin, CreateView):
+class NoteCreateView(PsychologistScopedMixin, NoteFormMixin, CreateView):
     model = Note
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            self.patient = get_object_or_404(Patient, pk=kwargs['pk'], psychologist=request.user)
+            self.patient = self.get_patient()
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         form.instance.patient = self.patient
         response = super().form_valid(form)
-        try:
-            WordCloudService().update_word_clouds(self.patient, self.object.content)
-        except Exception:  # la nube es accesoria: nunca debe impedir guardar la nota
-            logger.exception('No se pudo actualizar la nube de palabras de la nota %s', self.object.pk)
+        refresh_word_cloud(self.patient)
         messages.success(self.request, 'Nota guardada.')  # sin datos clínicos (DESIGN.md › Privacidad)
         return response
 
@@ -75,11 +62,11 @@ class NoteCreateView(LoginRequiredMixin, NoteFormMixin, CreateView):
         return context
 
 
-class NoteUpdateView(OwnNotesMixin, NoteFormMixin, UpdateView):
+class NoteUpdateView(PsychologistScopedMixin, NoteFormMixin, UpdateView):
     model = Note
 
     def get_queryset(self):
-        return super().get_queryset().active()
+        return super().get_queryset().active().select_related('patient')
 
     def get_object(self, queryset=None):
         note = super().get_object(queryset)
@@ -87,8 +74,10 @@ class NoteUpdateView(OwnNotesMixin, NoteFormMixin, UpdateView):
         return note
 
     def form_valid(self, form):
+        response = super().form_valid(form)
+        refresh_word_cloud(self.patient)
         messages.success(self.request, 'Cambios guardados.')
-        return super().form_valid(form)
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -97,8 +86,9 @@ class NoteUpdateView(OwnNotesMixin, NoteFormMixin, UpdateView):
         return context
 
 
-class NoteArchiveView(OwnNotesMixin, TemplateView):
+class NoteArchiveView(PsychologistScopedMixin, TemplateView):
     """confirm-dialog como página: funciona sin JavaScript y el foco empieza en "Cancelar"."""
+    model = Note
     template_name = 'patients/notes/archive.html'
 
     def get_note(self):
@@ -114,14 +104,18 @@ class NoteArchiveView(OwnNotesMixin, TemplateView):
         note = self.get_note()
         note.archived_at = timezone.now()
         note.save(update_fields=['archived_at'])  # no cuenta como edición
+        refresh_word_cloud(note.patient)
         messages.success(request, 'Nota archivada. Puedes consultarla en las notas archivadas.')
         return redirect(notes_tab_url(note.patient))
 
 
-class NoteRestoreView(OwnNotesMixin, View):
+class NoteRestoreView(PsychologistScopedMixin, View):
+    model = Note
+
     def post(self, request, pk):
         note = get_object_or_404(self.get_queryset().archived(), pk=pk)
         note.archived_at = None
         note.save(update_fields=['archived_at'])  # no cuenta como edición
+        refresh_word_cloud(note.patient)
         messages.success(request, 'Nota restaurada.')
         return redirect(notes_tab_url(note.patient))

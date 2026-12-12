@@ -1,0 +1,45 @@
+/*
+ * Lockup de marca: símbolo + wordmark "SigmundFiles".
+ * DESIGN.md › Marca y logo: Newsreader 400, tracking -0.01em,
+ * alto del texto ≈ 45% del alto del símbolo, alineado a su centro.
+ */
+.brand {
+    --brand-size: 40px;               /* alto del símbolo */
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--brand-size) * 0.25);   /* espacio libre ≥ ¼ del alto */
+    color: var(--color-ink);
+    text-decoration: none;
+}
+
+.brand--sm { --brand-size: 32px; }
+.brand--lg { --brand-size: 56px; }
+
+.brand__mark {
+    display: block;
+    width: var(--brand-size);
+    height: var(--brand-size);
+    min-height: 24px;                 /* tamaño mínimo de logo.svg */
+    flex-shrink: 0;
+}
+
+.brand__wordmark {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: calc(var(--brand-size) * 0.45);   /* ≈ 45% del alto del símbolo */
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: inherit;
+    white-space: nowrap;
+}
+
+/* Sobre azul marino u otros fondos oscuros */
+.brand--on-dark {
+    color: var(--color-on-primary);
+}
+
+a.brand:focus-visible {
+    outline: none;
+    border-radius: var(--rounded-xs);
+    box-shadow: var(--focus-ring);
+}

@@ -2,7 +2,7 @@
 {% load static %}
 {% load json_tags %}
 
-{% block title %}{% if form.instance.pk %}Editar{% else %}Nuevo{% endif %} Paciente - SigmundFiles{% endblock %}
+{% block title %}{% if form.instance.pk %}Editar paciente{% else %}Nuevo paciente{% endif %} · SigmundFiles{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/patients/form.css' %}">

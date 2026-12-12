@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}KleinNotes{% endblock %}</title>
+    <title>{% block title %}SigmundFiles{% endblock %}</title>
     {% load static %}
-    <!-- Estilos base -->
+{% include "includes/head_brand.html" %}    <!-- Estilos base -->
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <!-- Componentes -->
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
@@ -30,8 +30,7 @@
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <img src="{% static 'img/logo.png' %}" alt="KleinNotes Logo" class="sidebar-logo">
-                <h1>KleinNotes</h1>
+                {% url 'dashboard' as dashboard_url %}{% include "includes/brand.html" with href=dashboard_url %}
             </div>
             
             <nav class="sidebar-nav">

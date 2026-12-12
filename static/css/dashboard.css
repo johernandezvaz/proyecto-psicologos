@@ -1,4 +1,4 @@
-/* Inicio (dashboard). Componentes: stat, patient-card, note-feed, empty-state. */
+/* Inicio (dashboard): stat, note-feed. patient-card y empty-state viven en components/. */
 
 /* ---------- Resumen ---------- */
 .stat-row {
@@ -51,53 +51,6 @@
     margin-bottom: var(--space-base);
 }
 
-/* ---------- patient-card (lista) ---------- */
-.patient-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-}
-
-.patient-card {
-    display: flex;
-    align-items: center;
-    gap: var(--space-base);
-    padding: var(--space-base);
-    background: var(--color-surface-card);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--rounded-lg);
-    color: var(--color-muted);
-    text-decoration: none;
-    transition: box-shadow 0.15s ease, border-color 0.15s ease;
-}
-
-.patient-card:hover {
-    border-color: var(--color-hairline-strong);
-    box-shadow: var(--shadow-hover);
-}
-
-.patient-card__body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-}
-
-.patient-card__name {
-    font-size: var(--type-title-md-size);
-    font-weight: var(--type-title-md-weight);
-    line-height: var(--type-title-md-lh);
-    color: var(--color-ink);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.patient-card__meta {
-    font-size: var(--type-body-sm-size);
-    color: var(--color-muted);
-}
-
 /* ---------- Últimas notas ---------- */
 .note-feed {
     padding: var(--space-xs) 0;
@@ -140,35 +93,6 @@
 
 .note-feed--empty {
     font-size: var(--type-body-sm-size);
-    color: var(--color-body);
-}
-
-/* ---------- empty-state ---------- */
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: var(--space-xxl) var(--space-lg);
-}
-
-.empty-state__art {
-    width: 160px;
-    height: auto;
-    margin-bottom: var(--space-lg);
-}
-
-.empty-state__title {
-    font-family: var(--font-serif);
-    font-size: var(--type-display-md-size);
-    font-weight: 300;
-    line-height: var(--type-display-md-lh);
-    color: var(--color-ink);
-}
-
-.empty-state__text {
-    max-width: 44ch;
-    margin: var(--space-xs) 0 var(--space-lg);
     color: var(--color-body);
 }
 

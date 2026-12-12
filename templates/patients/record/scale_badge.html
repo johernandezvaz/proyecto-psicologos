@@ -1,0 +1,1 @@
+{% comment %}Escala del historial médico (DESIGN.md): N neutro · P ámbar con reloj · A turquesa con punto. Sin rojo.{% endcomment %}<span class="scale-badge scale-badge--{{ value|default:'none' }}">{% if value == 'P' %}{% include "includes/icon.html" with name="clock" %}{% elif value == 'A' %}<span class="scale-badge__dot" aria-hidden="true"></span>{% endif %}{{ label }}</span>

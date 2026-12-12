@@ -1,0 +1,26 @@
+<section class="card" aria-labelledby="personal-title">
+    <div class="card__header">
+        <h2 class="section-title" id="personal-title">Datos personales</h2>
+        <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-text">Editar</a>
+    </div>
+    <dl class="data-grid">
+        <div><dt>Nombre</dt><dd>{{ patient.first_name }}</dd></div>
+        <div><dt>Apellidos</dt><dd>{{ patient.last_name }}</dd></div>
+        <div><dt>Fecha de nacimiento</dt><dd class="tabular">{{ patient.birth_date|date:"j \d\e F \d\e Y"|lower }} ({{ patient.age }} años)</dd></div>
+        <div><dt>Género</dt><dd>{{ patient.get_gender_display }}</dd></div>
+        <div><dt>Lugar de nacimiento</dt><dd>{{ patient.birthplace|default:"—" }}</dd></div>
+        <div><dt>Escolaridad</dt><dd>{{ patient.education_level|default:"—" }}</dd></div>
+        <div><dt>Estado civil</dt><dd>{{ patient.get_marital_status_display|default:"—" }}</dd></div>
+        <div><dt>Religión</dt><dd>{{ patient.religion|default:"—" }}</dd></div>
+        <div><dt>Asistencia</dt><dd>{{ patient.voluntary_assistance|yesno:"Voluntaria,No voluntaria" }}</dd></div>
+    </dl>
+</section>
+
+<section class="card" aria-labelledby="contact-title">
+    <h2 class="section-title" id="contact-title">Contacto</h2>
+    <dl class="data-grid">
+        <div><dt>Teléfono</dt><dd class="tabular">{{ patient.phone|default:"—" }}</dd></div>
+        <div><dt>Correo electrónico</dt><dd>{{ patient.email|default:"—" }}</dd></div>
+        <div class="data-grid__wide"><dt>Dirección</dt><dd>{{ patient.address|default:"—"|linebreaksbr }}</dd></div>
+    </dl>
+</section>

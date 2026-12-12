@@ -15,6 +15,11 @@ class Note(models.Model):
     def __str__(self):
         return f"Nota de {self.patient} - {self.created_at.strftime('%d/%m/%Y')}"
 
+    @property
+    def was_edited(self):
+        """True si se modificó más de un minuto después de crearse."""
+        return (self.updated_at - self.created_at).total_seconds() > 60
+
 class WordCloud(models.Model):
     CLOUD_TYPES = [
         ('individual', 'Individual'),

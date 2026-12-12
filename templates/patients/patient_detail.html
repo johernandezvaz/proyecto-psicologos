@@ -1,23 +1,73 @@
 {% extends "base_dashboard.html" %}
 {% load static %}
-{% load patient_extras %}
 
 {% block title %}Expediente · SigmundFiles{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/patients/detail.css' %}">
-<link rel="stylesheet" href="{% static 'css/patients/notes.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/empty-state.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="patient-detail-container">
-    {% include "patients/includes/detail_header.html" %}
-    
-    <div class="patient-detail-content">
-        {% include "patients/includes/detail_personal_info.html" %}
-        {% include "patients/includes/detail_medical_history.html" %}
-        {% include "patients/includes/detail_family_info.html" %}
-        {% include "patients/includes/detail_notes.html" %}
+<div class="page record">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
+            <li aria-current="page">Expediente</li>
+        </ol>
+    </nav>
+
+    <header class="patient-header">
+        <div class="patient-header__identity">
+            {% if patient.photo %}
+            <img src="{{ patient.photo.url }}" alt="" class="avatar avatar--lg">
+            {% else %}
+            <span class="avatar avatar--lg" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
+            {% endif %}
+            <div>
+                <h1 class="patient-header__name">{{ patient.first_name }} {{ patient.last_name }}</h1>
+                <p class="patient-header__meta tabular">
+                    {{ patient.age }} años · {{ patient.get_gender_display }} · Paciente desde {{ patient.created_at|date:"F Y"|lower }}
+                </p>
+                <span class="badge-confidential">{% include "includes/icon.html" with name="lock" %}Confidencial</span>
+            </div>
+        </div>
+        <div class="patient-header__actions">
+            <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">
+                {% include "includes/icon.html" with name="pencil" %}Editar datos
+            </a>
+            <a href="{% url 'note_create' patient.pk %}" class="btn btn-primary">
+                {% include "includes/icon.html" with name="plus" %}Nueva nota
+            </a>
+        </div>
+    </header>
+
+    <nav class="record-tabs" aria-label="Secciones del expediente">
+        <ul>
+            {% for key, label in tabs %}
+            <li>
+                <a href="{% if key == 'resumen' %}{% url 'patient_detail' patient.pk %}{% else %}?seccion={{ key }}{% endif %}"
+                   class="record-tabs__tab{% if key == tab %} is-active{% endif %}"
+                   {% if key == tab %}aria-current="page"{% endif %}>
+                    {{ label }}{% if key == 'notas' and note_count %} <span class="record-tabs__count tabular">{{ note_count }}</span>{% endif %}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+
+    <div class="record-panel">
+        {% if tab == 'datos' %}
+            {% include "patients/record/personal.html" %}
+        {% elif tab == 'historial' %}
+            {% include "patients/record/medical.html" %}
+        {% elif tab == 'familia' %}
+            {% include "patients/record/family.html" %}
+        {% elif tab == 'notas' %}
+            {% include "patients/record/notes.html" %}
+        {% else %}
+            {% include "patients/record/summary.html" %}
+        {% endif %}
     </div>
 </div>
 {% endblock %}

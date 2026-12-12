@@ -3,92 +3,94 @@
 
 {% block title %}Pacientes · SigmundFiles{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/components/patient-card.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/empty-state.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/list.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="patients-container">
-    <div class="patients-header">
-        <h1 class="patients-title">Mis Pacientes</h1>
-        <div class="patients-actions">
-            <div class="search-bar">
-                <span class="search-icon">🔍</span>
-                <input type="text" 
-                       class="search-input" 
-                       placeholder="Buscar pacientes..."
-                       id="searchPatients">
-            </div>
-            <a href="{% url 'patient_create' %}" class="btn btn-primary">
-                Agregar Paciente
-            </a>
+<div class="page">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Pacientes</h1>
+            {% if has_patients %}
+            <p class="page-subtitle tabular">
+                {% if search %}{{ paginator.count }} resultado{{ paginator.count|pluralize }}{% else %}{{ paginator.count }} paciente{{ paginator.count|pluralize }}{% endif %}
+            </p>
+            {% endif %}
         </div>
-    </div>
+        {% if has_patients %}
+        <a href="{% url 'patient_create' %}" class="btn btn-primary btn--block-mobile">
+            {% include "includes/icon.html" with name="plus" %}Nuevo paciente
+        </a>
+        {% endif %}
+    </header>
+
+    {% if has_patients %}
+    <form method="get" class="search-form" role="search">
+        <label for="patientSearch" class="visually-hidden">Buscar paciente por nombre</label>
+        <span class="search-form__icon">{% include "includes/icon.html" with name="search" %}</span>
+        <input type="search" id="patientSearch" name="q" value="{{ search }}"
+               class="search-form__input" placeholder="Buscar por nombre o apellido"
+               autocomplete="off" spellcheck="false">
+        {% if search %}
+        <a href="{% url 'patient_list' %}" class="btn btn-text search-form__clear">Limpiar</a>
+        {% endif %}
+    </form>
 
     {% if patients %}
-    <div class="patients-grid" id="patientsGrid">
+    <ul class="patient-list patient-list--grid">
         {% for patient in patients %}
-        <div class="patient-card" data-patient-name="{{ patient.first_name|lower }} {{ patient.last_name|lower }}">
-            <div class="patient-header">
+        <li>
+            <a href="{% url 'patient_detail' patient.pk %}" class="patient-card">
                 {% if patient.photo %}
-                <img src="{{ patient.photo.url }}" alt="{{ patient.get_full_name }}" class="patient-avatar">
+                <img src="{{ patient.photo.url }}" alt="" class="avatar">
                 {% else %}
-                <div class="patient-avatar-placeholder">
-                    {{ patient.first_name|make_list|first }}{{ patient.last_name|make_list|first }}
-                </div>
+                <span class="avatar" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
                 {% endif %}
-                <div class="patient-info">
-                    <h3>{{ patient.first_name }} {{ patient.last_name }}</h3>
-                    <p class="patient-meta">{{ patient.age }} años</p>
-                </div>
-            </div>
-            <div class="patient-body">
-                <div class="patient-detail">
-                    <span class="detail-label">Teléfono:</span>
-                    <span>{{ patient.phone }}</span>
-                </div>
-                <div class="patient-detail">
-                    <span class="detail-label">Email:</span>
-                    <span>{{ patient.email|default:"No especificado" }}</span>
-                </div>
-            </div>
-            <div class="patient-footer">
-                <a href="{% url 'patient_detail' patient.id %}" class="btn btn-outline">
-                    Ver Expediente
-                </a>
-            </div>
-        </div>
+                <span class="patient-card__body">
+                    <span class="patient-card__name">{{ patient.first_name }} {{ patient.last_name }}</span>
+                    <span class="patient-card__meta tabular">
+                        {{ patient.age }} años ·
+                        {% if patient.last_note_at %}última nota {{ patient.last_note_at|date:"j M Y"|lower }}{% else %}sin notas{% endif %}
+                    </span>
+                </span>
+                {% include "includes/icon.html" with name="chevron-right" %}
+            </a>
+        </li>
         {% endfor %}
-    </div>
+    </ul>
+
+    {% if is_paginated %}
+    <nav class="pagination" aria-label="Páginas">
+        {% if page_obj.has_previous %}
+        <a class="btn btn-outline" href="?{% if search %}q={{ search|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span class="pagination__status tabular">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="btn btn-outline" href="?{% if search %}q={{ search|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
     {% else %}
-    <div class="empty-state">
-        <div class="empty-icon">👥</div>
-        <h2 class="empty-title">No hay pacientes registrados</h2>
-        <p class="empty-description">Comienza agregando tu primer paciente</p>
+    <section class="empty-state card">
+        <h2 class="empty-state__title">Sin resultados</h2>
+        <p class="empty-state__text">Ningún paciente coincide con «{{ search }}». Revisa la ortografía o busca solo por un apellido.</p>
+        <a href="{% url 'patient_list' %}" class="btn btn-outline">Ver todos los pacientes</a>
+    </section>
+    {% endif %}
+
+    {% else %}
+    <section class="empty-state card">
+        <img src="{% static 'img/empty/patients.svg' %}" alt="" class="empty-state__art" width="160" height="120">
+        <h2 class="empty-state__title">Aún no tienes pacientes</h2>
+        <p class="empty-state__text">Agrega el primero en menos de un minuto. Podrás completar el expediente después.</p>
         <a href="{% url 'patient_create' %}" class="btn btn-primary">
-            Agregar Paciente
+            {% include "includes/icon.html" with name="plus" %}Agregar paciente
         </a>
-    </div>
+    </section>
     {% endif %}
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('searchPatients');
-    const patientsGrid = document.getElementById('patientsGrid');
-    
-    if (searchInput && patientsGrid) {
-        const patientCards = patientsGrid.querySelectorAll('.patient-card');
-        
-        searchInput.addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            
-            patientCards.forEach(card => {
-                const patientName = card.dataset.patientName;
-                if (patientName.includes(searchTerm)) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        });
-    }
-});
-</script>
 {% endblock %}

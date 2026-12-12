@@ -1,0 +1,70 @@
+{% load patient_extras %}
+{% if family_count %}
+<div class="record-stack">
+    {% if parents %}
+    <section aria-labelledby="parents-title">
+        <h2 class="group-title" id="parents-title">Padres o tutores</h2>
+        <ul class="family-list">
+            {% for parent in parents %}
+            <li class="family-member card">
+                <div class="family-member__head">
+                    <span class="family-member__name">{{ parent.name }}</span>
+                    <span class="family-member__meta tabular">{% if parent.birth_date %}{{ parent.birth_date|years_since }} años{% endif %}</span>
+                </div>
+                <dl class="fact-list fact-list--compact">
+                    <div><dt>Escolaridad</dt><dd>{{ parent.education_level|default:"—" }}</dd></div>
+                    <div><dt>Ocupación</dt><dd>{{ parent.occupation|default:"—" }}</dd></div>
+                </dl>
+                {% if parent.pathological_history %}<p class="family-member__note"><span>Antecedentes:</span> {{ parent.pathological_history }}</p>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if siblings %}
+    <section aria-labelledby="siblings-title">
+        <h2 class="group-title" id="siblings-title">Hermanos</h2>
+        <ul class="family-list">
+            {% for sibling in siblings %}
+            <li class="family-member card">
+                <div class="family-member__head">
+                    <span class="family-member__name">{{ sibling.name }}</span>
+                    <span class="family-member__meta tabular">{% if sibling.birth_date %}{{ sibling.birth_date|years_since }} años{% endif %}</span>
+                </div>
+                <dl class="fact-list fact-list--compact">
+                    <div><dt>Escolaridad</dt><dd>{{ sibling.education_level|default:"—" }}</dd></div>
+                    <div><dt>Adicciones</dt><dd>{{ sibling.has_addictions|yesno:"Sí,No" }}</dd></div>
+                </dl>
+                {% if sibling.pathological_history %}<p class="family-member__note"><span>Antecedentes:</span> {{ sibling.pathological_history }}</p>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if household %}
+    <section aria-labelledby="household-title">
+        <h2 class="group-title" id="household-title">Viven en el hogar</h2>
+        <ul class="family-list">
+            {% for member in household %}
+            <li class="family-member card">
+                <div class="family-member__head">
+                    <span class="family-member__name">{{ member.name }}</span>
+                    <span class="family-member__meta">{{ member.relationship }}</span>
+                </div>
+                {% if member.medical_history %}<p class="family-member__note"><span>Antecedentes:</span> {{ member.medical_history }}</p>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    <p><a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">Editar familia</a></p>
+</div>
+{% else %}
+<section class="card empty-state empty-state--inline">
+    <h2 class="empty-state__title">Sin familiares registrados</h2>
+    <p class="empty-state__text">Registra padres o tutores, hermanos y quienes viven en el hogar.</p>
+    <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">Agregar familiares</a>
+</section>
+{% endif %}

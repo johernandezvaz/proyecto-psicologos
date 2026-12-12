@@ -1,17 +1,24 @@
+from datetime import date
+
 from django import template
+
+from patients.models import MedicalHistory
 
 register = template.Library()
 
+
 @register.filter
 def get_choice_display(obj, field_name):
-    """
-    Returns the display value for a choice field
-    Usage: {{ object|get_choice_display:"field_name" }}
-    """
-    choices = {
-        'N': 'Nunca',
-        'P': 'Pasado',
-        'A': 'Presente'
-    }
+    """Etiqueta (Nunca / Pasado / Presente) de una respuesta del historial médico.
+    Uso: {{ medical_history|get_choice_display:"asthma_allergies" }}"""
     value = getattr(obj, field_name, '')
-    return choices.get(value, value)
+    return dict(MedicalHistory.CONDITION_CHOICES).get(value, value)
+
+
+@register.filter
+def years_since(value):
+    """Años cumplidos desde una fecha (edad de un familiar). Vacío si no hay fecha."""
+    if not value:
+        return ''
+    today = date.today()
+    return today.year - value.year - ((today.month, today.day) < (value.month, value.day))

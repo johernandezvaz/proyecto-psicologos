@@ -1,0 +1,25 @@
+{% if notes %}
+<ul class="note-list">
+    {% for note in notes %}
+    <li class="note-item card">
+        <div class="note-item__head">
+            <h2 class="note-item__date tabular">{{ note.created_at|date:"l j \d\e F Y · H:i"|lower|capfirst }}</h2>
+            <span class="note-item__flags">
+                {% if note.image %}<span class="badge-pill">{% include "includes/icon.html" with name="paperclip" %}Imagen</span>{% endif %}
+                {% if note.was_edited %}<span class="badge-pill">Editada</span>{% endif %}
+            </span>
+        </div>
+        <p class="note-item__excerpt">{{ note.content|truncatewords:45 }}</p>
+        <div class="note-item__actions">
+            <a href="{% url 'note_edit' note.pk %}" class="btn btn-text">Abrir y editar</a>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<section class="card empty-state empty-state--inline">
+    <h2 class="empty-state__title">Sin notas de sesión</h2>
+    <p class="empty-state__text">Escribe o dicta la nota de la primera sesión.</p>
+    <a href="{% url 'note_create' patient.pk %}" class="btn btn-outline">Escribir nota</a>
+</section>
+{% endif %}

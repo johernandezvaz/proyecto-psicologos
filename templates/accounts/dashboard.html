@@ -71,8 +71,6 @@
         </div>
         {% else %}
         <div class="empty-state">
-            <img src="{% static 'img/empty-patients.svg' %}" alt="No hay pacientes" 
-                 class="empty-illustration">
             <h3>No hay pacientes registrados</h3>
             <p>Comienza agregando tu primer paciente</p>
             <a href="{% url 'patient_create' %}" class="btn btn-primary">

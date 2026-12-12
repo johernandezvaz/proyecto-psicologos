@@ -102,7 +102,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# AUTH_USER_MODEL = 'accounts.Psychologist'
+# El psicólogo ES el usuario de autenticación: login, request.user y permisos.
+AUTH_USER_MODEL = 'accounts.Psychologist'
 
 LANGUAGE_CODE = 'es-mx'
 TIME_ZONE = 'America/Mexico_City'

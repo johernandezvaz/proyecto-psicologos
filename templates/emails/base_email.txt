@@ -1,0 +1,9 @@
+{% autoescape off %}{{ brand }}
+
+{% block heading %}{% endblock %}
+
+{% block content %}{% endblock %}
+
+--
+{% block footer %}Este correo no contiene información de tus pacientes. Lo envía automáticamente {{ brand }}; no respondas a esta dirección.{% endblock %}
+{% endautoescape %}

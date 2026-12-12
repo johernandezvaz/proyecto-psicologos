@@ -488,3 +488,108 @@
         gap: var(--space-xs);
     }
 }
+
+/* ---------- Paciente dado de baja ---------- */
+.archived-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-base) var(--space-lg);
+    margin-bottom: var(--space-lg);
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning);
+}
+
+.archived-banner__icon {
+    color: var(--color-warning);
+}
+
+.archived-banner__text {
+    flex: 1;
+    min-width: 220px;
+}
+
+.record-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-xl);
+    padding-top: var(--space-base);
+    border-top: 1px solid var(--color-hairline);
+}
+
+/* ---------- Historial de cambios ---------- */
+.changes-count {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+.change-list {
+    margin: var(--space-base) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.change-item {
+    padding: var(--space-base) 0;
+    border-top: 1px solid var(--color-hairline-soft);
+}
+
+.change-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xxs) var(--space-base);
+}
+
+.change-item__what {
+    color: var(--color-ink);
+    font-weight: 500;
+}
+
+.change-item__section {
+    font-weight: 400;
+}
+
+.change-item__meta {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+.change-item__fields {
+    display: grid;
+    gap: var(--space-xs);
+    margin: var(--space-sm) 0 0;
+    font-size: var(--type-body-sm-size);
+}
+
+.change-item__fields dt {
+    color: var(--color-muted);
+}
+
+.change-item__fields dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.change-item__old {
+    color: var(--color-muted);
+    text-decoration: line-through;
+}
+
+.change-item__new {
+    color: var(--color-ink);
+}
+
+.record-panel .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-base);
+    margin-top: var(--space-lg);
+}
+
+.record-panel .pagination__status {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}

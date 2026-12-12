@@ -11,6 +11,7 @@ from patients.forms.base import error_entries
 from patients.forms.notes import NoteForm
 from patients.models import Note
 from patients.permissions import PsychologistScopedMixin
+from patients.views.patient import archived_redirect
 
 
 def notes_tab_url(patient, archived=False):
@@ -46,6 +47,8 @@ class NoteCreateView(PsychologistScopedMixin, NoteFormMixin, CreateView):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             self.patient = self.get_patient()
+            if self.patient.is_archived:
+                return archived_redirect(request, self.patient)
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
@@ -64,7 +67,8 @@ class NoteUpdateView(PsychologistScopedMixin, NoteFormMixin, UpdateView):
     model = Note
 
     def get_queryset(self):
-        return super().get_queryset().active().select_related('patient')
+        # Las notas de un paciente dado de baja son de solo lectura.
+        return super().get_queryset().active().filter(patient__archived_at__isnull=True).select_related('patient')
 
     def get_object(self, queryset=None):
         note = super().get_object(queryset)
@@ -89,7 +93,8 @@ class NoteArchiveView(PsychologistScopedMixin, TemplateView):
     template_name = 'patients/notes/archive.html'
 
     def get_note(self):
-        return get_object_or_404(self.get_queryset().active(), pk=self.kwargs['pk'])
+        return get_object_or_404(self.get_queryset().active().filter(patient__archived_at__isnull=True),
+                                 pk=self.kwargs['pk'])
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -109,7 +114,7 @@ class NoteRestoreView(PsychologistScopedMixin, View):
     model = Note
 
     def post(self, request, pk):
-        note = get_object_or_404(self.get_queryset().archived(), pk=pk)
+        note = get_object_or_404(self.get_queryset().archived().filter(patient__archived_at__isnull=True), pk=pk)
         note.archived_at = None
         note.save(update_fields=['archived_at'])  # no cuenta como edición
         messages.success(request, 'Nota restaurada.')

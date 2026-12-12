@@ -1,0 +1,7 @@
+{% extends "emails/base_email.txt" %}
+{% block heading %}Verificación en dos pasos activada{% endblock %}
+{% block content %}Hola{% if first_name %}, {{ first_name }}{% endif %}:
+
+El {{ when|date:"j \d\e F \d\e Y, H:i" }} se activó la verificación en dos pasos en tu cuenta. Desde ahora, al entrar te pediremos un código de tu app de autenticación.
+
+Si no fuiste tú, alguien conoce tu contraseña: cámbiala cuanto antes en {{ reset_url }}{% endblock %}

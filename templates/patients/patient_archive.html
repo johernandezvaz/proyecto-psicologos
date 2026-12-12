@@ -1,0 +1,37 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Dar de baja · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page page--form">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
+            <li><a href="{% url 'patient_detail' patient.pk %}">Expediente</a></li>
+            <li aria-current="page">Dar de baja</li>
+        </ol>
+    </nav>
+
+    {% include "includes/error_summary.html" %}
+
+    {# confirm-dialog: título claro, consecuencia y "Cancelar" con el foco inicial #}
+    <section class="card confirm-dialog confirm-dialog--page" aria-labelledby="archive-title">
+        <h1 class="confirm-dialog__title" id="archive-title">¿Dar de baja a {{ patient.first_name }} {{ patient.last_name }}?</h1>
+        <p>Saldrá de tu lista de pacientes y de la búsqueda. El expediente no se borra: se conserva completo (NOM-004), queda de solo lectura y puedes restaurarlo desde <em>Ver archivados</em>.</p>
+        <form method="post" class="confirm-dialog__form" novalidate>
+            {% csrf_token %}
+            {% include "includes/field.html" with field=form.reason %}
+            <div class="confirm-dialog__actions">
+                <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-outline" autofocus>Cancelar</a>
+                <button type="submit" class="btn btn-danger">{% include "includes/icon.html" with name="archive" %}Dar de baja</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

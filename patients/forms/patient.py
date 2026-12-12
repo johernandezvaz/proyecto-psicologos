@@ -75,3 +75,11 @@ class PatientForm(AccessibleFormMixin, forms.ModelForm):
         if commit:
             patient.save()
         return patient
+
+
+class PatientArchiveForm(AccessibleFormMixin, forms.Form):
+    reason = forms.CharField(
+        label='Motivo de la baja', required=False, max_length=300,
+        widget=forms.Textarea(attrs={'rows': 3}),
+        help_text='Por ejemplo: alta terapéutica, cambio de ciudad, abandono del tratamiento.',
+    )

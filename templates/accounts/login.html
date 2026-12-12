@@ -16,6 +16,7 @@
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     {% include "includes/field.html" with field=form.username %}
     {% include "includes/field.html" with field=form.password class_name="field--password" %}
+    <p class="auth-forgot"><a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a></p>
     <button type="submit" class="btn btn-primary btn--full" data-saving-label="Entrando…">Iniciar sesión</button>
 </form>
 

@@ -1,0 +1,47 @@
+{% comment %}
+Historial de cambios (simple-history), solo lectura. Las entradas y los campos visibles los arma
+patients/changes.py con una lista cerrada de campos: nunca ids, rutas de archivo ni datos internos.
+{% endcomment %}
+<section class="card" aria-labelledby="changes-title">
+    <div class="card__header">
+        <h2 class="section-title" id="changes-title">Historial de cambios</h2>
+        {% if changes_page.paginator.count %}<span class="changes-count tabular">{{ changes_page.paginator.count }} movimiento{{ changes_page.paginator.count|pluralize }}</span>{% endif %}
+    </div>
+    <p class="field__help">Quién cambió qué y cuándo en datos personales, historial médico, familia y notas. No se puede editar.</p>
+
+    {% if changes_page.object_list %}
+    <ol class="change-list">
+        {% for entry in changes_page %}
+        <li class="change-item">
+            <div class="change-item__head">
+                <span class="change-item__what">
+                    {% if entry.action == 'created' %}Agregó{% elif entry.action == 'deleted' %}Eliminó{% elif entry.action == 'archived' %}{% if entry.section == 'Datos personales' %}Dio de baja al paciente{% else %}Archivó{% endif %}{% elif entry.action == 'restored' %}Restauró{% else %}Modificó{% endif %}
+                    {% if entry.action != 'archived' or entry.section != 'Datos personales' %}<span class="change-item__section">{{ entry.section|lower }}</span>{% endif %}{% if entry.subject %} · {{ entry.subject }}{% endif %}
+                </span>
+                <span class="change-item__meta tabular"><time datetime="{{ entry.when|date:'c' }}">{{ entry.when|date:"j M Y · H:i"|lower }}</time> · {{ entry.who }}</span>
+            </div>
+            {% if entry.changes %}
+            <dl class="change-item__fields">
+                {% for change in entry.changes %}
+                <div>
+                    <dt>{{ change.label }}</dt>
+                    <dd><span class="change-item__old">{{ change.old }}</span> <span aria-hidden="true">→</span><span class="visually-hidden"> cambió a </span> <span class="change-item__new">{{ change.new }}</span></dd>
+                </div>
+                {% endfor %}
+            </dl>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+
+    {% if changes_page.has_other_pages %}
+    <nav class="pagination" aria-label="Páginas del historial">
+        {% if changes_page.has_previous %}<a class="btn btn-outline" href="?seccion=cambios&amp;pagina={{ changes_page.previous_page_number }}">Más recientes</a>{% endif %}
+        <span class="pagination__status tabular">Página {{ changes_page.number }} de {{ changes_page.paginator.num_pages }}</span>
+        {% if changes_page.has_next %}<a class="btn btn-outline" href="?seccion=cambios&amp;pagina={{ changes_page.next_page_number }}">Anteriores</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <p class="empty-state__text">Aún no hay cambios registrados.</p>
+    {% endif %}
+</section>

@@ -35,6 +35,112 @@
     margin-top: var(--space-base);
 }
 
+/* ---------- Verificación en dos pasos ---------- */
+.two-factor-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-base) var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.two-factor-card--off {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+.two-factor-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--rounded-pill);
+    background: var(--color-surface-card);
+    color: var(--color-primary);
+}
+
+.two-factor-card__text {
+    flex: 1;
+    min-width: 240px;
+}
+
+.two-factor-card__text .section-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xxs);
+}
+
+.two-factor-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xxs);
+    padding: 3px 10px;
+    border-radius: var(--rounded-pill);
+    font-family: var(--font-sans);
+    font-size: var(--type-caption-upper-size);
+    font-weight: var(--type-caption-upper-weight);
+    letter-spacing: var(--type-caption-upper-ls);
+    text-transform: uppercase;
+}
+
+.badge-status .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.badge-status--on {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.badge-status--off {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
+.two-factor-qr {
+    display: inline-block;
+    margin: var(--space-base) 0;
+    padding: var(--space-xs);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-lg);
+    background: var(--color-surface-card); /* blanco puro: el QR necesita contraste para escanearse */
+}
+
+.two-factor-qr svg {
+    display: block;
+    width: 200px;
+    height: 200px;
+}
+
+.two-factor-secret,
+.recovery-codes {
+    font-family: var(--font-mono, ui-monospace, 'SFMono-Regular', Consolas, monospace);
+    letter-spacing: 0.05em;
+    color: var(--color-ink);
+}
+
+.two-factor-setup {
+    margin-bottom: var(--space-lg);
+}
+
+.recovery-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--space-sm) var(--space-lg);
+    margin-top: var(--space-base);
+    padding-left: var(--space-lg);
+}
+
 @media (max-width: 1023px) {
     .profile-grid {
         grid-template-columns: 1fr;

@@ -53,6 +53,21 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 - [ ] **Imágenes con la CSP**: verifica en producción que las fotos se ven. Las URLs firmadas usan `api.cloudinary.com` y la entrega `res.cloudinary.com`, y los dos están permitidos en `img-src`. No se pudo probar con una cuenta real de Cloudinary.
 - [ ] **Plan de Render**: sin disco, el plan *free* bastaría técnicamente. Se dejó *starter* porque el free se duerme tras 15 min sin tráfico. Decide según el costo.
 
+## D2. Despliegue de la fase 2 (cuenta y expediente)
+
+- [ ] **Correo**: las seis variables `EMAIL_*` y `DEFAULT_FROM_EMAIL` ya están en `render.yaml` con `sync: false`. Si falta alguna, la app arranca igual, pero no envía correos (el log dice qué variable falta, nunca su valor). Comprueba el envío con `python manage.py send_test_email <tu correo>`, en local y en Render (Shell).
+- [ ] **Gmail es temporal**: el límite de ~500 envíos diarios se protege con 3 solicitudes de recuperación por correo y 10 por IP cada hora. Al pasar a un proveedor transaccional con dominio propio, configura SPF, DKIM y DMARC y cambia solo las variables.
+- [ ] **Migraciones nuevas** (se aplican solas con `RUN_MIGRATIONS=true`):
+  - `accounts.0003` (límite de recuperación) y `accounts.0004` (códigos de recuperación de 2 pasos).
+  - `otp_totp`: dispositivos TOTP de django-otp.
+  - `patients.0006`: `archived_at` y `archive_reason` en pacientes.
+  - `patients.0007`: bitácora de accesos con *triggers* de PostgreSQL que rechazan UPDATE, DELETE y TRUNCATE. Para corregir algo ahí habrá que quitar el trigger a mano: es intencional.
+- [ ] **Imagen Docker**: ahora instala Pango/HarfBuzz para WeasyPrint (el PDF). La imagen pasó de ~308 MB a ~410 MB.
+- [ ] **Verificación en dos pasos**: actívala en tu propia cuenta (Perfil). Guarda los 10 códigos de recuperación fuera del teléfono. Sigue siendo opcional; decide cuándo hacerla obligatoria.
+- [ ] **Recuperación sin teléfono ni códigos**: no hay autoservicio (sería una puerta trasera). Hoy se resuelve borrando a mano los dispositivos del usuario (`TOTPDevice` y `RecoveryCode`) después de verificar su identidad por otro medio.
+- [ ] **Log de accesos de Render**: Gunicorn usa `gunicorn.conf.py`, que sustituye por `[token]` el token de los enlaces de recuperación. Tras desplegar, abre un enlace de prueba y confirma en el log que el token no aparece.
+- [ ] **Bitácora de accesos** (`patients_accesslog`): crece con cada apertura de expediente. Todavía no tiene pantalla ni política de retención; defínela junto con la pantalla.
+
 ## E. Recomendado (opcional)
 
 - [ ] Proteger la rama `main` en GitHub exigiendo que pasen los 4 jobs de CI (Pruebas, Ruff, pip-audit, gitleaks).

@@ -20,7 +20,8 @@
         </div>
         <p class="note-item__excerpt">{{ note.content }}</p>
         <div class="note-item__actions">
-            {% if note.is_archived %}
+            {% if patient.is_archived %}
+            {% elif note.is_archived %}
             <form method="post" action="{% url 'note_restore' note.pk %}">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-text">Restaurar nota</button>
@@ -39,8 +40,10 @@
 {% else %}
 <section class="card empty-state empty-state--inline">
     <h2 class="empty-state__title">Sin notas de sesión</h2>
+    {% if not patient.is_archived %}
     <p class="empty-state__text">Escribe o dicta la nota de la primera sesión.</p>
     <a href="{% url 'note_create' patient.pk %}" class="btn btn-outline">Escribir nota</a>
+    {% endif %}
 </section>
 {% endif %}
 

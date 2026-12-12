@@ -49,3 +49,15 @@
     font-size: var(--type-body-sm-size);
     color: var(--color-muted);
 }
+
+.list-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-base);
+    margin: calc(-1 * var(--space-sm)) 0 var(--space-lg);
+}
+
+.patient-card__archived {
+    color: var(--color-warning);
+}

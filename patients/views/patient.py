@@ -1,17 +1,27 @@
 import unicodedata
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Max, Q
-from django.shortcuts import redirect, render
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.urls import reverse
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from django.views import View
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import CreateView, DetailView, FormView, ListView
 
+from accounts.forms.two_factor import PasswordConfirmForm
+from accounts.views.auth import ErrorSummaryMixin
+from accounts.views.two_factor import PasswordConfirmMixin
 from patients.constants import MEDICAL_HISTORY_QUESTIONS
-from patients.forms import FAMILY_GROUPS, MedicalHistoryForm, PatientForm
+from patients.changes import patient_changes
+from patients.export import ExportError, render_record_pdf
+from patients.forms import FAMILY_GROUPS, MedicalHistoryForm, PatientArchiveForm, PatientForm
 from patients.forms.base import error_entries
-from patients.models import MedicalHistory, Patient
+from patients.models import AccessLog, MedicalHistory, Patient
 from patients.permissions import PsychologistScopedMixin
 
 
@@ -19,6 +29,12 @@ def fold(text):
     """Minúsculas y sin acentos: 'Núñez' -> 'nunez'."""
     decomposed = unicodedata.normalize('NFKD', text.casefold())
     return ''.join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def archived_redirect(request, patient):
+    """Un expediente dado de baja es de solo lectura hasta restaurarlo."""
+    messages.info(request, 'Este paciente está dado de baja. Restáuralo para hacer cambios.')
+    return redirect('patient_detail', pk=patient.pk)
 
 
 class PatientListView(PsychologistScopedMixin, ListView):
@@ -30,9 +46,13 @@ class PatientListView(PsychologistScopedMixin, ListView):
     def get_search(self):
         return self.request.GET.get('q', '').strip()[:100]
 
+    def show_archived(self):
+        return self.request.GET.get('archivados') == '1'
+
     def get_queryset(self):
+        base = super().get_queryset()
         queryset = (
-            super().get_queryset()
+            (base.archived() if self.show_archived() else base.active())
             .annotate(last_note_at=Max('notes__session_date', filter=Q(notes__archived_at__isnull=True)))
             .order_by('last_name', 'first_name')
         )
@@ -51,6 +71,8 @@ class PatientListView(PsychologistScopedMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['search'] = self.get_search()
+        context['show_archived'] = self.show_archived()
+        context['archived_count'] = self.scope(Patient.objects.archived()).count()
         # Distingue "aún no hay pacientes" de "la búsqueda no encontró nada".
         context['has_patients'] = (
             context['paginator'].count > 0
@@ -92,7 +114,9 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
         ('historial', 'Historial médico'),
         ('familia', 'Familia'),
         ('notas', 'Notas'),
+        ('cambios', 'Historial de cambios'),  # "historial" ya es el historial médico
     ]
+    CHANGES_PER_PAGE = 20
 
     def get_queryset(self):
         return (
@@ -100,6 +124,11 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
             .select_related('medical_history')
             .prefetch_related('parents', 'siblings', 'household_members')
         )
+
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)  # 404 antes de registrar nada si es ajeno
+        AccessLog.record(request, self.object, AccessLog.VIEW)
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -153,6 +182,10 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
             'completeness': round(done * 100 / total),
             'missing': [name for name, ok in checks if not ok],
         })
+        if tab == 'cambios':
+            # El paciente ya viene filtrado por psicólogo (get_queryset): su historial también.
+            paginator = Paginator(patient_changes(patient), self.CHANGES_PER_PAGE)
+            context['changes_page'] = paginator.get_page(self.request.GET.get('pagina'))
         return context
 
 class PatientUpdateView(PsychologistScopedMixin, View):
@@ -205,11 +238,15 @@ class PatientUpdateView(PsychologistScopedMixin, View):
 
     def get(self, request, *args, **kwargs):
         patient = self.get_patient()
+        if patient.is_archived:
+            return archived_redirect(request, patient)
         section = self.get_section()
         return self.render_page(patient, section, self.build(patient, section))
 
     def post(self, request, *args, **kwargs):
         patient = self.get_patient()
+        if patient.is_archived:
+            return archived_redirect(request, patient)
         section = self.get_section()
         parts = self.build(patient, section, request.POST, request.FILES)
 
@@ -238,3 +275,71 @@ class PatientUpdateView(PsychologistScopedMixin, View):
         messages.success(self.request, 'Cambios guardados.')
         url = reverse('patient_detail', kwargs={'pk': patient.pk})
         return redirect(f'{url}?seccion={self.SECTIONS[section][1]}')
+
+
+class PatientArchiveView(PsychologistScopedMixin, FormView):
+    """Dar de baja: confirm-dialog como página (funciona sin JavaScript, foco inicial en "Cancelar").
+    Archiva, nunca borra: el expediente se conserva completo (NOM-004)."""
+    form_class = PatientArchiveForm
+    template_name = 'patients/patient_archive.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            self.patient = self.get_patient()
+            if self.patient.is_archived:
+                return redirect('patient_detail', pk=self.patient.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['patient'] = self.patient
+        return context
+
+    def form_valid(self, form):
+        self.patient.archived_at = timezone.now()
+        self.patient.archive_reason = form.cleaned_data['reason']
+        self.patient._change_reason = 'Baja'
+        self.patient.save(update_fields=['archived_at', 'archive_reason'])
+        messages.success(self.request, 'Paciente dado de baja. Su expediente se conserva en «Ver archivados».')
+        return redirect('patient_list')
+
+
+class PatientRestoreView(PsychologistScopedMixin, View):
+    def post(self, request, pk):
+        patient = get_object_or_404(self.scope(Patient.objects.archived()), pk=pk)
+        patient.archived_at = None
+        patient.archive_reason = ''
+        patient._change_reason = 'Restauración'
+        patient.save(update_fields=['archived_at', 'archive_reason'])
+        messages.success(request, 'Paciente restaurado.')
+        return redirect('patient_detail', pk=patient.pk)
+
+
+@method_decorator(never_cache, name='dispatch')
+class PatientExportView(PsychologistScopedMixin, ErrorSummaryMixin, PasswordConfirmMixin, FormView):
+    """Exportar el expediente a PDF. Pide la contraseña cada vez (los fallos cuentan en Axes) y
+    responde el PDF directamente, sin guardarlo en ningún lado."""
+    form_class = PasswordConfirmForm
+    template_name = 'patients/patient_export.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            self.patient = self.get_patient()
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['patient'] = self.patient
+        return context
+
+    def form_valid(self, form):
+        try:
+            pdf = render_record_pdf(self.patient, self.request.user)
+        except ExportError:
+            form.add_error(None, 'No se pudo generar el PDF. Inténtalo de nuevo en unos minutos.')
+            return self.form_invalid(form)
+        AccessLog.record(self.request, self.patient, AccessLog.EXPORT)
+        response = HttpResponse(pdf, content_type='application/pdf')
+        filename = f'expediente-{self.patient.pk}-{timezone.localdate():%Y%m%d}.pdf'
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response

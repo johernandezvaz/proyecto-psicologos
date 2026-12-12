@@ -33,6 +33,8 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: requirements.txt
+      - name: Pango para WeasyPrint (PDF del expediente)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
       - run: pip install -r requirements.txt
       - name: Migraciones al día
         run: python manage.py makemigrations --check --dry-run

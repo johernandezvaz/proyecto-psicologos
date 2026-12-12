@@ -11,6 +11,7 @@ from accounts.models import Psychologist
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 
+from accounts import two_factor
 from accounts.forms.profile import PasswordForm, ProfileEditForm
 from accounts.views.auth import ErrorSummaryMixin
 
@@ -23,8 +24,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         user = self.request.user
         now = timezone.localtime()
 
-        patients = user.patients.annotate(last_note_at=Max('notes__session_date', filter=Q(notes__archived_at__isnull=True)))
-        notes = Note.objects.active().filter(patient__psychologist=user)
+        patients = user.patients.active().annotate(last_note_at=Max('notes__session_date', filter=Q(notes__archived_at__isnull=True)))
+        notes = Note.objects.active().filter(patient__psychologist=user, patient__archived_at__isnull=True)
 
         if now.hour < 12:
             greeting = 'Buenos días'
@@ -52,8 +53,11 @@ class ProfileView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context['patient_count'] = user.patients.count()
+        context['patient_count'] = user.patients.active().count()
         context['note_count'] = Note.objects.active().filter(patient__psychologist=user).count()
+        context['two_factor_enabled'] = two_factor.is_enabled(user)
+        if context['two_factor_enabled']:
+            context['recovery_codes_left'] = two_factor.remaining_recovery_codes(user)
         return context
 
 

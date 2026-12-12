@@ -24,6 +24,12 @@
 
     document.querySelectorAll('[data-auth-form]').forEach((form) => {
         form.addEventListener('submit', () => {
+            // Descargas (PDF): la página no cambia; se limpia la contraseña y el botón sigue activo.
+            if (form.hasAttribute('data-download')) {
+                const password = form.querySelector('input[name="password"]');
+                window.setTimeout(() => { if (password) password.value = ''; }, 1000);
+                return;
+            }
             const button = form.querySelector('button[type="submit"]');
             button.disabled = true;
             button.textContent = button.dataset.savingLabel || button.textContent;

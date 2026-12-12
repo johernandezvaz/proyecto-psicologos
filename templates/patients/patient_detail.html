@@ -14,6 +14,7 @@
     <nav class="breadcrumbs" aria-label="Ruta">
         <ol>
             <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
+            {% if patient.is_archived %}<li><a href="{% url 'patient_list' %}?archivados=1">Archivados</a></li>{% endif %}
             <li aria-current="page">Expediente</li>
         </ol>
     </nav>
@@ -34,14 +35,33 @@
             </div>
         </div>
         <div class="patient-header__actions">
+            <a href="{% url 'patient_export' patient.pk %}" class="btn btn-outline">
+                {% include "includes/icon.html" with name="clipboard" %}Exportar PDF
+            </a>
+            {% if not patient.is_archived %}
             <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">
                 {% include "includes/icon.html" with name="pencil" %}Editar datos
             </a>
             <a href="{% url 'note_create' patient.pk %}" class="btn btn-primary">
                 {% include "includes/icon.html" with name="plus" %}Nueva nota
             </a>
+            {% endif %}
         </div>
     </header>
+
+    {% if patient.is_archived %}
+    <section class="archived-banner card" aria-labelledby="archived-title">
+        <span class="archived-banner__icon" aria-hidden="true">{% include "includes/icon.html" with name="archive" %}</span>
+        <div class="archived-banner__text">
+            <h2 class="section-title" id="archived-title">Dado de baja el {{ patient.archived_at|date:"j \d\e F \d\e Y"|lower }}</h2>
+            <p>El expediente se conserva completo y es de solo lectura.{% if patient.archive_reason %} Motivo: {{ patient.archive_reason }}{% endif %}</p>
+        </div>
+        <form method="post" action="{% url 'patient_restore' patient.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline">Restaurar paciente</button>
+        </form>
+    </section>
+    {% endif %}
 
     <nav class="record-tabs" aria-label="Secciones del expediente">
         <ul>
@@ -66,9 +86,17 @@
             {% include "patients/record/family.html" %}
         {% elif tab == 'notas' %}
             {% include "patients/record/notes.html" %}
+        {% elif tab == 'cambios' %}
+            {% include "patients/record/changes.html" %}
         {% else %}
             {% include "patients/record/summary.html" %}
         {% endif %}
     </div>
+
+    {% if not patient.is_archived %}
+    <p class="record-footer">
+        <a href="{% url 'patient_archive' patient.pk %}" class="btn btn-text btn-text--danger">{% include "includes/icon.html" with name="archive" %}Dar de baja</a>
+    </p>
+    {% endif %}
 </div>
 {% endblock %}

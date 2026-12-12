@@ -21,6 +21,29 @@
         </div>
     </header>
 
+    <section class="card two-factor-card{% if not two_factor_enabled %} two-factor-card--off{% endif %}" aria-labelledby="two-factor-title">
+        <span class="two-factor-card__icon" aria-hidden="true">{% include "includes/icon.html" with name="smartphone" %}</span>
+        <div class="two-factor-card__text">
+            <h2 class="section-title" id="two-factor-title">Verificación en dos pasos
+                {% if two_factor_enabled %}<span class="badge-status badge-status--on">{% include "includes/icon.html" with name="check" %}Activa</span>
+                {% else %}<span class="badge-status badge-status--off">Desactivada</span>{% endif %}
+            </h2>
+            {% if two_factor_enabled %}
+            <p>Al entrar te pedimos un código de tu teléfono. Te quedan <span class="tabular">{{ recovery_codes_left }}</span> códigos de recuperación.</p>
+            {% else %}
+            <p>Protege los expedientes aunque alguien obtenga tu contraseña: al entrar te pediremos también un código de tu teléfono.</p>
+            {% endif %}
+        </div>
+        <div class="two-factor-card__actions">
+            {% if two_factor_enabled %}
+            <a href="{% url 'two_factor_recovery' %}" class="btn btn-outline">Códigos nuevos</a>
+            <a href="{% url 'two_factor_disable' %}" class="btn btn-text">Desactivar</a>
+            {% else %}
+            <a href="{% url 'two_factor_setup' %}" class="btn btn-primary">{% include "includes/icon.html" with name="shield" %}Activar</a>
+            {% endif %}
+        </div>
+    </section>
+
     <div class="profile-grid">
         <section class="card" aria-labelledby="account-title">
             <div class="card__header">

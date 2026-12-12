@@ -56,6 +56,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'simple_history',
     'axes',
+    'django_otp',
+    'django_otp.plugins.otp_totp',
     'csp',
     'accounts',
     'patients',
@@ -155,6 +157,17 @@ if RUNNING_TESTS:
     AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
     SILENCED_SYSTEM_CHECKS = ['axes.W003']
 
+# ---------- Verificación en dos pasos (TOTP, django-otp) ----------
+OTP_TOTP_ISSUER = 'SigmundFiles'
+TWO_FACTOR_LOGIN_TIMEOUT = 5 * 60  # segundos para escribir el código tras la contraseña
+
+# ---------- Recuperación de contraseña ----------
+# Enlace de un solo uso (deja de valer al cambiar la contraseña) que caduca en 1 hora.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+# Gmail permite ~500 envíos al día: nadie debe poder agotarlos.
+PASSWORD_RESET_LIMIT_PER_EMAIL = 3   # solicitudes por correo y hora
+PASSWORD_RESET_LIMIT_PER_IP = 10     # solicitudes por IP y hora
+
 # ---------- Sesión: se cierra tras 30 minutos sin actividad ----------
 # Cada petición renueva el plazo; el aviso previo lo da static/js/session-timeout.js.
 SESSION_COOKIE_AGE = 30 * 60
@@ -251,6 +264,39 @@ PERMISSIONS_POLICY = {
     'usb': '()',
 }
 
+# ---------- Correo ----------
+# SMTP por variables de entorno (hoy, Gmail con contraseña de aplicación). EMAIL_BACKEND es opcional:
+# en desarrollo, 'django.core.mail.backends.console.EmailBackend' imprime los correos en la terminal.
+# Si falta alguna variable, la app arranca igual: accounts.mail registra el error y no envía.
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND') or 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+try:
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', ''))
+except ValueError:
+    EMAIL_PORT = None
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', 'True')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+# Remitente único de todos los correos: Gmail reescribe el From si no coincide con la cuenta.
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_TIMEOUT = 10
+# Los correos de la app se envían en segundo plano: el tiempo de respuesta no revela si una
+# cuenta existe (recuperación de contraseña). En pruebas, en línea para poder comprobarlos.
+EMAIL_ASYNC = not RUNNING_TESTS
+# Nombres (nunca valores) de las variables que faltan para enviar por SMTP.
+EMAIL_MISSING_SETTINGS = [
+    name for name, value in (
+        ('EMAIL_HOST', EMAIL_HOST), ('EMAIL_PORT', EMAIL_PORT), ('EMAIL_HOST_USER', EMAIL_HOST_USER),
+        ('EMAIL_HOST_PASSWORD', EMAIL_HOST_PASSWORD), ('DEFAULT_FROM_EMAIL', DEFAULT_FROM_EMAIL),
+    ) if not value
+] if EMAIL_BACKEND.endswith('smtp.EmailBackend') else []
+if RUNNING_TESTS:
+    # Las pruebas nunca salen a internet, diga lo que diga el .env.
+    EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+    DEFAULT_FROM_EMAIL = SERVER_EMAIL = 'SigmundFiles <no-reply@example.test>'
+    EMAIL_MISSING_SETTINGS = []
+
 # ---------- Producción (detrás del proxy HTTPS de Render) ----------
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -266,7 +312,13 @@ LOGGING = {
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
     'root': {'handlers': ['console'], 'level': os.environ.get('LOG_LEVEL', 'INFO')},
     # Axes registra cada intento (con correo e IP enmascarados); en pruebas solo los avisos.
-    'loggers': {'axes': {'level': 'WARNING' if RUNNING_TESTS else 'INFO'}},
+    'loggers': {
+        'axes': {'level': 'WARNING' if RUNNING_TESTS else 'INFO'},
+        'accounts.mail': {'level': 'WARNING' if RUNNING_TESTS else 'INFO'},
+        # WeasyPrint registra cada paso del render; solo interesan los errores.
+        'weasyprint': {'level': 'ERROR'},
+        'fontTools': {'level': 'ERROR'},
+    },
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

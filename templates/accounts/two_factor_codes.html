@@ -1,0 +1,38 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Códigos de recuperación · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/form.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page page--form">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'profile' %}">Perfil</a></li>
+            <li aria-current="page">Códigos de recuperación</li>
+        </ol>
+    </nav>
+
+    <header class="form-header">
+        <h1 class="page-title">Guarda tus códigos de recuperación</h1>
+        <p class="page-subtitle">Si pierdes el teléfono, cada código te deja entrar una sola vez. Guárdalos en un lugar seguro (un gestor de contraseñas o impresos): no volveremos a mostrarlos.</p>
+    </header>
+
+    <section class="card form-card" aria-labelledby="codes-title">
+        <h2 class="section-title" id="codes-title">{{ codes|length }} códigos{% if not just_enabled %} nuevos{% endif %}</h2>
+        {% if not just_enabled %}<p class="field__help">Los códigos anteriores ya no sirven.</p>{% endif %}
+        <ol class="recovery-codes tabular">
+            {% for code in codes %}<li>{{ code }}</li>{% endfor %}
+        </ol>
+    </section>
+
+    <div class="form-actions">
+        <a href="{% url 'profile' %}" class="btn btn-primary">Ya los guardé</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Códigos de recuperación · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/form.css' %}">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page page--form">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'profile' %}">Perfil</a></li>
+            <li aria-current="page">Códigos de recuperación</li>
+        </ol>
+    </nav>
+
+    <header class="form-header">
+        <h1 class="page-title">Generar códigos de recuperación nuevos</h1>
+        <p class="page-subtitle">Te quedan {{ remaining }} sin usar. Al generar nuevos, todos los anteriores dejan de servir. Confirma con tu contraseña.</p>
+    </header>
+
+    {% include "includes/error_summary.html" %}
+
+    <form method="post" novalidate data-auth-form>
+        {% csrf_token %}
+        <section class="card form-card auth-form">
+            {% include "includes/field.html" with field=form.password class_name="field--password" %}
+        </section>
+        <div class="form-actions">
+            <a href="{% url 'profile' %}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary" data-saving-label="Generando…">Generar códigos</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

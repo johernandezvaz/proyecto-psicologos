@@ -8,6 +8,8 @@ NAV_SECTIONS = {
     'patient_create': 'patients',
     'patient_detail': 'patients',
     'patient_edit': 'patients',
+    'patient_archive': 'patients',
+    'patient_export': 'patients',
     'patient_notes': 'patients',
     'note_create': 'patients',
     'note_edit': 'patients',
@@ -15,6 +17,9 @@ NAV_SECTIONS = {
     'profile': 'profile',
     'profile_edit': 'profile',
     'password_change': 'profile',
+    'two_factor_setup': 'profile',
+    'two_factor_disable': 'profile',
+    'two_factor_recovery': 'profile',
 }
 
 

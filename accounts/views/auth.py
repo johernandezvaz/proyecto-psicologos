@@ -25,6 +25,17 @@ class LoginView(ErrorSummaryMixin, auth_views.LoginView):
     form_class = LoginForm
     redirect_authenticated_user = True
 
+    def form_valid(self, form):
+        """Con la verificación en dos pasos activa, la contraseña solo lleva a pedir el código."""
+        from accounts import two_factor
+        from accounts.views.two_factor import start_two_factor_login
+
+        user = form.get_user()
+        if two_factor.is_enabled(user):
+            start_two_factor_login(self.request, user, self.get_redirect_url())
+            return redirect('login_verify')
+        return super().form_valid(form)
+
 
 class LogoutView(auth_views.LogoutView):
     """Solo POST (el botón del sidebar es un formulario): un enlace o una imagen no pueden cerrar la sesión."""

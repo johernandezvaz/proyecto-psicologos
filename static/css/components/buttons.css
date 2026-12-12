@@ -82,3 +82,8 @@
         width: 100%;
     }
 }
+
+/* Acción destructiva discreta (p. ej. "Dar de baja" al pie del expediente). */
+.btn-text--danger {
+    color: var(--color-error);
+}

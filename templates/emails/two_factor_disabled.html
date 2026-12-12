@@ -1,0 +1,8 @@
+{% extends "emails/base_email.html" %}
+{% block heading %}Verificación en dos pasos desactivada{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Hola{% if first_name %}, {{ first_name }}{% endif %}:</p>
+<p style="margin:0 0 16px;">El {{ when|date:"j \d\e F \d\e Y, H:i" }} se desactivó la verificación en dos pasos en tu cuenta. Ahora basta la contraseña para entrar.</p>
+<p style="margin:0;">Si no fuiste tú, cambia tu contraseña cuanto antes y vuelve a activarla desde tu perfil.</p>
+{% include "emails/button.html" with url=reset_url label="Cambiar contraseña" %}
+{% endblock %}

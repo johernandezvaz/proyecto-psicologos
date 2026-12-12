@@ -1,0 +1,48 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Verificación en dos pasos · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/form.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page page--form">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'profile' %}">Perfil</a></li>
+            <li aria-current="page">Verificación en dos pasos</li>
+        </ol>
+    </nav>
+
+    <header class="form-header">
+        <h1 class="page-title">Activa la verificación en dos pasos</h1>
+        <p class="page-subtitle">Además de tu contraseña, al entrar te pediremos un código de tu teléfono. Si alguien obtiene tu contraseña, no podrá abrir los expedientes.</p>
+    </header>
+
+    {% include "includes/error_summary.html" %}
+
+    <section class="card form-card two-factor-setup" aria-labelledby="step-1">
+        <h2 class="section-title" id="step-1">1. Escanea el código</h2>
+        <p>Usa una app de autenticación como Google Authenticator, Microsoft Authenticator, 1Password o Authy.</p>
+        <div class="two-factor-qr" role="img" aria-label="Código QR para tu app de autenticación">{{ qr_svg|safe }}</div>
+        <p class="field__help">¿No puedes escanearlo? Escribe esta clave en la app:</p>
+        <p class="two-factor-secret tabular">{{ secret }}</p>
+    </section>
+
+    <form method="post" novalidate data-auth-form>
+        {% csrf_token %}
+        <section class="card form-card auth-form" aria-labelledby="step-2">
+            <h2 class="section-title" id="step-2">2. Escribe el código que muestra la app</h2>
+            {% include "includes/field.html" with field=form.code %}
+        </section>
+        <div class="form-actions">
+            <a href="{% url 'profile' %}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary" data-saving-label="Verificando…">Activar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

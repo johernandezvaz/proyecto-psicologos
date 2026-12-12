@@ -13,7 +13,7 @@
 <div class="page">
     <header class="page-header">
         <div>
-            <h1 class="page-title">Pacientes</h1>
+            <h1 class="page-title">{% if show_archived %}Pacientes archivados{% else %}Pacientes{% endif %}</h1>
             {% if has_patients %}
             <p class="page-subtitle tabular">
                 {% if search %}{{ paginator.count }} resultado{{ paginator.count|pluralize }}{% else %}{{ paginator.count }} paciente{{ paginator.count|pluralize }}{% endif %}
@@ -34,10 +34,19 @@
         <input type="search" id="patientSearch" name="q" value="{{ search }}"
                class="search-form__input" placeholder="Buscar por nombre o apellido"
                autocomplete="off" spellcheck="false">
+        {% if show_archived %}<input type="hidden" name="archivados" value="1">{% endif %}
         {% if search %}
-        <a href="{% url 'patient_list' %}" class="btn btn-text search-form__clear">Limpiar</a>
+        <a href="{% url 'patient_list' %}{% if show_archived %}?archivados=1{% endif %}" class="btn btn-text search-form__clear">Limpiar</a>
         {% endif %}
     </form>
+
+    <div class="list-filter">
+        {% if show_archived %}
+        <a href="{% url 'patient_list' %}" class="btn btn-text">{% include "includes/icon.html" with name="chevron-left" %}Volver a los pacientes activos</a>
+        {% elif archived_count %}
+        <a href="?archivados=1" class="btn btn-text">{% include "includes/icon.html" with name="archive" %}Ver archivados ({{ archived_count }})</a>
+        {% endif %}
+    </div>
 
     {% if patients %}
     <ul class="patient-list patient-list--grid">
@@ -53,7 +62,8 @@
                     <span class="patient-card__name">{{ patient.first_name }} {{ patient.last_name }}</span>
                     <span class="patient-card__meta tabular">
                         {{ patient.age }} años ·
-                        {% if patient.last_note_at %}última nota {{ patient.last_note_at|date:"j M Y"|lower }}{% else %}sin notas{% endif %}
+                        {% if patient.is_archived %}<span class="patient-card__archived">baja {{ patient.archived_at|date:"j M Y"|lower }}</span>
+                        {% elif patient.last_note_at %}última nota {{ patient.last_note_at|date:"j M Y"|lower }}{% else %}sin notas{% endif %}
                     </span>
                 </span>
                 {% include "includes/icon.html" with name="chevron-right" %}
@@ -65,20 +75,28 @@
     {% if is_paginated %}
     <nav class="pagination" aria-label="Páginas">
         {% if page_obj.has_previous %}
-        <a class="btn btn-outline" href="?{% if search %}q={{ search|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+        <a class="btn btn-outline" href="?{% if show_archived %}archivados=1&amp;{% endif %}{% if search %}q={{ search|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
         {% endif %}
         <span class="pagination__status tabular">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
         {% if page_obj.has_next %}
-        <a class="btn btn-outline" href="?{% if search %}q={{ search|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
+        <a class="btn btn-outline" href="?{% if show_archived %}archivados=1&amp;{% endif %}{% if search %}q={{ search|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
         {% endif %}
     </nav>
     {% endif %}
 
     {% else %}
     <section class="empty-state card">
+        {% if search %}
         <h2 class="empty-state__title">Sin resultados</h2>
-        <p class="empty-state__text">Ningún paciente coincide con «{{ search }}». Revisa la ortografía o busca solo por un apellido.</p>
-        <a href="{% url 'patient_list' %}" class="btn btn-outline">Ver todos los pacientes</a>
+        <p class="empty-state__text">Ningún paciente {% if show_archived %}archivado {% endif %}coincide con «{{ search }}». Revisa la ortografía o busca solo por un apellido.</p>
+        {% elif show_archived %}
+        <h2 class="empty-state__title">Sin pacientes archivados</h2>
+        <p class="empty-state__text">Cuando des de baja a un paciente, su expediente se conservará aquí.</p>
+        {% else %}
+        <h2 class="empty-state__title">Todos tus pacientes están archivados</h2>
+        <p class="empty-state__text">Restaura uno desde «Ver archivados» o agrega uno nuevo.</p>
+        {% endif %}
+        <a href="{% url 'patient_list' %}" class="btn btn-outline">Ver pacientes activos</a>
     </section>
     {% endif %}
 

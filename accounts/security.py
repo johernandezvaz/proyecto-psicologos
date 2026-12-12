@@ -1,5 +1,7 @@
 """Límite de intentos de inicio de sesión (django-axes) y sesión por inactividad (T11)."""
+from axes.handlers.proxy import AxesProxyHandler
 from django.conf import settings
+from django.contrib.auth.signals import user_login_failed
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
@@ -25,6 +27,18 @@ def login_username(request, credentials=None):
     """Correo normalizado: Ana@X.com y ana@x.com cuentan como el mismo intento."""
     value = (credentials or {}).get('username') or request.POST.get('username', '')
     return normalize_email(value)
+
+
+def is_locked_out(request, email):
+    """¿Axes bloquea a este correo o a esta IP? (para pasos de verificación fuera del formulario de login)"""
+    return AxesProxyHandler.is_locked(request, credentials={'username': email})
+
+
+def record_failure(request, email):
+    """Cuenta un intento fallido en Axes (código de 2 pasos, contraseña al reautenticar).
+    Devuelve True si con este intento quedó bloqueado."""
+    user_login_failed.send(sender=__name__, credentials={'username': email}, request=request)
+    return bool(getattr(request, 'axes_locked_out', False))
 
 
 def lockout_response(request, original_response=None, credentials=None):

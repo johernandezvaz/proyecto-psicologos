@@ -12,6 +12,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Pango y HarfBuzz para WeasyPrint (exportación del expediente a PDF). Las fuentes de marca
+# vienen de static/fonts; DejaVu solo cubre caracteres que Inter/Newsreader no tengan.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 # Dependencias primero, para aprovechar la caché de capas.
 COPY requirements.txt .
 RUN pip install -r requirements.txt

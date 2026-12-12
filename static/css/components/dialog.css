@@ -61,3 +61,11 @@ dialog.confirm-dialog {
         width: 100%;
     }
 }
+
+/* confirm-dialog con campos (p. ej. motivo de la baja). */
+.confirm-dialog__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-base);
+    margin-top: var(--space-base);
+}

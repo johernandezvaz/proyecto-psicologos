@@ -71,6 +71,25 @@
     margin-top: var(--space-xs);
 }
 
+.auth-forgot {
+    margin-top: calc(-1 * var(--space-xs));
+    text-align: right;
+    font-size: var(--type-body-sm-size);
+}
+
+.auth-forgot a {
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+.auth-notice {
+    color: var(--color-body);
+}
+
+.auth-notice + .auth-notice {
+    margin-top: var(--space-sm);
+}
+
 .auth-switch {
     margin-top: var(--space-lg);
     text-align: center;

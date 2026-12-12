@@ -11,12 +11,13 @@ CHECK = 'import django; django.setup(); from django.conf import settings; print(
 
 
 def load_settings(CHECK_EXPR='settings.USE_CLOUDINARY', **env):
-    # Las variables vacías impiden que python-dotenv las tome del .env local.
+    # Las variables vacías impiden que python-dotenv las tome del .env local (ni secretos ni correo real).
     base = {k: v for k, v in os.environ.items() if not k.startswith(('CLOUDINARY', 'BUILD_PHASE'))}
     base.update({
         'DJANGO_SETTINGS_MODULE': 'sigmundfiles.settings', 'SECRET_KEY': 'x', 'DEBUG': 'False',
         'DATABASE_URL': 'sqlite:///:memory:', 'CLOUDINARY_CLOUD_NAME': '', 'CLOUDINARY_API_KEY': '',
-        'CLOUDINARY_API_SECRET': '', **env,
+        'CLOUDINARY_API_SECRET': '', 'EMAIL_BACKEND': '', 'EMAIL_HOST': '', 'EMAIL_PORT': '',
+        'EMAIL_USE_TLS': '', 'EMAIL_HOST_USER': '', 'EMAIL_HOST_PASSWORD': '', 'DEFAULT_FROM_EMAIL': '', **env,
     })
     return subprocess.run([sys.executable, '-c', CHECK.format(expr=CHECK_EXPR)], cwd=BASE_DIR, env=base,
                           capture_output=True, text=True, timeout=120)

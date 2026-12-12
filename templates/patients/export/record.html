@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Expediente clínico · SigmundFiles</title>
+</head>
+<body>
+<p class="pdf-footer">Confidencial · Exportado el {{ exported_at|date:"j \d\e F \d\e Y"|lower }}, {{ exported_at|date:"H:i" }} por {{ psychologist.get_full_name|default:psychologist.email }}</p>
+
+<header class="pdf-header">
+    <span class="pdf-brand">SigmundFiles</span>
+    <span class="badge-confidential">Confidencial</span>
+</header>
+
+<h1>{{ patient.first_name }} {{ patient.last_name }}</h1>
+<p class="pdf-meta">Expediente clínico · {{ patient.age }} años · Paciente desde {{ patient.created_at|date:"F Y"|lower }}{% if patient.is_archived %} · Dado de baja el {{ patient.archived_at|date:"j \d\e F \d\e Y"|lower }}{% endif %}<br>
+Psicólogo(a): {{ psychologist.get_full_name|default:psychologist.email }}{% if psychologist.professional_license %} · Cédula {{ psychologist.professional_license }}{% endif %}</p>
+
+<h2>Datos personales</h2>
+<dl class="data-grid">
+    <div><dt>Nombre</dt><dd>{{ patient.first_name }}</dd></div>
+    <div><dt>Apellidos</dt><dd>{{ patient.last_name }}</dd></div>
+    <div><dt>Fecha de nacimiento</dt><dd>{{ patient.birth_date|date:"j \d\e F \d\e Y"|lower }} ({{ patient.age }} años)</dd></div>
+    <div><dt>Género</dt><dd>{{ patient.get_gender_display }}</dd></div>
+    <div><dt>Lugar de nacimiento</dt><dd>{{ patient.birthplace|default:"—" }}</dd></div>
+    <div><dt>Escolaridad</dt><dd>{{ patient.education_level|default:"—" }}</dd></div>
+    <div><dt>Estado civil</dt><dd>{{ patient.get_marital_status_display|default:"—" }}</dd></div>
+    <div><dt>Religión</dt><dd>{{ patient.religion|default:"—" }}</dd></div>
+    <div><dt>Asistencia</dt><dd>{{ patient.voluntary_assistance|yesno:"Voluntaria,No voluntaria" }}</dd></div>
+    <div><dt>Teléfono</dt><dd>{{ patient.phone|default:"—" }}</dd></div>
+    <div><dt>Correo electrónico</dt><dd>{{ patient.email|default:"—" }}</dd></div>
+    <div class="wide"><dt>Dirección</dt><dd>{{ patient.address|default:"—"|linebreaksbr }}</dd></div>
+    {% if patient.is_archived and patient.archive_reason %}<div class="wide"><dt>Motivo de la baja</dt><dd>{{ patient.archive_reason }}</dd></div>{% endif %}
+</dl>
+
+<h2>Historial médico</h2>
+{% if medical_answers %}
+<table>
+    {% for answer in medical_answers %}
+    <tr><td>{{ answer.text }}</td><td class="value">{{ answer.label }}</td></tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">Sin capturar.</p>
+{% endif %}
+
+<h2>Familia</h2>
+{% if parents or siblings or household %}
+    {% if parents %}
+    <h3>Padres o tutores</h3>
+    {% for person in parents %}
+    <div class="person">
+        <p><strong>{{ person.name }}</strong>{% if person.birth_date %} · nacimiento {{ person.birth_date|date:"j/m/Y" }}{% endif %}</p>
+        {% if person.education_level or person.occupation %}<p>{{ person.education_level }}{% if person.education_level and person.occupation %} · {% endif %}{{ person.occupation }}</p>{% endif %}
+        {% if person.pathological_history %}<p>Antecedentes: {{ person.pathological_history }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% if siblings %}
+    <h3>Hermanos</h3>
+    {% for person in siblings %}
+    <div class="person">
+        <p><strong>{{ person.name }}</strong>{% if person.birth_date %} · nacimiento {{ person.birth_date|date:"j/m/Y" }}{% endif %}{% if person.has_addictions %} · con adicciones{% endif %}</p>
+        {% if person.education_level %}<p>{{ person.education_level }}</p>{% endif %}
+        {% if person.pathological_history %}<p>Antecedentes: {{ person.pathological_history }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% if household %}
+    <h3>Viven en el hogar</h3>
+    {% for person in household %}
+    <div class="person">
+        <p><strong>{{ person.name }}</strong> · {{ person.relationship }}</p>
+        {% if person.medical_history %}<p>Antecedentes: {{ person.medical_history }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+{% else %}
+<p class="muted">Sin familiares registrados.</p>
+{% endif %}
+
+<h2>Notas de sesión</h2>
+{% for note in notes %}
+<div class="note">
+    <span class="note__date">{{ note.session_date|date:"l j \d\e F \d\e Y"|lower|capfirst }}</span>{% if note.duration_minutes %} <span class="muted">· {{ note.duration_minutes }} min</span>{% endif %}{% if note.image %} <span class="muted">· con imagen adjunta (no incluida)</span>{% endif %}
+    <p class="note__content">{{ note.content }}</p>
+</div>
+{% empty %}
+<p class="muted">Sin notas activas.</p>
+{% endfor %}
+</body>
+</html>

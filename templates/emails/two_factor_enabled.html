@@ -1,0 +1,8 @@
+{% extends "emails/base_email.html" %}
+{% block heading %}Verificación en dos pasos activada{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Hola{% if first_name %}, {{ first_name }}{% endif %}:</p>
+<p style="margin:0 0 16px;">El {{ when|date:"j \d\e F \d\e Y, H:i" }} se activó la verificación en dos pasos en tu cuenta. Desde ahora, al entrar te pediremos un código de tu app de autenticación.</p>
+<p style="margin:0;">Si no fuiste tú, alguien conoce tu contraseña: cámbiala cuanto antes.</p>
+{% include "emails/button.html" with url=reset_url label="Cambiar contraseña" %}
+{% endblock %}

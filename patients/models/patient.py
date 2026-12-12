@@ -5,7 +5,17 @@ from simple_history.models import HistoricalRecords
 from accounts.models import Psychologist
 
 
+class PatientQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(archived_at__isnull=True)
+
+    def archived(self):
+        return self.filter(archived_at__isnull=False)
+
+
 class Patient(models.Model):
+    """Expediente clínico. "Dar de baja" lo archiva (archived_at): nunca se borra, porque la
+    NOM-004-SSA3-2012 obliga a conservarlo. Archivado sale de la lista y la búsqueda y queda de solo lectura."""
     GENDER_CHOICES = [
         ('M', 'Masculino'),
         ('F', 'Femenino'),
@@ -38,8 +48,16 @@ class Patient(models.Model):
     address = models.TextField(blank=True)
     religion = models.CharField(max_length=100, blank=True)
     voluntary_assistance = models.BooleanField(default=True)
-    
+
+    archived_at = models.DateTimeField('dado de baja el', null=True, blank=True, db_index=True)
+    archive_reason = models.CharField('motivo de la baja', max_length=300, blank=True)
+
+    objects = PatientQuerySet.as_manager()
     history = HistoricalRecords()
+
+    @property
+    def is_archived(self):
+        return self.archived_at is not None
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"

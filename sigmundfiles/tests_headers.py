@@ -48,7 +48,10 @@ class NoInlineCodeTests(SimpleTestCase):
     }
 
     def test_templates_and_svgs_have_no_inline_code(self):
-        files = [*BASE_DIR.joinpath('templates').rglob('*.html'), *BASE_DIR.joinpath('static').rglob('*.svg')]
+        # templates/emails/ queda fuera: los correos necesitan estilos en línea y la CSP no les aplica.
+        emails = BASE_DIR / 'templates' / 'emails'
+        files = [*(p for p in BASE_DIR.joinpath('templates').rglob('*.html') if emails not in p.parents),
+                 *BASE_DIR.joinpath('static').rglob('*.svg')]
         self.assertTrue(files)
         for path in files:
             text = path.read_text(encoding='utf-8')

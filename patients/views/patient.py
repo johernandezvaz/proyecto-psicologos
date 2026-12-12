@@ -1,16 +1,19 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import CreateView, UpdateView, ListView, DetailView
-from django.urls import reverse_lazy
-from django.core.serializers.json import DjangoJSONEncoder
-from django.forms.models import model_to_dict
 import unicodedata
 
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.db.models import Max
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views import View
+from django.views.generic import CreateView, DetailView, ListView
 
 from patients.constants import MEDICAL_HISTORY_QUESTIONS
+from patients.forms import FAMILY_GROUPS, MedicalHistoryForm, PatientForm
+from patients.forms.base import error_entries
 from patients.models import MedicalHistory, Patient
-from patients.forms.patient import PatientForm
-from patients.services.patient_form_handler import PatientFormHandler
+
 
 def fold(text):
     """Minúsculas y sin acentos: 'Núñez' -> 'nunez'."""
@@ -56,18 +59,27 @@ class PatientListView(LoginRequiredMixin, ListView):
         return context
 
 class PatientCreateView(LoginRequiredMixin, CreateView):
+    """Alta mínima: datos personales y contacto. Historial y familia se completan desde el expediente."""
     model = Patient
     form_class = PatientForm
     template_name = 'patients/patient_form.html'
-    success_url = reverse_lazy('patient_list')
 
     def form_valid(self, form):
         form.instance.psychologist = self.request.user
         response = super().form_valid(form)
-        handler = PatientFormHandler(self.request, self.object)
-        handler.handle_medical_history()
-        handler.handle_family_members()
+        # Sin datos del paciente en el aviso (DESIGN.md › Privacidad).
+        messages.success(self.request, 'Paciente agregado. Completa su historial y familia cuando puedas.')
         return response
+
+    def get_success_url(self):
+        return reverse('patient_detail', kwargs={'pk': self.object.pk})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['mode'] = 'create'
+        context['error_list'] = error_entries(context['form']) if context['form'].is_bound else []
+        return context
+
 
 class PatientDetailView(LoginRequiredMixin, DetailView):
     """Expediente con pestañas. Cada pestaña es una URL: ?seccion=datos, historial, familia, notas."""
@@ -140,46 +152,90 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
         })
         return context
 
-class PatientUpdateView(LoginRequiredMixin, UpdateView):
-    model = Patient
-    form_class = PatientForm
+class PatientUpdateView(LoginRequiredMixin, View):
+    """Edición por secciones: ?seccion=datos (por defecto), historial o familia.
+    Cada sección se guarda por separado; nada se borra y recrea en bloque."""
     template_name = 'patients/patient_form.html'
-    
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if self.object:
-            # Convertir el historial médico a diccionario si existe
-            medical_history = None
-            if hasattr(self.object, 'medical_history'):
-                medical_history = model_to_dict(
-                    self.object.medical_history,
-                    exclude=['id', 'patient']
-                )
+    SECTIONS = {
+        'datos': ('Datos personales', 'datos'),
+        'historial': ('Historial médico', 'historial'),
+        'familia': ('Familia', 'familia'),
+    }
 
-            # Preparar datos existentes
-            context['existing_data'] = {
-                'medical_history': medical_history,
-                'parents': [
-                    model_to_dict(parent, exclude=['id', 'patient']) 
-                    for parent in self.object.parents.all()
-                ],
-                'siblings': [
-                    model_to_dict(sibling, exclude=['id', 'patient']) 
-                    for sibling in self.object.siblings.all()
-                ],
-                'household_members': [
-                    model_to_dict(member, exclude=['id', 'patient']) 
-                    for member in self.object.household_members.all()
-                ]
-            }
-        return context
-    
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        handler = PatientFormHandler(self.request, self.object)
-        handler.handle_medical_history()
-        handler.handle_family_members()
-        return response
+    def get_patient(self):
+        # Solo pacientes del psicólogo en sesión: cualquier otro id da 404.
+        return get_object_or_404(Patient, pk=self.kwargs['pk'], psychologist=self.request.user)
 
-    def get_success_url(self):
-        return reverse_lazy('patient_detail', kwargs={'pk': self.object.pk})
+    def get_section(self):
+        section = self.request.GET.get('seccion', 'datos')
+        return section if section in self.SECTIONS else 'datos'
+
+    def build(self, patient, section, data=None, files=None):
+        if section == 'historial':
+            instance = getattr(patient, 'medical_history', None)
+            return {'form': MedicalHistoryForm(data, instance=instance)}
+        if section == 'familia':
+            return {'formsets': [
+                {'prefix': prefix, 'title': title, 'add_label': add_label,
+                 'formset': formset_class(data, instance=patient, prefix=prefix)}
+                for prefix, formset_class, title, add_label in FAMILY_GROUPS
+            ]}
+        return {'form': PatientForm(data, files, instance=patient)}
+
+    def render_page(self, patient, section, parts):
+        error_list = []
+        if 'form' in parts and parts['form'].is_bound:
+            error_list = error_entries(parts['form'])
+        for group in parts.get('formsets', []):
+            formset = group['formset']
+            if formset.is_bound:
+                error_list += [{'id': None, 'label': '', 'message': e} for e in formset.non_form_errors()]
+                for index, form in enumerate(formset.forms, start=1):
+                    error_list += error_entries(form, f"{group['title']} {index}")
+        context = {
+            'error_list': error_list,
+            'mode': 'edit',
+            'patient': patient,
+            'section': section,
+            'section_title': self.SECTIONS[section][0],
+            'sections': [(key, label) for key, (label, _) in self.SECTIONS.items()],
+            'medical_questions': MEDICAL_HISTORY_QUESTIONS,
+            **parts,
+        }
+        return render(self.request, self.template_name, context)
+
+    def get(self, request, *args, **kwargs):
+        patient = self.get_patient()
+        section = self.get_section()
+        return self.render_page(patient, section, self.build(patient, section))
+
+    def post(self, request, *args, **kwargs):
+        patient = self.get_patient()
+        section = self.get_section()
+        parts = self.build(patient, section, request.POST, request.FILES)
+
+        if section == 'familia':
+            formsets = [group['formset'] for group in parts['formsets']]
+            if all(formset.is_valid() for formset in formsets):
+                with transaction.atomic():
+                    for formset in formsets:
+                        formset.save()
+                return self.success(patient, section)
+        else:
+            form = parts['form']
+            if form.is_valid():
+                if section == 'historial':
+                    if form.instance.pk or form.has_answers():
+                        history = form.save(commit=False)
+                        history.patient = patient
+                        history.save()
+                else:
+                    form.save()
+                return self.success(patient, section)
+
+        return self.render_page(patient, section, parts)
+
+    def success(self, patient, section):
+        messages.success(self.request, 'Cambios guardados.')
+        url = reverse('patient_detail', kwargs={'pk': patient.pk})
+        return redirect(f'{url}?seccion={self.SECTIONS[section][1]}')

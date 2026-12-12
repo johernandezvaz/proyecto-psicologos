@@ -1,86 +1,76 @@
+from datetime import date
+
 from django import forms
-from patients.models import Patient, Parent, Sibling, MedicalHistory, HouseholdMember
-from django.core.exceptions import ValidationError
 
-class PatientForm(forms.ModelForm):
-    # Campos adicionales para validación
-    parent_name = forms.CharField(required=False)
-    parent_birth_date = forms.DateField(required=False)
-    parent_education_level = forms.CharField(required=False)
-    parent_occupation = forms.CharField(required=False)
-    parent_pathological_history = forms.CharField(required=False)
+from patients.forms.base import AccessibleFormMixin, DateInput
+from patients.models import Patient
 
-    sibling_name = forms.CharField(required=False)
-    sibling_birth_date = forms.DateField(required=False)
-    sibling_education_level = forms.CharField(required=False)
-    sibling_has_addictions = forms.BooleanField(required=False)
-    sibling_pathological_history = forms.CharField(required=False)
+MAX_PHOTO_MB = 5
 
-    household_name = forms.CharField(required=False)
-    household_relationship = forms.CharField(required=False)
-    household_medical_history = forms.CharField(required=False)
+
+class PatientForm(AccessibleFormMixin, forms.ModelForm):
+    """Datos personales y de contacto. Obligatorios: nombre, apellidos, nacimiento y género."""
+
+    remove_photo = forms.BooleanField(required=False, label='Quitar foto')
 
     class Meta:
         model = Patient
-        exclude = ['psychologist', 'created_at', 'updated_at']
+        fields = [
+            'photo', 'first_name', 'last_name', 'birth_date', 'gender',
+            'phone', 'email', 'address',
+            'birthplace', 'education_level', 'marital_status', 'religion', 'voluntary_assistance',
+        ]
+        labels = {
+            'photo': 'Foto',
+            'first_name': 'Nombre(s)',
+            'last_name': 'Apellidos',
+            'birth_date': 'Fecha de nacimiento',
+            'gender': 'Género',
+            'phone': 'Teléfono',
+            'email': 'Correo electrónico',
+            'address': 'Dirección',
+            'birthplace': 'Lugar de nacimiento',
+            'education_level': 'Escolaridad',
+            'marital_status': 'Estado civil',
+            'religion': 'Religión',
+            'voluntary_assistance': 'Acude por voluntad propia',
+        }
+        help_texts = {
+            'phone': 'Del paciente o, si es menor, de su tutor.',
+            'education_level': 'Por ejemplo: 3.º de primaria.',
+        }
         widgets = {
-            'birth_date': forms.DateInput(attrs={'type': 'date'}),
-            'photo': forms.FileInput(attrs={'accept': 'image/*'}),
+            'photo': forms.FileInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+            'birth_date': DateInput(),
+            'phone': forms.TextInput(attrs={'inputmode': 'tel'}),
             'address': forms.Textarea(attrs={'rows': 3}),
-            'gender': forms.Select(attrs={'class': 'form-input'}),
-            'marital_status': forms.Select(attrs={'class': 'form-input'}),
-            'voluntary_assistance': forms.CheckboxInput(attrs={'class': 'form-checkbox'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            if not isinstance(field.widget, (forms.CheckboxInput, forms.FileInput)):
-                field.widget.attrs['class'] = 'form-input'
-            
-        # Personalizar etiquetas
-        self.fields['photo'].label = 'Foto del paciente'
-        self.fields['first_name'].label = 'Nombre(s)'
-        self.fields['last_name'].label = 'Apellidos'
-        self.fields['birth_date'].label = 'Fecha de nacimiento'
-        self.fields['gender'].label = 'Género'
-        self.fields['birthplace'].label = 'Lugar de nacimiento'
-        self.fields['education_level'].label = 'Escolaridad'
-        self.fields['marital_status'].label = 'Estado civil'
-        self.fields['email'].label = 'Correo electrónico'
-        self.fields['phone'].label = 'Teléfono'
-        self.fields['address'].label = 'Dirección'
-        self.fields['religion'].label = 'Religión'
-        self.fields['voluntary_assistance'].label = '¿Acude voluntariamente?'
+        self.fields['gender'].choices = [('', 'Selecciona…')] + Patient.GENDER_CHOICES
+        self.fields['marital_status'].choices = [('', 'Sin especificar')] + Patient.MARITAL_STATUS_CHOICES
+        self.fields['birth_date'].widget.attrs['max'] = date.today().isoformat()
 
-        # Campos requeridos
-        required_fields = ['first_name', 'last_name', 'birth_date', 'gender', 
-                         'birthplace', 'education_level', 'marital_status', 
-                         'phone', 'address']
-        for field_name in required_fields:
-            self.fields[field_name].required = True
+    def clean_birth_date(self):
+        value = self.cleaned_data['birth_date']
+        today = date.today()
+        if value > today:
+            raise forms.ValidationError('La fecha de nacimiento no puede ser futura.')
+        if today.year - value.year > 120:
+            raise forms.ValidationError('Revisa el año: el paciente tendría más de 120 años.')
+        return value
 
-    def clean(self):
-        cleaned_data = super().clean()
-        
-        # Validar que al menos un padre sea ingresado
-        parent_names = self.data.getlist('parent_name[]')
-        if not any(name.strip() for name in parent_names):
-            raise ValidationError('Debe ingresar al menos un padre o tutor.')
+    def clean_photo(self):
+        photo = self.cleaned_data.get('photo')
+        if photo and getattr(photo, 'size', 0) > MAX_PHOTO_MB * 1024 * 1024:
+            raise forms.ValidationError(f'La foto pesa más de {MAX_PHOTO_MB} MB. Usa una imagen más ligera.')
+        return photo
 
-        # Validar fechas de nacimiento de familiares
-        for i, birth_date in enumerate(self.data.getlist('parent_birth_date[]')):
-            if birth_date and parent_names[i].strip():
-                try:
-                    forms.DateField().clean(birth_date)
-                except ValidationError:
-                    raise ValidationError(f'Fecha de nacimiento inválida para el padre/tutor {i+1}')
-
-        for i, birth_date in enumerate(self.data.getlist('sibling_birth_date[]')):
-            if birth_date and self.data.getlist('sibling_name[]')[i].strip():
-                try:
-                    forms.DateField().clean(birth_date)
-                except ValidationError:
-                    raise ValidationError(f'Fecha de nacimiento inválida para el hermano {i+1}')
-
-        return cleaned_data
+    def save(self, commit=True):
+        patient = super().save(commit=False)
+        if self.cleaned_data.get('remove_photo') and not self.files.get(self.add_prefix('photo')):
+            patient.photo = None
+        if commit:
+            patient.save()
+        return patient

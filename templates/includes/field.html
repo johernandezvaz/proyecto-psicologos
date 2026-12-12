@@ -1,0 +1,19 @@
+{% comment %}
+field (DESIGN.md › Forms): label arriba, control, ayuda y error debajo.
+Obligatorio: "*" con aria-hidden + "(obligatorio)" para lectores. Opcional: "(opcional)".
+Uso: {% include "includes/field.html" with field=form.first_name %}
+     Añade class_name="field--wide" para ocupar las dos columnas.
+{% endcomment %}<div class="field{% if field.errors %} field--error{% endif %}{% if class_name %} {{ class_name }}{% endif %}{% if field.field.widget.input_type == 'checkbox' %} field--checkbox{% endif %}">
+    {% if field.field.widget.input_type == 'checkbox' %}
+    <label class="checkbox" for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label }}</span></label>
+    {% else %}
+    <label class="field__label" for="{{ field.id_for_label }}">
+        {{ field.label }}{% if field.field.required %}<span class="field__required" aria-hidden="true">*</span><span class="visually-hidden"> (obligatorio)</span>{% else %} <span class="field__optional">(opcional)</span>{% endif %}
+    </label>
+    {{ field }}
+    {% endif %}
+    {% if field.help_text %}<p class="field__help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+    {% if field.errors %}
+    <p class="field__error" id="{{ field.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ field.errors|join:" " }}</span></p>
+    {% endif %}
+</div>

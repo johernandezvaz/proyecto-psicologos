@@ -21,17 +21,18 @@ class Patient(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
-    # Personal Information
+    # Datos personales. Solo nombre, apellidos, fecha de nacimiento y género son obligatorios:
+    # el resto se completa después, para no bloquear la primera cita (DESIGN.md › alta progresiva).
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     birth_date = models.DateField()
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
-    birthplace = models.CharField(max_length=200)
-    education_level = models.CharField(max_length=100)
-    marital_status = models.CharField(max_length=1, choices=MARITAL_STATUS_CHOICES)
+    birthplace = models.CharField(max_length=200, blank=True)
+    education_level = models.CharField(max_length=100, blank=True)
+    marital_status = models.CharField(max_length=1, choices=MARITAL_STATUS_CHOICES, blank=True)
     email = models.EmailField(blank=True)
-    phone = models.CharField(max_length=20)
-    address = models.TextField()
+    phone = models.CharField(max_length=20, blank=True)
+    address = models.TextField(blank=True)
     religion = models.CharField(max_length=100, blank=True)
     voluntary_assistance = models.BooleanField(default=True)
     

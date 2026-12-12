@@ -1,76 +1,302 @@
-/* Estilos base del formulario */
-.patient-form-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 2rem;
+/* Formulario de paciente: alta y edición por secciones. Campos base en components/forms.css. */
+
+.page--form {
+    max-width: var(--layout-form-max);
 }
 
-.patient-form-header {
-    margin-bottom: 2rem;
+.form-header {
+    margin-bottom: var(--space-lg);
 }
 
-.patient-form-title {
-    font-size: 1.875rem;
-    font-weight: 700;
-    color: var(--text-dark);
+.form-card + .form-card {
+    margin-top: var(--space-lg);
 }
 
-/* Secciones del formulario */
-.form-section {
-    background: white;
-    border-radius: 1rem;
-    padding: 2rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+.form-card > .section-title {
+    margin-bottom: var(--space-md);
 }
 
-.form-section-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--text-dark);
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid #f3f4f6;
+.form-card__intro {
+    margin: calc(var(--space-md) * -0.5) 0 var(--space-base);
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
 }
 
-/* Grid para campos del formulario */
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-}
-
-.form-group {
-    margin-bottom: 1rem;
-}
-
-.form-group.full-width {
-    grid-column: 1 / -1;
-}
-
-/* Botones de acción */
-.form-actions {
+/* ---------- "Más datos" plegable ---------- */
+.form-more__summary {
     display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    margin-top: 2rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-sm);
+    min-height: var(--touch-target);
+    cursor: pointer;
+    list-style: none;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .patient-form-container {
-        padding: 1rem;
-    }
+.form-more__summary::-webkit-details-marker {
+    display: none;
+}
 
-    .form-section {
-        padding: 1.5rem;
-    }
+.form-more__summary::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--color-muted);
+}
 
-    .form-actions {
+.form-more[open] .form-more__summary {
+    margin-bottom: var(--space-md);
+}
+
+.form-more[open] .form-more__summary::after {
+    content: "−";
+}
+
+.form-more__summary .field__optional {
+    font-size: var(--type-body-sm-size);
+}
+
+/* ---------- photo-field ---------- */
+.photo-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.photo-field__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    border-radius: var(--rounded-full);
+    background: var(--color-surface-strong);
+    color: var(--color-muted);
+    font-size: 28px;
+    font-weight: 600;
+    overflow: hidden;
+}
+
+.photo-field__preview .icon {
+    width: 36px;
+    height: 36px;
+}
+
+.photo-field__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-field__controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+}
+
+/* El input real queda oculto: el label con estilo de botón lo abre y es accesible por teclado. */
+.photo-field input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.photo-field input[type="file"]:focus-visible + .photo-field__upload,
+.photo-field__upload:focus-within {
+    box-shadow: var(--focus-ring);
+}
+
+.photo-field__remove {
+    min-height: 32px;
+    font-size: var(--type-body-sm-size);
+}
+
+/* ---------- segmented-nunca-pasado-presente ---------- */
+.scale-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+}
+
+.scale-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
+    padding: var(--space-sm) 0;
+    border: none;
+    border-top: 1px solid var(--color-hairline-soft);
+}
+
+.scale-row__question {
+    float: left; /* permite que el legend se alinee en flex */
+    color: var(--color-ink);
+}
+
+.segmented {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: 3px;
+    gap: 2px;
+    border-radius: var(--rounded-pill);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+}
+
+.segment {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 84px;
+    height: 34px;
+    padding: 0 var(--space-sm);
+    border-radius: var(--rounded-pill);
+    color: var(--color-body);
+    font-size: var(--type-body-sm-size);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Área táctil extendida hasta 44px de alto. */
+.segment::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+}
+
+.segment input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.segment:hover {
+    background: var(--color-surface-card);
+    color: var(--color-ink);
+}
+
+.segment:has(input:focus-visible) {
+    box-shadow: var(--focus-ring);
+}
+
+.segment--N:has(input:checked) {
+    background: var(--color-surface-strong);
+    color: var(--color-ink);
+}
+
+.segment--P:has(input:checked) {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
+.segment--A:has(input:checked) {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+}
+
+/* La opción elegida también se distingue sin color: va en negrita con borde. */
+.segment:has(input:checked) {
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* ---------- family-member-row ---------- */
+.member-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-base);
+    margin-bottom: var(--space-base);
+}
+
+.member-row {
+    padding: var(--space-base);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-lg);
+    background: var(--color-canvas-soft);
+}
+
+.member-row__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
+    margin-bottom: var(--space-sm);
+}
+
+.member-row__title {
+    font-size: var(--type-title-sm-size);
+    font-weight: var(--type-title-sm-weight);
+    color: var(--color-ink);
+}
+
+.member-row__remove {
+    color: var(--color-error);
+}
+
+.member-row__removed {
+    display: none; /* solo visible en filas marcadas con data-deleted */
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+.member-row[data-deleted] .member-row__fields,
+.member-row[data-deleted] .member-row__remove {
+    display: none;
+}
+
+.member-row[data-deleted] .member-row__removed {
+    display: none; /* solo visible en filas marcadas con data-deleted */
+}
+
+.member-row[data-deleted] .member-row__title {
+    color: var(--color-muted);
+    text-decoration: line-through;
+}
+
+.member-rows__empty {
+    margin-bottom: var(--space-base);
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+/* ---------- Acciones ---------- */
+.page--form .form-actions {
+    position: sticky;
+    bottom: 0;
+    margin-top: var(--space-lg);
+    padding: var(--space-base) 0;
+    background: linear-gradient(to bottom, transparent, var(--color-canvas) 30%);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 639px) {
+    .scale-row {
         flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-xs);
     }
 
-    .form-actions .btn {
+    .segmented {
         width: 100%;
+    }
+
+    .segment {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .photo-field {
+        gap: var(--space-base);
     }
 }

@@ -59,12 +59,12 @@
         </ul>
     </section>
     {% endif %}
-    <p><a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">Editar familia</a></p>
+    <p><a href="{% url 'patient_edit' patient.pk %}?seccion=familia" class="btn btn-outline">Editar familia</a></p>
 </div>
 {% else %}
 <section class="card empty-state empty-state--inline">
     <h2 class="empty-state__title">Sin familiares registrados</h2>
     <p class="empty-state__text">Registra padres o tutores, hermanos y quienes viven en el hogar.</p>
-    <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">Agregar familiares</a>
+    <a href="{% url 'patient_edit' patient.pk %}?seccion=familia" class="btn btn-outline">Agregar familiares</a>
 </section>
 {% endif %}

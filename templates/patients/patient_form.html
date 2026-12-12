@@ -1,175 +1,74 @@
 {% extends "base_dashboard.html" %}
 {% load static %}
 
-{% block title %}{% if form.instance.pk %}Editar paciente{% else %}Nuevo paciente{% endif %} · SigmundFiles{% endblock %}
+{% block title %}{% if mode == 'create' %}Nuevo paciente{% else %}Editar expediente{% endif %} · SigmundFiles{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
 <link rel="stylesheet" href="{% static 'css/patients/form.css' %}">
-<link rel="stylesheet" href="{% static 'css/patients/photo.css' %}">
-<link rel="stylesheet" href="{% static 'css/patients/family.css' %}">
-<link rel="stylesheet" href="{% static 'css/patients/medical.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/patients/patient-form.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
-<div class="patient-form-container">
-    <div class="patient-form-header">
-        <h1 class="patient-form-title">
-            {% if form.instance.pk %}
-                Editar Paciente
+<div class="page page--form">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
+            {% if mode == 'create' %}
+            <li aria-current="page">Nuevo paciente</li>
             {% else %}
-                Nuevo Paciente
+            <li><a href="{% url 'patient_detail' patient.pk %}">Expediente</a></li>
+            <li aria-current="page">Editar</li>
             {% endif %}
-        </h1>
-    </div>
+        </ol>
+    </nav>
 
-    <form method="POST" enctype="multipart/form-data" id="patientForm">
+    <header class="form-header">
+        {% if mode == 'create' %}
+        <h1 class="page-title">Nuevo paciente</h1>
+        <p class="page-subtitle">Solo lo marcado con <span aria-hidden="true">*</span><span class="visually-hidden">asterisco</span> es obligatorio. El historial médico y la familia se agregan después, desde el expediente.</p>
+        {% else %}
+        <h1 class="page-title">{{ patient.first_name }} {{ patient.last_name }}</h1>
+        <p class="page-subtitle">Editando: {{ section_title|lower }}</p>
+        {% endif %}
+    </header>
+
+    {% if mode == 'edit' %}
+    <nav class="record-tabs" aria-label="Secciones a editar">
+        <ul>
+            {% for key, label in sections %}
+            <li>
+                <a href="?seccion={{ key }}" class="record-tabs__tab{% if key == section %} is-active{% endif %}"
+                   {% if key == section %}aria-current="page"{% endif %}>{{ label }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% include "includes/error_summary.html" %}
+
+    <form method="post" enctype="multipart/form-data" novalidate data-patient-form
+          {% if mode == 'edit' %}action="?seccion={{ section }}"{% endif %}>
         {% csrf_token %}
 
-        <!-- Información Personal -->
-        <div class="form-section">
-            <h2 class="form-section-title">Información Personal</h2>
-            
-            <!-- Foto -->
-            <div class="photo-section">
-                <div class="photo-upload">
-                    <div class="photo-preview" id="photoPreview">
-                        {% if form.instance.photo %}
-                            <img src="{{ form.instance.photo.url }}" alt="Foto del paciente">
-                        {% else %}
-                            <div class="photo-placeholder">
-                                <span class="photo-placeholder-icon">📷</span>
-                                <span class="photo-placeholder-text">Agregar foto</span>
-                            </div>
-                        {% endif %}
-                    </div>
-                    {{ form.photo }}
-                </div>
-                <p class="photo-label">Foto del paciente (opcional)</p>
-            </div>
-
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
-                    {{ form.first_name }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
-                    {{ form.last_name }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.birth_date.id_for_label }}">{{ form.birth_date.label }}</label>
-                    {{ form.birth_date }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.gender.id_for_label }}">{{ form.gender.label }}</label>
-                    {{ form.gender }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.birthplace.id_for_label }}">{{ form.birthplace.label }}</label>
-                    {{ form.birthplace }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.education_level.id_for_label }}">{{ form.education_level.label }}</label>
-                    {{ form.education_level }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.marital_status.id_for_label }}">{{ form.marital_status.label }}</label>
-                    {{ form.marital_status }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
-                    {{ form.email }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
-                    {{ form.phone }}
-                </div>
-                <div class="form-group full-width">
-                    <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
-                    {{ form.address }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.religion.id_for_label }}">{{ form.religion.label }}</label>
-                    {{ form.religion }}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.voluntary_assistance.id_for_label }}">{{ form.voluntary_assistance.label }}</label>
-                    {{ form.voluntary_assistance }}
-                </div>
-            </div>
-        </div>
-
-        <!-- Historial Médico -->
-        <div class="form-section">
-            <h2 class="form-section-title">Historial Médico</h2>
-            <div class="medical-questions">
-                {% for question in medical_questions %}
-                <div class="question-container">
-                    <p class="question-text">{{ question.text }}</p>
-                    <div class="options-group">
-                        <label class="option-item">
-                            <input type="radio" name="medical_{{ question.id }}" value="N" required>
-                            <span>Nunca</span>
-                        </label>
-                        <label class="option-item">
-                            <input type="radio" name="medical_{{ question.id }}" value="P">
-                            <span>Pasado</span>
-                        </label>
-                        <label class="option-item">
-                            <input type="radio" name="medical_{{ question.id }}" value="A">
-                            <span>Presente</span>
-                        </label>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Información Familiar -->
-        <div class="form-section">
-            <h2 class="form-section-title">Información Familiar</h2>
-            
-            <!-- Padres -->
-            <div class="family-section">
-                <h3 class="subsection-title">Padres</h3>
-                <div id="parentsContainer"></div>
-                <button type="button" id="addParentBtn" class="add-family-btn">
-                    <span class="btn-icon">+</span>
-                    <span>Agregar Padre</span>
-                </button>
-            </div>
-
-            <!-- Hermanos -->
-            <div class="family-section">
-                <h3 class="subsection-title">Hermanos <span class="optional-tag">(opcional)</span></h3>
-                <div id="siblingsContainer"></div>
-                <button type="button" id="addSiblingBtn" class="add-family-btn">
-                    <span class="btn-icon">+</span>
-                    <span>Agregar Hermano</span>
-                </button>
-            </div>
-
-            <!-- Habitantes del Hogar -->
-            <div class="family-section">
-                <h3 class="subsection-title">Habitantes del Hogar <span class="optional-tag">(opcional)</span></h3>
-                <div id="householdContainer"></div>
-                <button type="button" id="addHouseholdMemberBtn" class="add-family-btn">
-                    <span class="btn-icon">+</span>
-                    <span>Agregar Habitante</span>
-                </button>
-            </div>
-        </div>
+        {% if mode == 'create' or section == 'datos' %}
+            {% include "patients/form/personal.html" %}
+        {% elif section == 'historial' %}
+            {% include "patients/form/medical.html" %}
+        {% elif section == 'familia' %}
+            {% include "patients/form/family.html" %}
+        {% endif %}
 
         <div class="form-actions">
-            <a href="{% url 'patient_list' %}" class="btn btn-outline">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Guardar Paciente</button>
+            <a href="{% if mode == 'create' %}{% url 'patient_list' %}{% else %}{% url 'patient_detail' patient.pk %}{% endif %}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary" data-saving-label="Guardando…">
+                {% if mode == 'create' %}Guardar paciente{% else %}Guardar cambios{% endif %}
+            </button>
         </div>
     </form>
-
-    {% if existing_data %}
-    {{ existing_data|json_script:"existingData" }}
-    {% endif %}
 </div>
-
-<script src="{% static 'js/patients/form.js' %}"></script>
 {% endblock %}

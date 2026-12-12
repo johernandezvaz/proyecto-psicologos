@@ -8,7 +8,6 @@ NAV_SECTIONS = {
     'patient_create': 'patients',
     'patient_detail': 'patients',
     'patient_edit': 'patients',
-    'medical_history': 'patients',
     'patient_notes': 'patients',
     'note_create': 'patients',
     'note_edit': 'patients',

@@ -1,0 +1,25 @@
+{% comment %}
+family-member-row: un familiar por tarjeta, se agrega y se quita uno por uno.
+Nunca se reemplaza la familia completa de golpe (DESIGN.md).
+{% endcomment %}{% for group in formsets %}
+<section class="card form-card" aria-labelledby="{{ group.prefix }}-title" data-formset="{{ group.prefix }}">
+    <h2 class="section-title" id="{{ group.prefix }}-title">{{ group.title }}</h2>
+    {{ group.formset.management_form }}
+
+    <ul class="member-rows" data-formset-list>
+        {% for form in group.formset %}
+        {% include "patients/form/family_row.html" with form=form title=group.title %}
+        {% endfor %}
+    </ul>
+
+    <p class="member-rows__empty" data-formset-empty{% if group.formset.forms %} hidden{% endif %}>Sin registros.</p>
+
+    <template data-formset-template>
+        {% include "patients/form/family_row.html" with form=group.formset.empty_form title=group.title is_new=True %}
+    </template>
+
+    <button type="button" class="btn btn-outline" data-formset-add>
+        {% include "includes/icon.html" with name="plus" %}{{ group.add_label }}
+    </button>
+</section>
+{% endfor %}

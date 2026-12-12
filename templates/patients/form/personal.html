@@ -1,0 +1,55 @@
+<section class="card form-card" aria-labelledby="identity-title">
+    <h2 class="section-title" id="identity-title">Identificación</h2>
+
+    {# photo-field: círculo de 96px con vista previa local antes de subir #}
+    <div class="photo-field" data-photo-field>
+        <div class="photo-field__preview" data-photo-preview>
+            {% if form.instance.photo %}
+            <img src="{{ form.instance.photo.url }}" alt="" class="photo-field__img">
+            {% else %}
+            <span class="photo-field__placeholder" aria-hidden="true">{% if form.instance.pk %}{{ form.instance.first_name|make_list|first|upper }}{{ form.instance.last_name|make_list|first|upper }}{% else %}{% include "includes/icon.html" with name="user" %}{% endif %}</span>
+            {% endif %}
+        </div>
+        <div class="photo-field__controls">
+            <label class="btn btn-outline photo-field__upload" for="{{ form.photo.id_for_label }}">
+                {% if form.instance.photo %}Cambiar foto{% else %}Subir foto{% endif %}
+            </label>
+            {{ form.photo }}
+            {% if form.instance.photo %}
+            <label class="checkbox photo-field__remove" for="{{ form.remove_photo.id_for_label }}">{{ form.remove_photo }}<span>Quitar foto</span></label>
+            {% endif %}
+            <p class="field__help">Opcional. JPG, PNG o WebP de hasta 5 MB.</p>
+            {% if form.photo.errors %}<p class="field__error" id="{{ form.photo.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ form.photo.errors|join:" " }}</span></p>{% endif %}
+        </div>
+    </div>
+
+    <div class="field-grid">
+        {% include "includes/field.html" with field=form.first_name %}
+        {% include "includes/field.html" with field=form.last_name %}
+        {% include "includes/field.html" with field=form.birth_date %}
+        {% include "includes/field.html" with field=form.gender %}
+    </div>
+</section>
+
+<section class="card form-card" aria-labelledby="contact-title">
+    <h2 class="section-title" id="contact-title">Contacto</h2>
+    <div class="field-grid">
+        {% include "includes/field.html" with field=form.phone %}
+        {% include "includes/field.html" with field=form.email %}
+        {% include "includes/field.html" with field=form.address class_name="field--wide" %}
+    </div>
+</section>
+
+<details class="card form-card form-more"{% if mode == 'edit' or form.errors %} open{% endif %}>
+    <summary class="form-more__summary">
+        <span class="section-title">Más datos</span>
+        <span class="field__optional">Opcional · lugar de nacimiento, escolaridad, estado civil…</span>
+    </summary>
+    <div class="field-grid">
+        {% include "includes/field.html" with field=form.birthplace %}
+        {% include "includes/field.html" with field=form.education_level %}
+        {% include "includes/field.html" with field=form.marital_status %}
+        {% include "includes/field.html" with field=form.religion %}
+        {% include "includes/field.html" with field=form.voluntary_assistance class_name="field--wide" %}
+    </div>
+</details>

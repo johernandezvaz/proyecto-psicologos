@@ -1,78 +1,213 @@
-/* Estilos base de formularios */
+/* Formularios (DESIGN.md › Forms): text-input, field, field-error, checkbox, resumen de errores. */
+
+/* ---------- Campo ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.field__label,
+.form-label {
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-lh);
+    color: var(--color-ink);
+}
+
+.field__required {
+    margin-left: 2px;
+    color: var(--color-error);
+}
+
+.field__optional {
+    font-weight: 400;
+    color: var(--color-muted);
+}
+
+.field__help {
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-lh);
+    color: var(--color-muted);
+}
+
+.field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-lh);
+    color: var(--color-error);
+}
+
+.field__error .icon {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+}
+
+/* ---------- text-input ---------- */
+.form-input {
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 10px 16px;
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--rounded-md);
+    color: var(--color-ink);
+    font-size: var(--type-body-md-size);
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea.form-input {
+    min-height: 88px;
+    resize: vertical;
+}
+
+select.form-input {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235F6874' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+.form-input::placeholder {
+    color: var(--color-muted-soft);
+}
+
+.form-input:hover {
+    border-color: var(--color-muted-soft);
+}
+
+/* En foco: borde de 2px primario (1px de borde + 1px de sombra para no mover el layout). */
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.field--error .form-input,
+.form-input[aria-invalid="true"] {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 1px var(--color-error);
+}
+
+/* ---------- Checkbox ---------- */
+.checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--touch-target);
+    color: var(--color-ink);
+    cursor: pointer;
+}
+
+.checkbox input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+/* ---------- Rejilla de campos: 1 columna, 2 a partir de 768px ---------- */
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+}
+
+@media (min-width: 768px) {
+    .field-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field--wide,
+    .field--checkbox {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---------- Resumen de errores ---------- */
+.error-summary {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-base) var(--space-lg);
+    background: var(--color-error-bg);
+    border-radius: var(--rounded-lg);
+    color: var(--color-error);
+}
+
+.error-summary:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-error);
+}
+
+.error-summary__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xs);
+    font-size: var(--type-title-sm-size);
+    font-weight: var(--type-title-sm-weight);
+    color: var(--color-error);
+}
+
+.error-summary ul {
+    padding-left: var(--space-lg);
+    font-size: var(--type-body-sm-size);
+}
+
+.error-summary a {
+    color: var(--color-error);
+}
+
+/* ---------- Compatibilidad con pantallas aún no migradas (login, registro, perfil, notas) ---------- */
+.form-group {
+    margin-bottom: var(--space-base);
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 6px;
+}
+
 .form-section {
-    background: white;
-    border-radius: 1rem;
-    padding: 2rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-xl);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
 }
 
 .form-section-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--text-dark);
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid #f3f4f6;
+    font-size: var(--type-title-md-size);
+    font-weight: var(--type-title-md-weight);
+    color: var(--color-ink);
+    margin-bottom: var(--space-base);
 }
 
 .form-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-}
-
-.form-group {
-    margin-bottom: 1rem;
+    gap: var(--space-md);
 }
 
 .form-group.full-width {
     grid-column: 1 / -1;
 }
 
-.form-label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--text-dark);
-    margin-bottom: 0.5rem;
-}
-
-.form-input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 2px solid #e2e8f0;
-    border-radius: 0.75rem;
-    font-size: 0.875rem;
-    transition: all 0.2s ease;
-}
-
-.form-input:focus {
-    outline: none;
-    border-color: var(--primary-blue);
-    box-shadow: 0 0 0 3px rgba(50, 142, 199, 0.1);
-}
-
-/* Botones de acción */
 .form-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 1rem;
-    margin-top: 2rem;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .form-section {
-        padding: 1.5rem;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
+@media (max-width: 639px) {
     .form-actions {
-        flex-direction: column;
+        flex-direction: column-reverse;
     }
 
     .form-actions .btn {

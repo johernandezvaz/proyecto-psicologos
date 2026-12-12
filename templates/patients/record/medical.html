@@ -1,7 +1,7 @@
 <section class="card" aria-labelledby="medical-title">
     <div class="card__header">
         <h2 class="section-title" id="medical-title">Historial médico</h2>
-        {% if medical_history %}<a href="{% url 'patient_edit' patient.pk %}" class="btn btn-text">Editar</a>{% endif %}
+        {% if medical_history %}<a href="{% url 'patient_edit' patient.pk %}?seccion=historial" class="btn btn-text">Editar</a>{% endif %}
     </div>
     {% if medical_history %}
     <ul class="medical-list">
@@ -16,7 +16,7 @@
     <div class="empty-state empty-state--inline">
         <h3 class="empty-state__title">Historial médico sin capturar</h3>
         <p class="empty-state__text">Son 9 preguntas con respuesta Nunca, Pasado o Presente.</p>
-        <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">Capturar historial</a>
+        <a href="{% url 'patient_edit' patient.pk %}?seccion=historial" class="btn btn-outline">Capturar historial</a>
     </div>
     {% endif %}
 </section>

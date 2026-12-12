@@ -1,5 +1,5 @@
 from django.urls import path
-from patients.views import patient, medical_history, debug, notes
+from patients.views import patient, medical_history, notes
 
 urlpatterns = [
     path('', patient.PatientListView.as_view(), name='patient_list'),
@@ -12,6 +12,4 @@ urlpatterns = [
     path('<int:pk>/notes/create/', notes.NoteCreateView.as_view(), name='note_create'),
     path('notes/<int:pk>/edit/', notes.NoteUpdateView.as_view(), name='note_edit'),
     path('notes/<int:pk>/delete/', notes.NoteDeleteView.as_view(), name='note_delete'),
-    # Vista de depuración temporal
-    path('<int:pk>/debug/', debug.debug_patient_data, name='debug_patient_data'),
 ]

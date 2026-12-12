@@ -1,6 +1,6 @@
-from datetime import date
 
 from django import template
+from django.utils import timezone
 
 from patients.models import MedicalHistory
 
@@ -20,5 +20,5 @@ def years_since(value):
     """Años cumplidos desde una fecha (edad de un familiar). Vacío si no hay fecha."""
     if not value:
         return ''
-    today = date.today()
+    today = timezone.localdate()
     return today.year - value.year - ((today.month, today.day) < (value.month, value.day))

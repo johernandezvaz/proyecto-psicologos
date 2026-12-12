@@ -1,6 +1,9 @@
 from django.db import models
+from django.utils import timezone
 from simple_history.models import HistoricalRecords
+
 from accounts.models import Psychologist
+
 
 class Patient(models.Model):
     GENDER_CHOICES = [
@@ -43,6 +46,5 @@ class Patient(models.Model):
 
     @property
     def age(self):
-        from datetime import date
-        today = date.today()
+        today = timezone.localdate()
         return today.year - self.birth_date.year - ((today.month, today.day) < (self.birth_date.month, self.birth_date.day))

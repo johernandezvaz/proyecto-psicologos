@@ -6,7 +6,8 @@ class Psychologist(AbstractUser):
     professional_license = models.CharField(max_length=50, unique=True)
     institution = models.CharField(max_length=200, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
-    history = HistoricalRecords()
+    # El historial nunca copia el hash de la contraseña ni la fecha del último acceso (T10).
+    history = HistoricalRecords(excluded_fields=['password', 'last_login'])
     
     # Hacer email único y requerido
     email = models.EmailField(unique=True)

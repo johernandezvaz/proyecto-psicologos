@@ -1,0 +1,81 @@
+# Integración continua: pruebas (SQLite en memoria), ruff, pip-audit y gitleaks.
+# No necesita secretos: las pruebas nunca usan DATABASE_URL ni Cloudinary (ver sigmundfiles/settings.py).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"  # igual que el Dockerfile
+  RUFF_VERSION: "0.17.7"
+  PIP_AUDIT_VERSION: "2.10.1"
+  GITLEAKS_IMAGE: "ghcr.io/gitleaks/gitleaks:v8.30.1"
+
+jobs:
+  tests:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Migraciones al día
+        run: python manage.py makemigrations --check --dry-run
+        env:
+          SECRET_KEY: solo-para-ci
+          DATABASE_URL: "sqlite:///:memory:"
+          DEBUG: "True"
+      - name: Suite de pruebas
+        run: python manage.py test --verbosity 1
+
+  lint:
+    name: Ruff
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install "ruff==${RUFF_VERSION}"
+      - run: ruff check --output-format=github .
+
+  audit:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install "pip-audit==${PIP_AUDIT_VERSION}"
+      - run: pip-audit --requirement requirements.txt --strict
+
+  secrets:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # todo el historial, no solo el último commit
+      - name: Buscar secretos en el historial
+        run: >-
+          docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE"
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner --verbose

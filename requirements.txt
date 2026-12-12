@@ -1,22 +1,16 @@
 # Núcleo
-Django==5.0.1
-django-simple-history==3.4.0
-Pillow==11.2.1
+Django==5.2.20  # LTS, soporte de seguridad hasta abril de 2028
+django-simple-history==3.13.0
+Pillow==13.0.0
 cloudinary==1.48.0
-python-dotenv==1.0.0
+python-dotenv==1.2.4
+django-axes==9.1.0
+django-csp==4.0
 
 # Base de datos y despliegue
-dj-database-url==2.3.0
+dj-database-url==3.1.2
 psycopg[binary]==3.3.10
-whitenoise==6.8.2
-gunicorn==23.0.0
+whitenoise==6.12.0
+gunicorn==27.0.1
 
-# Notas: análisis de texto y nubes de palabras
-nltk==3.8.1
-wordcloud==1.9.4
-matplotlib==3.8.2
-numpy==1.26.4
-
-# Quitados porque ningún módulo en uso los importa (solo el código OCR sin conectar):
-#   torch, transformers, opencv-python-headless, pytesseract.
 # Quitado mysqlclient: la base ahora es PostgreSQL.

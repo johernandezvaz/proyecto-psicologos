@@ -1,9 +1,9 @@
 """Familiares como formsets: cada uno se agrega, edita o quita por separado
 (DESIGN.md › family-member-row). Sustituye a las listas paralelas name[] del formulario viejo."""
-from datetime import date
 
 from django import forms
 from django.forms import inlineformset_factory
+from django.utils import timezone
 
 from patients.forms.base import AccessibleFormMixin, DateInput
 from patients.models import HouseholdMember, Parent, Patient, Sibling
@@ -13,12 +13,12 @@ class FamilyMemberForm(AccessibleFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if 'birth_date' in self.fields:
-            self.fields['birth_date'].widget.attrs['max'] = date.today().isoformat()
+            self.fields['birth_date'].widget.attrs['max'] = timezone.localdate().isoformat()
             self.fields['birth_date'].help_text = 'Opcional. Déjala vacía si no se conoce.'
 
     def clean_birth_date(self):
         value = self.cleaned_data.get('birth_date')
-        if value and value > date.today():
+        if value and value > timezone.localdate():
             raise forms.ValidationError('La fecha no puede ser futura.')
         return value
 

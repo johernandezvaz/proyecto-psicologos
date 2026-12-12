@@ -1,3 +1,1 @@
-from django.contrib import admin
-
-# Register your models here.
+"""Sin modelos en /admin/: los datos clínicos solo se ven a través de la app (ver ADMIN_ENABLED)."""

@@ -1,8 +1,9 @@
-from datetime import date
 
 from django import forms
+from django.utils import timezone
 
 from patients.forms.base import AccessibleFormMixin, DateInput
+from patients.images import sanitize_image
 from patients.models import Note
 
 MAX_IMAGE_MB = 8
@@ -32,13 +33,13 @@ class NoteForm(AccessibleFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['session_date'].widget.attrs['max'] = date.today().isoformat()
+        self.fields['session_date'].widget.attrs['max'] = timezone.localdate().isoformat()
         self.fields['content'].widget.attrs['class'] = 'form-input note-editor__text'
         self.fields['content'].error_messages['required'] = 'La nota está vacía.'
 
     def clean_session_date(self):
         value = self.cleaned_data['session_date']
-        if value > date.today():
+        if value > timezone.localdate():
             raise forms.ValidationError('La fecha de la sesión no puede ser futura.')
         return value
 
@@ -58,7 +59,7 @@ class NoteForm(AccessibleFormMixin, forms.ModelForm):
         image = self.cleaned_data.get('image')
         if image and getattr(image, 'size', 0) > MAX_IMAGE_MB * 1024 * 1024:
             raise forms.ValidationError(f'La imagen pesa más de {MAX_IMAGE_MB} MB.')
-        return image
+        return sanitize_image(image) if image else image
 
     def save(self, commit=True):
         note = super().save(commit=False)

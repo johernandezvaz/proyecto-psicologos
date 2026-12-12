@@ -1,8 +1,10 @@
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
+from csp.constants import NONE, SELF
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,11 +19,24 @@ def env_list(name, default=''):
     return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
 
 
+# Subcomando de manage.py en curso ('' si arranca Gunicorn u otro proceso).
+MANAGE_COMMAND = sys.argv[1] if len(sys.argv) > 1 and os.path.basename(sys.argv[0]) == 'manage.py' else ''
+# Las pruebas usan SQLite en memoria y nunca suben a Cloudinary (ver más abajo).
+RUNNING_TESTS = MANAGE_COMMAND == 'test'
+
 SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY and RUNNING_TESTS:
+    SECRET_KEY = 'solo-para-pruebas-no-es-secreta'  # CI no tiene .env
 if not SECRET_KEY:
     raise ImproperlyConfigured('Falta la variable de entorno SECRET_KEY (ver .env.example).')
 
-DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
+def env_bool(name, default='False'):
+    return os.environ.get(name, default).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+DEBUG = env_bool('DEBUG')
+# /admin/ solo existe si se pide explícitamente (T16): no hay modelos registrados y es superficie de ataque.
+ADMIN_ENABLED = env_bool('ADMIN_ENABLED')
 
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
@@ -40,12 +55,16 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'simple_history',
+    'axes',
+    'csp',
     'accounts',
     'patients',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'csp.middleware.CSPMiddleware',
+    'sigmundfiles.middleware.PermissionsPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -54,6 +73,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
+    # Último: convierte un intento de login bloqueado en la respuesta de accounts.security.
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'sigmundfiles.urls'
@@ -77,15 +98,19 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sigmundfiles.wsgi.application'
 
-if not os.environ.get('DATABASE_URL'):
-    raise ImproperlyConfigured(
-        'Falta la variable de entorno DATABASE_URL (ver .env.example). '
-        'Para desarrollo local sin servidor puedes usar sqlite:///db.sqlite3'
-    )
-
-DATABASES = {
-    'default': dj_database_url.config(conn_max_age=600)
-}
+if RUNNING_TESTS:
+    # Las pruebas NUNCA tocan la base real: SQLite en memoria, se ignore lo que diga DATABASE_URL.
+    # (Django crea la base de pruebas en memoria cuando el motor es SQLite.)
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
+else:
+    if not os.environ.get('DATABASE_URL'):
+        raise ImproperlyConfigured(
+            'Falta la variable de entorno DATABASE_URL (ver .env.example). '
+            'Para desarrollo local sin servidor puedes usar sqlite:///db.sqlite3'
+        )
+    DATABASES = {
+        'default': dj_database_url.config(conn_max_age=600)
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -105,6 +130,38 @@ AUTH_PASSWORD_VALIDATORS = [
 # El psicólogo ES el usuario de autenticación: login, request.user y permisos.
 AUTH_USER_MODEL = 'accounts.Psychologist'
 
+# ---------- Límite de intentos de inicio de sesión (django-axes) ----------
+# AxesStandaloneBackend va primero: rechaza el intento si la IP o el correo están bloqueados.
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+# Cada lista es un criterio independiente: 5 fallos desde una IP, o 5 fallos contra un correo
+# (desde cualquier IP), bloquean ese criterio 15 minutos.
+AXES_LOCKOUT_PARAMETERS = ['ip_address', 'username']
+AXES_RESET_ON_SUCCESS = True
+AXES_USERNAME_CALLABLE = 'accounts.security.login_username'
+AXES_LOCKOUT_CALLABLE = 'accounts.security.lockout_response'
+# IP del cliente: detrás del proxy de Render llega en X-Forwarded-For. TRUSTED_PROXY_COUNT es el
+# número de proxies de confianza delante de la app (0 = conexión directa, como en desarrollo).
+# Se cuenta desde la derecha: lo que está más a la izquierda lo escribe el cliente y se puede falsificar.
+TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '0' if DEBUG else '1'))
+AXES_CLIENT_IP_CALLABLE = 'accounts.security.client_ip'
+if RUNNING_TESTS:
+    # Client.login() de las pruebas no pasa `request`, que Axes exige; las pruebas del límite
+    # (accounts/tests/test_security.py) vuelven a activar el backend con override_settings.
+    AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
+    SILENCED_SYSTEM_CHECKS = ['axes.W003']
+
+# ---------- Sesión: se cierra tras 30 minutos sin actividad ----------
+# Cada petición renueva el plazo; el aviso previo lo da static/js/session-timeout.js.
+SESSION_COOKIE_AGE = 30 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+
 LANGUAGE_CODE = 'es-mx'
 TIME_ZONE = 'America/Mexico_City'
 USE_I18N = True
@@ -122,12 +179,12 @@ CLOUDINARY = {
     'api_key': os.environ.get('CLOUDINARY_API_KEY', ''),
     'api_secret': os.environ.get('CLOUDINARY_API_SECRET', ''),
     'folder': os.environ.get('CLOUDINARY_FOLDER', 'sigmundfiles'),
-    'url_ttl': int(os.environ.get('CLOUDINARY_URL_TTL', '3600')),
+    'url_ttl': int(os.environ.get('CLOUDINARY_URL_TTL', '300')),
 }
-MANAGE_COMMAND = sys.argv[1] if len(sys.argv) > 1 and sys.argv[0].endswith('manage.py') else ''
-RUNNING_TESTS = MANAGE_COMMAND == 'test'  # las pruebas nunca suben a Cloudinary
-# collectstatic corre al construir la imagen de Docker, sin secretos, y solo toca los estáticos.
-WITHOUT_MEDIA = RUNNING_TESTS or MANAGE_COMMAND == 'collectstatic'
+# BUILD_PHASE=1 solo lo define el Dockerfile para collectstatic: ese paso corre sin secretos
+# y solo toca los estáticos. Exime únicamente la exigencia de Cloudinary.
+BUILD_PHASE = os.environ.get('BUILD_PHASE') == '1'
+WITHOUT_MEDIA = RUNNING_TESTS or BUILD_PHASE
 USE_CLOUDINARY = all(CLOUDINARY[k] for k in ('cloud_name', 'api_key', 'api_secret')) and not WITHOUT_MEDIA
 if USE_CLOUDINARY and not CLOUDINARY['api_key'].isdigit():
     # La API key de Cloudinary es numérica. Si no lo es, casi siempre es la API secret pegada
@@ -151,24 +208,65 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'sigmundfiles.storage.TolerantStaticFilesStorage'},
 }
 
+if RUNNING_TESTS:
+    # Sin collectstatic no hay manifiesto; en pruebas basta el storage simple.
+    STORAGES['staticfiles'] = {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT', os.path.join(BASE_DIR, 'media'))
+if RUNNING_TESTS:
+    # Los archivos que suban las pruebas van a una carpeta temporal, nunca a media/ ni a Cloudinary.
+    import tempfile
+    MEDIA_ROOT = tempfile.mkdtemp(prefix='sf-test-media-')
+
+# ---------- Cabeceras de seguridad (T22) ----------
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+
+# CSP estricta: todo se sirve desde el propio dominio (DESIGN.md › Privacidad), sin JS ni CSS en
+# línea. Las imágenes subidas llegan de Cloudinary: la URL firmada es de api.cloudinary.com y la
+# entrega final de res.cloudinary.com. blob: es la vista previa local de una foto antes de subirla.
+CONTENT_SECURITY_POLICY = {
+    'DIRECTIVES': {
+        'default-src': [SELF],
+        'script-src': [SELF],
+        'style-src': [SELF],
+        'img-src': [SELF, 'blob:', 'https://res.cloudinary.com', 'https://api.cloudinary.com'],
+        'font-src': [SELF],
+        'connect-src': [SELF],
+        'manifest-src': [SELF],
+        'object-src': [NONE],
+        'base-uri': [NONE],
+        'form-action': [SELF],
+        'frame-ancestors': [NONE],
+    },
+}
+# Solo el dictado de notas usa el micrófono, y solo desde el propio sitio.
+PERMISSIONS_POLICY = {
+    'microphone': '(self)',
+    'camera': '()',
+    'geolocation': '()',
+    'payment': '()',
+    'usb': '()',
+}
 
 # ---------- Producción (detrás del proxy HTTPS de Render) ----------
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_REFERRER_POLICY = 'same-origin'
-    # Empieza en 0 y súbelo (p. ej. 31536000) cuando confirmes que todo va por HTTPS.
-    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '0'))
+    # Las pruebas usan http://testserver: ahí la redirección rompería cada petición.
+    SECURE_SSL_REDIRECT = not RUNNING_TESTS
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', str(365 * 24 * 60 * 60)))
 
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
     'root': {'handlers': ['console'], 'level': os.environ.get('LOG_LEVEL', 'INFO')},
+    # Axes registra cada intento (con correo e IP enmascarados); en pruebas solo los avisos.
+    'loggers': {'axes': {'level': 'WARNING' if RUNNING_TESTS else 'INFO'}},
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

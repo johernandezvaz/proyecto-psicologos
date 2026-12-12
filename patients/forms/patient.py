@@ -1,8 +1,9 @@
-from datetime import date
 
 from django import forms
+from django.utils import timezone
 
 from patients.forms.base import AccessibleFormMixin, DateInput
+from patients.images import sanitize_image
 from patients.models import Patient
 
 MAX_PHOTO_MB = 5
@@ -50,11 +51,11 @@ class PatientForm(AccessibleFormMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['gender'].choices = [('', 'Selecciona…')] + Patient.GENDER_CHOICES
         self.fields['marital_status'].choices = [('', 'Sin especificar')] + Patient.MARITAL_STATUS_CHOICES
-        self.fields['birth_date'].widget.attrs['max'] = date.today().isoformat()
+        self.fields['birth_date'].widget.attrs['max'] = timezone.localdate().isoformat()
 
     def clean_birth_date(self):
         value = self.cleaned_data['birth_date']
-        today = date.today()
+        today = timezone.localdate()
         if value > today:
             raise forms.ValidationError('La fecha de nacimiento no puede ser futura.')
         if today.year - value.year > 120:
@@ -65,7 +66,7 @@ class PatientForm(AccessibleFormMixin, forms.ModelForm):
         photo = self.cleaned_data.get('photo')
         if photo and getattr(photo, 'size', 0) > MAX_PHOTO_MB * 1024 * 1024:
             raise forms.ValidationError(f'La foto pesa más de {MAX_PHOTO_MB} MB. Usa una imagen más ligera.')
-        return photo
+        return sanitize_image(photo) if photo else photo
 
     def save(self, commit=True):
         patient = super().save(commit=False)

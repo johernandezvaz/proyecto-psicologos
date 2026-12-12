@@ -11,7 +11,6 @@ from patients.forms.base import error_entries
 from patients.forms.notes import NoteForm
 from patients.models import Note
 from patients.permissions import PsychologistScopedMixin
-from patients.services.word_cloud_service import refresh_word_cloud
 
 
 def notes_tab_url(patient, archived=False):
@@ -52,7 +51,6 @@ class NoteCreateView(PsychologistScopedMixin, NoteFormMixin, CreateView):
     def form_valid(self, form):
         form.instance.patient = self.patient
         response = super().form_valid(form)
-        refresh_word_cloud(self.patient)
         messages.success(self.request, 'Nota guardada.')  # sin datos clínicos (DESIGN.md › Privacidad)
         return response
 
@@ -75,7 +73,6 @@ class NoteUpdateView(PsychologistScopedMixin, NoteFormMixin, UpdateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        refresh_word_cloud(self.patient)
         messages.success(self.request, 'Cambios guardados.')
         return response
 
@@ -104,7 +101,6 @@ class NoteArchiveView(PsychologistScopedMixin, TemplateView):
         note = self.get_note()
         note.archived_at = timezone.now()
         note.save(update_fields=['archived_at'])  # no cuenta como edición
-        refresh_word_cloud(note.patient)
         messages.success(request, 'Nota archivada. Puedes consultarla en las notas archivadas.')
         return redirect(notes_tab_url(note.patient))
 
@@ -116,6 +112,5 @@ class NoteRestoreView(PsychologistScopedMixin, View):
         note = get_object_or_404(self.get_queryset().archived(), pk=pk)
         note.archived_at = None
         note.save(update_fields=['archived_at'])  # no cuenta como edición
-        refresh_word_cloud(note.patient)
         messages.success(request, 'Nota restaurada.')
         return redirect(notes_tab_url(note.patient))

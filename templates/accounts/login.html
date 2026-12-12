@@ -6,6 +6,9 @@
 <h1 class="auth-title">Inicia sesión</h1>
 <p class="auth-subtitle">Entra a tu consultorio para ver a tus pacientes.</p>
 
+{% if request.GET.inactividad and not form.is_bound %}
+<div class="flash flash--info" role="status">{% include "includes/icon.html" with name="clock" %}<p class="flash__text">Tu sesión se cerró tras 30 minutos sin actividad. Tus borradores de notas siguen en esta pestaña.</p></div>
+{% endif %}
 {% include "includes/error_summary.html" %}
 
 <form method="post" class="auth-form" novalidate data-auth-form>

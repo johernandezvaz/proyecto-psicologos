@@ -10,9 +10,11 @@
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/forms.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/flash.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/dialog.css' %}">
     <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
     {% block extra_css %}{% endblock %}
     <script src="{% static 'js/app-shell.js' %}" defer></script>
+    <script src="{% static 'js/session-timeout.js' %}" defer></script>
 </head>
 <body class="app">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -81,6 +83,23 @@
             {% block content %}{% endblock %}
         </main>
     </div>
+
+    {# session-timeout-dialog (DESIGN.md › Feedback): aviso 2 minutos antes de cerrar la sesión por inactividad #}
+    <dialog class="confirm-dialog" role="alertdialog" data-session-dialog
+            data-session-seconds="{{ request.session.get_expiry_age }}"
+            data-keepalive-url="{% url 'session_keepalive' %}"
+            data-expired-url="{% url 'login' %}?inactividad=1"
+            aria-labelledby="session-dialog-title" aria-describedby="session-dialog-text">
+        <h2 class="confirm-dialog__title" id="session-dialog-title">¿Sigues ahí?</h2>
+        <p id="session-dialog-text">Tu sesión se cerrará por inactividad en <span class="session-timeout__countdown" data-session-countdown>2:00</span>.</p>
+        <div class="confirm-dialog__actions">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline">Cerrar sesión</button>
+            </form>
+            <button type="button" class="btn btn-primary" data-session-continue autofocus>Seguir trabajando</button>
+        </div>
+    </dialog>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

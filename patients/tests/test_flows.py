@@ -4,13 +4,12 @@ Cada prueba lleva la clave del hallazgo de docs/ANALISIS_SISTEMA.md (§12) que e
 """
 import shutil
 import tempfile
-from unittest import mock
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from patients.constants import MEDICAL_HISTORY_QUESTIONS
-from patients.models import Note, Patient, WordCloud
+from patients.models import Note, Patient
 from patients.tests.factories import PASSWORD, make_psychologist, make_record
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix='sf-test-media-')
@@ -113,20 +112,19 @@ class PatientCreationTests(LoggedInTestCase):
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
-@mock.patch('patients.services.word_cloud_service.WordCloudService')
 class NoteTests(LoggedInTestCase):
     def setUp(self):
         super().setUp()
         self.patient = Patient.objects.create(psychologist=self.user, first_name='Ana', last_name='Núñez',
                                               birth_date='2015-04-02', gender='F')
 
-    def test_new_note_page_opens(self, _cloud):
+    def test_new_note_page_opens(self):
         """T4: la página de nueva nota caía con NoReverseMatch."""
         response = self.client.get(reverse('note_create', args=[self.patient.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, reverse('patient_detail', args=[self.patient.pk]) + '?seccion=notas')
 
-    def test_note_is_saved_once_with_success_message(self, cloud):
+    def test_note_is_saved_once_with_success_message(self):
         """T13 (una sola vez) y T14 (el mensaje se ve)."""
         response = self.client.post(reverse('note_create', args=[self.patient.pk]), {
             'session_date': '2026-12-10', 'duration_minutes': '50', 'content': 'Refiere que duerme mejor.',
@@ -135,9 +133,8 @@ class NoteTests(LoggedInTestCase):
         self.assertEqual(Note.objects.get().history.count(), 1)  # un solo guardado
         self.assertIn('Nota guardada.', self.messages_of(response))
         self.assertContains(response, 'Nota guardada.')  # el layout pinta los mensajes
-        cloud.return_value.rebuild.assert_called_once_with(self.patient)
 
-    def test_flash_message_has_no_clinical_data(self, _cloud):
+    def test_flash_message_has_no_clinical_data(self):
         response = self.client.post(reverse('note_create', args=[self.patient.pk]), {
             'session_date': '2026-12-10', 'content': 'Contenido confidencial.',
         }, follow=True)
@@ -145,20 +142,19 @@ class NoteTests(LoggedInTestCase):
             self.assertNotIn('Ana', message)
             self.assertNotIn('confidencial', message)
 
-    def test_empty_note_shows_error(self, _cloud):
+    def test_empty_note_shows_error(self):
         response = self.client.post(reverse('note_create', args=[self.patient.pk]),
                                     {'session_date': '2026-12-10', 'content': '   '})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'La nota está vacía.')
         self.assertEqual(Note.objects.count(), 0)
 
-    def test_edit_archive_and_restore_refresh_word_cloud(self, cloud):
+    def test_edit_archive_and_restore(self):
         note = Note.objects.create(patient=self.patient, content='Primera versión.')
         self.client.post(reverse('note_edit', args=[note.pk]),
                          {'session_date': '2026-12-10', 'content': 'Segunda versión.'})
         self.client.post(reverse('note_archive', args=[note.pk]))
         self.client.post(reverse('note_restore', args=[note.pk]))
-        self.assertEqual(cloud.return_value.rebuild.call_count, 3)
         note.refresh_from_db()
         self.assertEqual(note.content, 'Segunda versión.')
         self.assertFalse(note.is_archived)
@@ -209,27 +205,3 @@ class RecordTests(LoggedInTestCase):
         for tab in ['resumen', 'datos', 'historial', 'familia', 'notas']:
             with self.subTest(tab=tab):
                 self.assertEqual(self.client.get(self.url(tab)).status_code, 200)
-
-
-@override_settings(MEDIA_ROOT=TEMP_MEDIA)
-class WordCloudRebuildTests(TestCase):
-    """T12: la nube se recalcula con las notas activas, no solo con la última."""
-
-    @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
-
-    def test_rebuild_uses_all_active_notes_and_clears_when_empty(self):
-        from patients.services.word_cloud_service import WordCloudService
-
-        patient = make_record(make_psychologist('Ana'))['patient']
-        service = WordCloudService()
-        with mock.patch.object(service.text_analysis, 'process_text', side_effect=lambda text: {'palabra': len(text)}), \
-             mock.patch.object(service.text_analysis, 'generate_wordcloud',
-                               side_effect=lambda freqs: __import__('django.core.files.base', fromlist=['ContentFile']).ContentFile(b'png')):
-            cloud = service.rebuild(patient)
-            self.assertEqual(cloud.data, {'palabra': len('Nota confidencial de prueba.')})  # sin la archivada
-            patient.notes.update(archived_at='2026-01-01T00:00:00Z')
-            self.assertIsNone(service.rebuild(patient))
-        self.assertFalse(WordCloud.objects.exists())

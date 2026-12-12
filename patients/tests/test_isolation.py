@@ -6,7 +6,6 @@ formularios a mano. Un registro ajeno debe responder 404, igual que uno que no e
 """
 import shutil
 import tempfile
-from unittest import mock
 
 from django.core.exceptions import ImproperlyConfigured
 from django.test import TestCase, override_settings
@@ -27,7 +26,6 @@ def management(prefix, total, initial):
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
-@mock.patch('patients.services.word_cloud_service.WordCloudService')  # la nube de palabras no es parte de esta prueba
 class IsolationTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -46,24 +44,24 @@ class IsolationTests(TestCase):
 
     # ---------- Lectura ----------
 
-    def test_patient_list_shows_only_own_patients(self, _cloud):
+    def test_patient_list_shows_only_own_patients(self):
         response = self.client.get(reverse('patient_list'))
         self.assertContains(response, 'Propia')
         self.assertNotContains(response, 'Ajena')
         self.assertEqual(list(response.context['patients']), [self.mine['patient']])
 
-    def test_search_does_not_reach_other_patients(self, _cloud):
+    def test_search_does_not_reach_other_patients(self):
         response = self.client.get(reverse('patient_list'), {'q': 'Ajena'})
         self.assertNotContains(response, 'Ajena Ejemplo')
         self.assertEqual(response.context['paginator'].count, 0)
 
-    def test_dashboard_shows_only_own_data(self, _cloud):
+    def test_dashboard_shows_only_own_data(self):
         response = self.client.get(reverse('dashboard'))
         self.assertEqual(response.context['patient_count'], 1)
         self.assertNotContains(response, 'Ajena')
         self.assertNotIn(self.other['note'], list(response.context['recent_notes']))
 
-    def test_other_record_is_404_on_every_tab(self, _cloud):
+    def test_other_record_is_404_on_every_tab(self):
         url = reverse('patient_detail', args=[self.other['patient'].pk])
         for tab in ['', 'datos', 'historial', 'familia', 'notas']:
             with self.subTest(tab=tab):
@@ -71,13 +69,13 @@ class IsolationTests(TestCase):
                 self.assertEqual(response.status_code, 404)
                 self.assertNotContains(response, 'Nota confidencial', status_code=404)
 
-    def test_other_patient_edit_pages_are_404(self, _cloud):
+    def test_other_patient_edit_pages_are_404(self):
         url = reverse('patient_edit', args=[self.other['patient'].pk])
         for section in ['datos', 'historial', 'familia']:
             with self.subTest(section=section):
                 self.assertEqual(self.client.get(url, {'seccion': section}).status_code, 404)
 
-    def test_other_note_pages_are_404(self, _cloud):
+    def test_other_note_pages_are_404(self):
         pk = self.other['patient'].pk
         note = self.other['note'].pk
         urls = [
@@ -90,7 +88,7 @@ class IsolationTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 404)
 
-    def test_own_pages_still_work(self, _cloud):
+    def test_own_pages_still_work(self):
         """Control: el filtro no bloquea al dueño."""
         pk = self.mine['patient'].pk
         note = self.mine['note'].pk
@@ -106,7 +104,7 @@ class IsolationTests(TestCase):
 
     # ---------- Escritura ----------
 
-    def test_cannot_edit_other_patient_data(self, _cloud):
+    def test_cannot_edit_other_patient_data(self):
         patient = self.other['patient']
         response = self.client.post(reverse('patient_edit', args=[patient.pk]), {
             'first_name': 'Cambiado', 'last_name': 'Ejemplo', 'birth_date': '2015-04-02', 'gender': 'F',
@@ -115,14 +113,14 @@ class IsolationTests(TestCase):
         patient.refresh_from_db()
         self.assertEqual(patient.first_name, 'Ajena')
 
-    def test_cannot_edit_other_medical_history(self, _cloud):
+    def test_cannot_edit_other_medical_history(self):
         patient = self.other['patient']
         url = reverse('patient_edit', args=[patient.pk]) + '?seccion=historial'
         self.assertEqual(self.client.post(url, {'asthma_allergies': 'N'}).status_code, 404)
         patient.medical_history.refresh_from_db()
         self.assertEqual(patient.medical_history.asthma_allergies, 'A')
 
-    def test_cannot_edit_or_delete_other_family(self, _cloud):
+    def test_cannot_edit_or_delete_other_family(self):
         patient = self.other['patient']
         parent = self.other['parent']
         data = {
@@ -135,7 +133,7 @@ class IsolationTests(TestCase):
         parent.refresh_from_db()
         self.assertEqual(parent.name, 'Madre de ejemplo')
 
-    def test_cannot_hijack_other_family_member_through_own_patient(self, _cloud):
+    def test_cannot_hijack_other_family_member_through_own_patient(self):
         """Enviar el id de un familiar ajeno dentro del formulario de un paciente propio no lo toca."""
         own = self.mine['patient']
         foreign_parent = self.other['parent']
@@ -153,7 +151,7 @@ class IsolationTests(TestCase):
         self.assertEqual(Parent.objects.count(), before)
         self.assertFalse(Parent.objects.filter(name='Robado').exists())
 
-    def test_cannot_create_note_for_other_patient(self, _cloud):
+    def test_cannot_create_note_for_other_patient(self):
         before = Note.objects.count()
         response = self.client.post(
             reverse('note_create', args=[self.other['patient'].pk]),
@@ -162,7 +160,7 @@ class IsolationTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(Note.objects.count(), before)
 
-    def test_cannot_edit_other_note(self, _cloud):
+    def test_cannot_edit_other_note(self):
         note = self.other['note']
         response = self.client.post(
             reverse('note_edit', args=[note.pk]),
@@ -172,7 +170,7 @@ class IsolationTests(TestCase):
         note.refresh_from_db()
         self.assertEqual(note.content, 'Nota confidencial de prueba.')
 
-    def test_cannot_archive_or_restore_other_notes(self, _cloud):
+    def test_cannot_archive_or_restore_other_notes(self):
         active, archived = self.other['note'], self.other['archived']
         self.assertEqual(self.client.post(reverse('note_archive', args=[active.pk])).status_code, 404)
         self.assertEqual(self.client.post(reverse('note_restore', args=[archived.pk])).status_code, 404)
@@ -181,7 +179,7 @@ class IsolationTests(TestCase):
         self.assertFalse(active.is_archived)
         self.assertTrue(archived.is_archived)
 
-    def test_new_patient_always_belongs_to_current_user(self, _cloud):
+    def test_new_patient_always_belongs_to_current_user(self):
         """Aunque el formulario traiga otro psicólogo, el paciente queda a nombre de quien lo crea."""
         self.client.post(reverse('patient_create'), {
             'first_name': 'Nuevo', 'last_name': 'Ejemplo', 'birth_date': '2016-01-01', 'gender': 'M',

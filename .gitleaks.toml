@@ -1,0 +1,11 @@
+# Configuración de gitleaks (CI: .github/workflows/ci.yml). Usa las reglas por defecto.
+[extend]
+useDefault = true
+
+# Contraseña ficticia de las pruebas: no protege nada real.
+[[allowlists]]
+description = "Contraseña de prueba de patients/tests/factories.py"
+condition = "AND"
+paths = ['''patients/tests/factories\.py''']
+regexTarget = "line"
+regexes = ['''PASSWORD = 'Prueba-segura-2026'''']

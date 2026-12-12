@@ -27,7 +27,6 @@ media
 # Documentación y diseño (no se sirven)
 docs
 design
-static/img/DESIGN.md
 
 # Docker
 Dockerfile

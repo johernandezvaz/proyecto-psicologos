@@ -1,4 +1,5 @@
-/* Notas de sesión: note-editor, dictation-toggle, adjuntos y confirm-dialog (DESIGN.md › Notas de sesión). */
+/* Notas de sesión: note-editor, dictation-toggle y adjuntos (DESIGN.md › Notas de sesión).
+   confirm-dialog vive en components/dialog.css. */
 
 .page--note {
     max-width: calc(var(--layout-note-measure) + 2 * var(--space-xl));
@@ -191,53 +192,6 @@
     background: var(--color-canvas-soft);
 }
 
-/* ---------- confirm-dialog ---------- */
-.confirm-dialog {
-    max-width: 480px;
-    padding: var(--space-xl);
-    border: none;
-    border-radius: var(--rounded-xl);
-    background: var(--color-surface-card);
-    color: var(--color-body);
-    box-shadow: 0 24px 48px rgba(26, 53, 96, 0.18);
-}
-
-/* El reset global quita el margin:auto con que el navegador centra los <dialog>. */
-dialog.confirm-dialog {
-    margin: auto;
-    width: calc(100% - 2 * var(--space-base));
-}
-
-.confirm-dialog::backdrop {
-    background: rgba(17, 24, 39, 0.45);
-}
-
-.confirm-dialog p + p {
-    margin-top: var(--space-sm);
-}
-
-.confirm-dialog--page {
-    margin: var(--space-xl) 0;
-    box-shadow: none;
-}
-
-.confirm-dialog__title {
-    margin-bottom: var(--space-sm);
-    font-family: var(--font-serif);
-    font-size: var(--type-display-sm-size);
-    font-weight: 300;
-    line-height: var(--type-display-sm-lh);
-    color: var(--color-ink);
-}
-
-.confirm-dialog__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-sm);
-    margin-top: var(--space-lg);
-}
-
 @media (max-width: 639px) {
     .note-editor {
         padding: var(--space-base);
@@ -250,13 +204,5 @@ dialog.confirm-dialog {
 
     .note-editor__archive {
         margin-right: 0;
-    }
-
-    .confirm-dialog__actions {
-        flex-direction: column-reverse;
-    }
-
-    .confirm-dialog__actions .btn {
-        width: 100%;
     }
 }

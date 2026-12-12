@@ -1,0 +1,11 @@
+# Configuración de herramientas. El proyecto no es un paquete instalable.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+# Errores reales (sintaxis, nombres indefinidos, imports sin uso) y bugs probables.
+# El estilo no se impone en CI para no reformatear el proyecto entero.
+select = ["E4", "E7", "E9", "F", "B"]

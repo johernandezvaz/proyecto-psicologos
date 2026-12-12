@@ -40,27 +40,3 @@ class Note(models.Model):
         """True si se modificó más de un minuto después de crearse."""
         return (self.updated_at - self.created_at).total_seconds() > 60
 
-
-class WordCloud(models.Model):
-    CLOUD_TYPES = [
-        ('individual', 'Individual'),  # una por paciente; ya no hay nube global
-    ]
-    
-    patient = models.ForeignKey(
-        Patient, 
-        on_delete=models.CASCADE, 
-        related_name='word_clouds',
-        null=True, 
-        blank=True
-    )
-    cloud_type = models.CharField(max_length=10, choices=CLOUD_TYPES)
-    image = models.ImageField(upload_to='word_clouds/')
-    data = models.JSONField(default=dict)  # Almacena frecuencias de palabras
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        unique_together = [['patient', 'cloud_type']]
-
-    def __str__(self):
-        return f"Nube de palabras {self.pk}"  # sin nombre del paciente

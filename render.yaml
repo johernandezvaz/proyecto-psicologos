@@ -5,7 +5,10 @@ services:
     name: sigmundfiles
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter            # El plan free se duerme y no admite discos persistentes.
+    # Los archivos subidos viven en Cloudinary, así que ya no hace falta disco persistente
+    # y el plan "free" bastaría técnicamente. Se mantiene "starter" porque el plan free se
+    # duerme tras 15 min sin tráfico (el primer acceso tarda ~1 min) y tiene menos memoria.
+    plan: starter
     region: oregon
     healthCheckPath: /
     autoDeploy: true
@@ -18,11 +21,13 @@ services:
         value: "False"
       - key: WEB_CONCURRENCY
         value: "2"
-      - key: MEDIA_ROOT
-        value: /var/data/media
-    # Fotos de pacientes, imágenes de notas y nubes de palabras.
-    # Sin disco, se borran en cada despliegue.
-    disk:
-      name: media
-      mountPath: /var/data
-      sizeGB: 1
+      # Cloudinary: obligatorio con DEBUG=False (sin estas tres el servicio no arranca).
+      # Se piden al crear el servicio; nunca se escriben en este archivo.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: sigmundfiles

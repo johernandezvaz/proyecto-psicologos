@@ -124,3 +124,22 @@ class ArchiveTests(TestCase):
                 self.assertEqual(response.status_code, 302)
                 self.assertTrue(response['Location'].startswith(reverse('login')))
         self.assertFalse(Patient.objects.get(pk=pk).is_archived)
+
+
+class AccountDeletionProtectionTests(TestCase):
+    """T4: borrar una cuenta con pacientes no puede llevarse sus expedientes en cascada."""
+
+    def test_deleting_a_psychologist_with_patients_fails(self):
+        from django.db.models import ProtectedError
+
+        ana = make_psychologist('Ana')
+        record = make_record(ana, 'Propia')
+        with self.assertRaises(ProtectedError):
+            ana.delete()
+        self.assertTrue(Patient.objects.filter(pk=record['patient'].pk).exists())
+        self.assertEqual(Note.objects.filter(patient=record['patient']).count(), 2)
+
+    def test_psychologist_without_patients_can_be_deleted(self):
+        beto = make_psychologist('Beto')
+        beto.delete()
+        self.assertFalse(type(beto).objects.filter(pk=beto.pk).exists())

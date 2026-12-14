@@ -1,0 +1,11 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Revisa tu correo · SigmundFiles{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">Revisa tu correo</h1>
+<p class="auth-notice">Si hay una cuenta pendiente de confirmar con ese correo, te enviamos un enlace para activarla. Caduca en 24 horas y solo sirve una vez.</p>
+<p class="auth-notice">¿No llega en unos minutos? Revisa la carpeta de spam o pide otro enlace.</p>
+
+<p class="auth-switch"><a href="{% url 'verify_email_resend' %}">Reenviar enlace</a> · <a href="{% url 'login' %}">Iniciar sesión</a></p>
+{% endblock %}

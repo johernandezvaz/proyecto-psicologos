@@ -83,7 +83,14 @@
     const help = form.querySelector('[data-dictation-help]');
     const dialog = document.querySelector('[data-dictation-dialog]');
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const CONSENT_KEY = 'sf-dictation-consent';  // solo guarda "sí", nunca texto
+    // El consentimiento vive en la cuenta (servidor), no en el navegador. Se borra la clave vieja.
+    let consented = form.hasAttribute('data-dictation-consented');
+    try { localStorage.removeItem('sf-dictation-consent'); } catch (error) { /* almacenamiento bloqueado */ }
+    const saveConsent = () => fetch(form.dataset.dictationConsentUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-CSRFToken': form.querySelector('input[name="csrfmiddlewaretoken"]').value },
+    });
 
     toggle.hidden = false;
 
@@ -148,7 +155,7 @@
                 setListening(false);
                 return;
             }
-            if (localStorage.getItem(CONSENT_KEY) === 'yes') {
+            if (consented) {
                 start();
                 return;
             }
@@ -158,7 +165,9 @@
 
         dialog.addEventListener('close', () => {
             if (dialog.returnValue === 'accept') {
-                localStorage.setItem(CONSENT_KEY, 'yes');
+                // Se dicta aunque falle el guardado; en ese caso se volverá a preguntar la próxima vez.
+                consented = true;
+                saveConsent().catch(() => {});
                 start();
             } else {
                 toggle.focus();

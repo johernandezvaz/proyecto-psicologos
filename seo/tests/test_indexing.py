@@ -21,7 +21,7 @@ def route_kwargs(name, record):
     params = get_resolver().reverse_dict.getlist(name)[0][0][0][1]
     values = {
         'pk': record['note'].pk if name.startswith('note_') and name != 'note_create' else record['patient'].pk,
-        'uidb64': 'MQ', 'token': 'set-password',
+        'uidb64': 'MQ', 'token': 'set-password', 'kind': 'foto', 'history_id': 1,
     }
     return {param: values[param] for param in params}
 
@@ -51,7 +51,7 @@ class SitemapTests(TestCase):
         response = self.client.get('/sitemap.xml')
         self.assertEqual(response.status_code, 200)
         locs = re.findall(r'<loc>(.*?)</loc>', response.content.decode())
-        self.assertEqual(sorted(locs), sorted(SITE + reverse(name) for name in ('landing', 'login', 'register')))
+        self.assertEqual(sorted(locs), sorted(SITE + reverse(name) for name in ('landing', 'login', 'register', 'privacy', 'terms')))
         for loc in locs:
             self.assertNotIn('/patients/', loc)
             self.assertNotIn('/profile', loc)

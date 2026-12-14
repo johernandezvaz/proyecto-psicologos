@@ -476,7 +476,7 @@
 
 .site-footer__inner {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: var(--space-xl);
     max-width: var(--layout-landing-max);
     margin: 0 auto;

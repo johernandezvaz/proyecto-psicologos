@@ -7,10 +7,10 @@
 
 | Acción (`action`) | Cuándo | Vista |
 |---|---|---|
-| `view` · Abrió el expediente | Cualquier pestaña del expediente (`/patients/<id>/`) | `PatientDetailView` |
+| `view` · Abrió el expediente | Cualquier pestaña del expediente (`/patients/<id>/`); también una foto anterior desde «Cambios» (`detail = "Foto del historial de cambios"`) | `PatientDetailView`, `PatientHistoryImageView` |
 | `edit_view` · Abrió un formulario de edición | `GET` de cada sección de edición (datos, historial, familia); la sección va en `detail` | `PatientUpdateView` |
-| `note_view` · Leyó una nota | Editor de la nota (`detail = "Editor"`) y vista de lectura; guarda la nota en `note` | `NoteUpdateView`, `NoteDetailView` |
-| `export` · Exportó el expediente a PDF | Cada exportación; `detail` dice qué opciones se eligieron | `PatientExportView` |
+| `note_view` · Leyó una nota | Editor de la nota (`detail = "Editor"`), vista de lectura y una imagen anterior de la nota desde «Cambios» (`detail = "Imagen del historial de cambios"`); guarda la nota en `note` | `NoteUpdateView`, `NoteDetailView`, `PatientHistoryImageView` |
+| `export` · Exportó el expediente a PDF | Cada exportación; `detail` dice qué opciones se eligieron (p. ej. «PDF con notas archivadas, sin imágenes») | `PatientExportView` |
 
 Cada fila guarda: usuario, paciente, nota (si aplica), acción, detalle sin datos clínicos, IP real (detrás del proxy, `TRUSTED_PROXY_COUNT`) y fecha.
 
@@ -33,3 +33,7 @@ Cada fila guarda: usuario, paciente, nota (si aplica), acción, detalle sin dato
 - Si algún día se define una purga, tendrá que quitarse el *trigger* a mano en una migración explícita y documentarse aquí.
 - Los intentos fallidos de axes tienen su propio límite: se guardan como máximo `AXES_ACCESS_FAILURE_LOG_PER_USER_LIMIT` (1000) por correo.
 - Si el psicólogo cambia de correo, sus inicios de sesión anteriores ya no aparecen en «Actividad de la cuenta» (siguen en la base).
+
+## Archivos que el historial sigue citando
+
+Relacionado con la regla «nada clínico se borra»: una foto o imagen de nota reemplazada o quitada **no se borra** de Cloudinary mientras alguna fila de las tablas `Historical*` la cite (`patients/media.py › is_referenced`). `cleanup_orphan_media` también revisa el historial antes de listar un recurso como huérfano.

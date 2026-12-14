@@ -38,7 +38,8 @@
     {% include "includes/error_summary.html" %}
 
     <form method="post" enctype="multipart/form-data" novalidate class="note-editor card"
-          data-note-editor data-draft-key="sf-draft:{{ patient.pk }}:{% if object.pk %}{{ object.pk }}{% else %}nueva{% endif %}">
+          data-note-editor data-draft-key="sf-draft:{{ patient.pk }}:{% if object.pk %}{{ object.pk }}{% else %}nueva{% endif %}"
+          data-dictation-consent-url="{% url 'dictation_consent' %}"{% if user.dictation_consent_at %} data-dictation-consented{% endif %}>
         {% csrf_token %}
 
         <div class="note-editor__meta field-grid">

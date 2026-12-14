@@ -1,11 +1,11 @@
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
 from accounts.forms.auth import LoginForm, PsychologistRegistrationForm
+from accounts.legal import record_acceptance
 from accounts.models import Psychologist
 from patients.forms.base import error_entries
 
@@ -58,7 +58,13 @@ class RegisterView(ErrorSummaryMixin, CreateView):
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
-        user = form.save()
-        login(self.request, user, backend='django.contrib.auth.backends.ModelBackend')
-        messages.success(self.request, 'Cuenta creada. Agrega a tu primer paciente cuando quieras.')
-        return redirect('dashboard')
+        """La cuenta queda inactiva hasta abrir el enlace del correo (accounts/verification.py)."""
+        from accounts.views.verification import request_verification_email
+
+        user = form.save(commit=False)
+        user.is_active = False
+        user.save()
+        record_acceptance(self.request, user)  # versión, fecha e IP
+        if not request_verification_email(self.request, user.email, user):
+            return render(self.request, 'accounts/verify_email_limited.html', status=429)
+        return redirect('verify_email_sent')

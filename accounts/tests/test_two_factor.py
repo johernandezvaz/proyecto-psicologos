@@ -188,3 +188,39 @@ class ReauthLockoutTests(TestCase):
         self.assertEqual(response.status_code, 429)
         self.assertNotIn('_auth_user_id', self.client.session)
         self.assertTrue(two_factor.is_enabled(user))
+
+
+@override_settings(REQUIRE_2FA=True)
+class RequireTwoFactorTests(TestCase):
+    """T8: con REQUIRE_2FA, sin verificación en dos pasos solo se puede enrolar o salir."""
+
+    def setUp(self):
+        self.user = make_psychologist()
+        self.client.force_login(self.user)
+
+    def test_everything_else_redirects_to_enrollment(self):
+        for name in ('dashboard', 'patient_list', 'profile', 'patient_create', 'account_activity'):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertRedirects(response, reverse('two_factor_setup'), fetch_redirect_response=False)
+
+    def test_login_lands_on_enrollment(self):
+        self.client.logout()
+        response = self.client.post(reverse('login'), {'username': self.user.email, 'password': PASSWORD},
+                                    follow=True)
+        self.assertEqual(response.redirect_chain[-1][0], reverse('two_factor_setup'))
+        self.assertContains(response, 'primero activa la verificación en dos pasos')
+
+    def test_enrollment_logout_and_keepalive_stay_open(self):
+        self.assertEqual(self.client.get(reverse('two_factor_setup')).status_code, 200)
+        self.assertEqual(self.client.post(reverse('session_keepalive')).status_code, 204)
+        self.client.post(reverse('logout'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_enrollment_unlocks_the_app(self):
+        enable_for(self.user)
+        self.assertEqual(self.client.get(reverse('patient_list')).status_code, 200)
+
+    @override_settings(REQUIRE_2FA=False)
+    def test_off_by_default(self):
+        self.assertEqual(self.client.get(reverse('patient_list')).status_code, 200)

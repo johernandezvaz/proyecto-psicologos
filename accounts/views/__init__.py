@@ -1,7 +1,2 @@
-from accounts.views.auth import LoginView, LogoutView, RegisterView
-from accounts.views.profile import ProfileView, ProfileEditView, DashboardView
-
-__all__ = [
-    'LoginView', 'LogoutView', 'RegisterView',
-    'ProfileView', 'ProfileEditView', 'DashboardView'
-]
+"""Vistas de cuentas. accounts/urls.py importa cada módulo directamente; aquí no se reexporta nada
+para no mantener dos listas que se desincronizan."""

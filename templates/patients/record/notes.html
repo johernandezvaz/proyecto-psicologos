@@ -5,6 +5,26 @@
 </div>
 {% endif %}
 
+{% with base_query=show_archived|yesno:"?seccion=notas&archivadas=1,?seccion=notas" %}
+<form method="post" action="{{ base_query }}" class="notes-filter card" role="search" aria-label="Buscar notas">
+    {% csrf_token %}
+    {% include "includes/error_summary.html" with error_list=filter_errors %}
+    <div class="notes-filter__fields">
+        {% include "includes/field.html" with field=filter_form.q %}
+        {% include "includes/field.html" with field=filter_form.desde %}
+        {% include "includes/field.html" with field=filter_form.hasta %}
+    </div>
+    <div class="notes-filter__actions">
+        <button type="submit" class="btn btn-outline">{% include "includes/icon.html" with name="search" %}Buscar</button>
+        {% if filtering or filter_form.errors %}<a href="{{ base_query }}" class="btn btn-text">Quitar filtros</a>{% endif %}
+    </div>
+    <p class="field__help">Lo que escribas en «Buscar en el texto» no se guarda en la dirección de la página.</p>
+</form>
+
+{% if filtering %}
+<p class="notes-filter__status" role="status">{{ notes_page.paginator.count }} nota{{ notes_page.paginator.count|pluralize }} encontrada{{ notes_page.paginator.count|pluralize }}.</p>
+{% endif %}
+
 {% if notes %}
 <ul class="note-list">
     {% for note in notes %}
@@ -18,21 +38,44 @@
                 {% if note.is_archived %}<span class="badge-pill">Archivada</span>{% endif %}
             </span>
         </div>
-        <p class="note-item__excerpt">{{ note.content }}</p>
+        <p class="note-item__excerpt">{{ note.content|truncatechars:600 }}</p>
         <div class="note-item__actions">
-            {% if patient.is_archived %}
-            {% elif note.is_archived %}
+            <a href="{% url 'note_detail' note.pk %}" class="btn btn-text">Abrir nota<span class="visually-hidden"> del {{ note.session_date|date:"j \d\e F Y"|lower }}</span></a>
+            {% if note.is_archived and not patient.is_archived %}
             <form method="post" action="{% url 'note_restore' note.pk %}">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-text">Restaurar nota</button>
             </form>
-            {% else %}
-            <a href="{% url 'note_edit' note.pk %}" class="btn btn-text">Abrir nota<span class="visually-hidden"> del {{ note.session_date|date:"j \d\e F Y"|lower }}</span></a>
             {% endif %}
         </div>
     </li>
     {% endfor %}
 </ul>
+
+{% if notes_page.has_other_pages %}
+{% if searching_text %}
+<form method="post" action="{{ base_query }}" class="pagination" aria-label="Páginas de notas">
+    {% csrf_token %}
+    <input type="hidden" name="q" value="{{ filter_form.data.q }}">
+    <input type="hidden" name="desde" value="{{ filter_form.data.desde }}">
+    <input type="hidden" name="hasta" value="{{ filter_form.data.hasta }}">
+    {% if notes_page.has_previous %}<button type="submit" name="pagina" value="{{ notes_page.previous_page_number }}" class="btn btn-outline">Más recientes</button>{% endif %}
+    <span class="pagination__status tabular">Página {{ notes_page.number }} de {{ notes_page.paginator.num_pages }}</span>
+    {% if notes_page.has_next %}<button type="submit" name="pagina" value="{{ notes_page.next_page_number }}" class="btn btn-outline">Anteriores</button>{% endif %}
+</form>
+{% else %}
+<nav class="pagination" aria-label="Páginas de notas">
+    {% if notes_page.has_previous %}<a class="btn btn-outline" href="{{ base_query }}&amp;pagina={{ notes_page.previous_page_number }}{% if filter_form.data.desde %}&amp;desde={{ filter_form.data.desde|urlencode }}{% endif %}{% if filter_form.data.hasta %}&amp;hasta={{ filter_form.data.hasta|urlencode }}{% endif %}">Más recientes</a>{% endif %}
+    <span class="pagination__status tabular">Página {{ notes_page.number }} de {{ notes_page.paginator.num_pages }}</span>
+    {% if notes_page.has_next %}<a class="btn btn-outline" href="{{ base_query }}&amp;pagina={{ notes_page.next_page_number }}{% if filter_form.data.desde %}&amp;desde={{ filter_form.data.desde|urlencode }}{% endif %}{% if filter_form.data.hasta %}&amp;hasta={{ filter_form.data.hasta|urlencode }}{% endif %}">Anteriores</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% elif filtering %}
+<section class="card empty-state empty-state--inline">
+    <h2 class="empty-state__title">Ninguna nota coincide</h2>
+    <p class="empty-state__text">Prueba con otras palabras o con otro rango de fechas.</p>
+</section>
 {% elif show_archived %}
 <section class="card empty-state empty-state--inline">
     <h2 class="empty-state__title">Sin notas archivadas</h2>
@@ -46,6 +89,8 @@
     {% endif %}
 </section>
 {% endif %}
+
+{% endwith %}
 
 {% if not show_archived and archived_count %}
 <p class="notes-archived-link">

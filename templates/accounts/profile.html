@@ -78,6 +78,20 @@
                 <a href="{% url 'password_change' %}" class="btn btn-outline profile-aside__action">{% include "includes/icon.html" with name="lock" %}Cambiar contraseña</a>
                 <a href="{% url 'account_activity' %}" class="btn btn-text profile-aside__action">Ver actividad de la cuenta</a>
             </section>
+
+            <section class="card" aria-labelledby="dictation-title">
+                <h2 class="section-title" id="dictation-title">Dictado por voz</h2>
+                {% if user.dictation_consent_at %}
+                <p class="field__help">Aceptaste el {{ user.dictation_consent_at|date:"j M Y"|lower }} que el audio del dictado lo transcriban Google o Microsoft, según tu navegador.</p>
+                <form method="post" action="{% url 'dictation_consent' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="revoke">
+                    <button type="submit" class="btn btn-text profile-aside__action">Retirar consentimiento</button>
+                </form>
+                {% else %}
+                <p class="field__help">No has activado el dictado. Se te pedirá tu consentimiento la primera vez que lo uses.</p>
+                {% endif %}
+            </section>
         </aside>
     </div>
 </div>

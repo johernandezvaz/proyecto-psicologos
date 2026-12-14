@@ -23,4 +23,5 @@
 </form>
 
 <p class="auth-switch">¿Aún no tienes cuenta? <a href="{% url 'register' %}">Crea una</a></p>
+<p class="auth-switch">¿No te llegó el correo para activar tu cuenta? <a href="{% url 'verify_email_resend' %}">Reenviar enlace</a></p>
 {% endblock %}

@@ -100,6 +100,10 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Antes de usar la app: aceptar el aviso de privacidad vigente y, con REQUIRE_2FA=True, tener
+    # la verificación en dos pasos activa (accounts/middleware.py). El orden importa.
+    'accounts.middleware.LegalAcceptanceMiddleware',
+    'accounts.middleware.RequireTwoFactorMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
     # Último: convierte un intento de login bloqueado en la respuesta de accounts.security.
@@ -188,6 +192,8 @@ if RUNNING_TESTS:
     SILENCED_SYSTEM_CHECKS = ['axes.W003']
 
 # ---------- Verificación en dos pasos (TOTP, django-otp) ----------
+# True: toda cuenta debe activar la verificación en dos pasos antes de abrir cualquier expediente.
+REQUIRE_2FA = env_bool('REQUIRE_2FA')
 OTP_TOTP_ISSUER = 'SigmundFiles'
 TWO_FACTOR_LOGIN_TIMEOUT = 5 * 60  # segundos para escribir el código tras la contraseña
 
@@ -197,6 +203,10 @@ PASSWORD_RESET_TIMEOUT = 60 * 60
 # Gmail permite ~500 envíos al día: nadie debe poder agotarlos.
 PASSWORD_RESET_LIMIT_PER_EMAIL = 3   # solicitudes por correo y hora
 PASSWORD_RESET_LIMIT_PER_IP = 10     # solicitudes por IP y hora
+# Verificación del correo al registrarse: enlace de un solo uso válido 24 h (accounts/verification.py).
+EMAIL_VERIFICATION_TIMEOUT = 24 * 60 * 60
+EMAIL_VERIFICATION_LIMIT_PER_EMAIL = 3  # envíos por correo y hora (registro incluido)
+EMAIL_VERIFICATION_LIMIT_PER_IP = 10    # envíos por IP y hora
 
 # ---------- Sesión: se cierra tras 30 minutos sin actividad ----------
 # Cada petición renueva el plazo; el aviso previo lo da static/js/session-timeout.js.

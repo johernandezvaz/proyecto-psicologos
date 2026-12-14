@@ -4,24 +4,25 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Max, Q
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views import View
-from django.views.generic import CreateView, DetailView, FormView, ListView
+from django.views.generic import CreateView, DetailView, FormView, ListView, TemplateView
 
-from accounts.forms.two_factor import PasswordConfirmForm
 from accounts.views.auth import ErrorSummaryMixin
 from accounts.views.two_factor import PasswordConfirmMixin
 from patients.constants import MEDICAL_HISTORY_QUESTIONS
 from patients.changes import patient_changes
-from patients.export import ExportError, render_record_pdf
+from patients.export import ExportError, describe_options, render_record_pdf
 from patients.forms import FAMILY_GROUPS, MedicalHistoryForm, PatientArchiveForm, PatientForm
 from patients.forms.base import error_entries
-from patients.models import AccessLog, MedicalHistory, Patient
+from patients.forms.export import ExportForm
+from patients.forms.notes import NoteFilterForm
+from patients.models import AccessLog, MedicalHistory, Note, Patient
 from patients.permissions import PsychologistScopedMixin
 
 
@@ -119,6 +120,7 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
     ]
     CHANGES_PER_PAGE = 20
     ACCESS_PER_PAGE = 20
+    NOTES_PER_PAGE = 10
 
     def get_queryset(self):
         return (
@@ -132,6 +134,34 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
         # Se registra antes de armar el contexto: la pestaña Accesos ya incluye esta apertura.
         AccessLog.record(request, self.object, AccessLog.VIEW)
         return self.render_to_response(self.get_context_data(object=self.object))
+
+    def post(self, request, *args, **kwargs):
+        """Solo la búsqueda de la pestaña Notas usa POST (el texto no va en la URL)."""
+        if request.GET.get('seccion') != 'notas':
+            return redirect(request.get_full_path())
+        return self.get(request, *args, **kwargs)
+
+    def filter_notes(self, notes):
+        """Aplica los filtros de la pestaña Notas. Devuelve (notas, formulario)."""
+        if self.request.method == 'POST':
+            form = NoteFilterForm(self.request.POST)
+        else:
+            # Sin texto, las fechas pueden ir en la URL (no son contenido clínico).
+            form = NoteFilterForm({key: self.request.GET.get(key, '') for key in ('desde', 'hasta')})
+        if not form.is_valid():
+            return notes, form
+        data = form.cleaned_data
+        if data['desde']:
+            notes = notes.filter(session_date__gte=data['desde'])
+        if data['hasta']:
+            notes = notes.filter(session_date__lte=data['hasta'])
+        words = [fold(word) for word in data['q'].split()]
+        if words:
+            # Sin acentos ni mayúsculas en cualquier motor; las notas de un paciente son cientos.
+            matches = [pk for pk, content in notes.values_list('pk', 'content')
+                       if all(word in fold(content) for word in words)]
+            notes = notes.filter(pk__in=matches)
+        return notes, form
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -177,7 +207,6 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
             'siblings': siblings,
             'household': household,
             'family_count': len(parents) + len(siblings) + len(household),
-            'notes': (patient.notes.archived() if show_archived else notes) if tab == 'notas' else None,
             'show_archived': show_archived,
             'archived_count': patient.notes.archived().count() if tab == 'notas' else 0,
             'note_count': notes.count(),
@@ -185,6 +214,18 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
             'completeness': round(done * 100 / total),
             'missing': [name for name, ok in checks if not ok],
         })
+        if tab == 'notas':
+            listed, filter_form = self.filter_notes(patient.notes.archived() if show_archived else notes)
+            paginator = Paginator(listed, self.NOTES_PER_PAGE)
+            page = paginator.get_page(self.request.POST.get('pagina') or self.request.GET.get('pagina'))
+            context.update({
+                'notes_page': page,
+                'notes': page.object_list,
+                'filter_form': filter_form,
+                'filter_errors': error_entries(filter_form) if filter_form.errors else [],
+                'filtering': filter_form.is_valid() and filter_form.has_filters(),
+                'searching_text': self.request.method == 'POST' and bool(filter_form.data.get('q', '').strip()),
+            })
         if tab == 'cambios':
             # El paciente ya viene filtrado por psicólogo (get_queryset): su historial también.
             paginator = Paginator(patient_changes(patient), self.CHANGES_PER_PAGE)
@@ -313,6 +354,40 @@ class PatientArchiveView(PsychologistScopedMixin, FormView):
         return redirect('patient_list')
 
 
+class PatientHistoryImageView(PsychologistScopedMixin, TemplateView):
+    """Una versión de la foto del paciente o de la imagen de una nota, tomada del historial de cambios.
+
+    Mismo aislamiento que el expediente (404 si el paciente es ajeno o la versión no es suya) y cada
+    vista queda en la bitácora. La URL firmada caduca como cualquier otra imagen."""
+    template_name = 'patients/history_image.html'
+    KINDS = {
+        'foto': (Patient, 'photo', 'Foto del paciente'),
+        'nota': (Note, 'image', 'Imagen de la nota'),
+    }
+
+    def get(self, request, pk, kind, history_id):
+        if kind not in self.KINDS:
+            raise Http404
+        patient = self.get_patient(pk)
+        model, field_name, title = self.KINDS[kind]
+        owner = {'id': patient.pk} if model is Patient else {'patient_id': patient.pk}
+        version = get_object_or_404(model.history.model, history_id=history_id, **owner)
+        name = getattr(version, field_name)
+        if not name:
+            raise Http404
+        if model is Patient:
+            AccessLog.record(request, patient, AccessLog.VIEW, detail='Foto del historial de cambios')
+        else:
+            AccessLog.record(request, patient, AccessLog.NOTE_VIEW, note=Note(pk=version.id),
+                             detail='Imagen del historial de cambios')
+        storage = model._meta.get_field(field_name).storage
+        context = self.get_context_data(
+            patient=patient, title=title, version=version, image_url=storage.url(name),
+            session_date=getattr(version, 'session_date', None),
+        )
+        return self.render_to_response(context)
+
+
 class PatientRestoreView(PsychologistScopedMixin, View):
     def post(self, request, pk):
         patient = get_object_or_404(self.scope(Patient.objects.archived()), pk=pk)
@@ -326,15 +401,28 @@ class PatientRestoreView(PsychologistScopedMixin, View):
 
 @method_decorator(never_cache, name='dispatch')
 class PatientExportView(PsychologistScopedMixin, ErrorSummaryMixin, PasswordConfirmMixin, FormView):
-    """Exportar el expediente a PDF. Pide la contraseña cada vez (los fallos cuentan en Axes) y
-    responde el PDF directamente, sin guardarlo en ningún lado."""
-    form_class = PasswordConfirmForm
+    """Exportar el expediente a PDF y responderlo directamente, sin guardarlo en ningún lado.
+
+    Pide la contraseña (los fallos cuentan en Axes). Tras confirmarla, durante REAUTH_SECONDS el
+    mismo usuario puede exportar de nuevo, este u otro expediente, sin volver a escribirla."""
+    form_class = ExportForm
     template_name = 'patients/patient_export.html'
+    REAUTH_SESSION_KEY = 'export_reauth'
+    REAUTH_SECONDS = 5 * 60
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             self.patient = self.get_patient()
         return super().dispatch(request, *args, **kwargs)
+
+    def recently_reauthenticated(self):
+        data = self.request.session.get(self.REAUTH_SESSION_KEY) or {}
+        if data.get('user') != self.request.user.pk:
+            return False
+        return 0 <= timezone.now().timestamp() - data.get('at', 0) < self.REAUTH_SECONDS
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'require_password': not self.recently_reauthenticated()}
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -342,12 +430,20 @@ class PatientExportView(PsychologistScopedMixin, ErrorSummaryMixin, PasswordConf
         return context
 
     def form_valid(self, form):
+        if form.asked_password:
+            self.request.session[self.REAUTH_SESSION_KEY] = {
+                'user': self.request.user.pk, 'at': timezone.now().timestamp(),
+            }
+        options = {
+            'include_archived': form.cleaned_data['include_archived'],
+            'include_images': form.cleaned_data['include_images'],
+        }
         try:
-            pdf = render_record_pdf(self.patient, self.request.user)
+            pdf = render_record_pdf(self.patient, self.request.user, **options)
         except ExportError:
             form.add_error(None, 'No se pudo generar el PDF. Inténtalo de nuevo en unos minutos.')
             return self.form_invalid(form)
-        AccessLog.record(self.request, self.patient, AccessLog.EXPORT)
+        AccessLog.record(self.request, self.patient, AccessLog.EXPORT, detail=describe_options(**options))
         response = HttpResponse(pdf, content_type='application/pdf')
         filename = f'expediente-{self.patient.pk}-{timezone.localdate():%Y%m%d}.pdf'
         response['Content-Disposition'] = f'attachment; filename="{filename}"'

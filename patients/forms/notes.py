@@ -68,3 +68,22 @@ class NoteForm(AccessibleFormMixin, forms.ModelForm):
         if commit:
             note.save()
         return note
+
+
+class NoteFilterForm(AccessibleFormMixin, forms.Form):
+    """Filtros de la pestaña Notas. El texto buscado es contenido clínico: llega por POST para que no
+    quede en la URL, el historial del navegador ni el log de accesos."""
+    q = forms.CharField(label='Buscar en el texto', required=False, max_length=100)
+    desde = forms.DateField(label='Desde', required=False, widget=DateInput())
+    hasta = forms.DateField(label='Hasta', required=False, widget=DateInput())
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get('desde'), cleaned.get('hasta')
+        if start and end and start > end:
+            self.add_error('hasta', 'La fecha final es anterior a la inicial.')
+        return cleaned
+
+    def has_filters(self):
+        data = getattr(self, 'cleaned_data', {})
+        return any(data.get(name) for name in ('q', 'desde', 'hasta'))

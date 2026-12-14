@@ -65,7 +65,9 @@ class HouseholdMemberForm(FamilyMemberForm):
 
 
 def _formset(model, form):
-    return inlineformset_factory(Patient, model, form=form, extra=0, can_delete=True)
+    # extra=1: el servidor siempre manda una fila vacía para agregar un familiar sin JavaScript.
+    # Si se deja vacía, el formset la ignora (no cambió). Con JavaScript se oculta y se usa «Agregar».
+    return inlineformset_factory(Patient, model, form=form, extra=1, can_delete=True)
 
 
 ParentFormSet = _formset(Parent, ParentForm)

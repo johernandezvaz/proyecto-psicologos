@@ -241,6 +241,15 @@
     color: var(--color-error);
 }
 
+/* Sin JavaScript: casilla para quitar un familiar guardado al enviar el formulario. */
+.member-row__delete {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-error);
+    font-size: var(--type-body-sm-size);
+}
+
 .member-row__removed {
     display: none; /* solo visible en filas marcadas con data-deleted */
     align-items: center;

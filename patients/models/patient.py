@@ -29,7 +29,9 @@ class Patient(models.Model):
         ('V', 'Viudo/a'),
     ]
 
-    psychologist = models.ForeignKey(Psychologist, on_delete=models.CASCADE, related_name='patients')
+    # PROTECT: borrar una cuenta con pacientes falla. Los expedientes se conservan al menos 5 años
+    # (NOM-004); antes de borrar una cuenta hay que decidir qué pasa con ellos.
+    psychologist = models.ForeignKey(Psychologist, on_delete=models.PROTECT, related_name='patients')
     photo = models.ImageField(upload_to='patient_photos/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -1,0 +1,18 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Reenviar enlace · SigmundFiles{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">Reenviar enlace de confirmación</h1>
+<p class="auth-subtitle">Escribe el correo con el que te registraste. Si la cuenta aún no está activa, te enviaremos un enlace nuevo.</p>
+
+{% include "includes/error_summary.html" %}
+
+<form method="post" class="auth-form" novalidate data-auth-form>
+    {% csrf_token %}
+    {% include "includes/field.html" with field=form.email %}
+    <button type="submit" class="btn btn-primary btn--full" data-saving-label="Enviando…">Reenviar enlace</button>
+</form>
+
+<p class="auth-switch"><a href="{% url 'login' %}">Volver a iniciar sesión</a></p>
+{% endblock %}

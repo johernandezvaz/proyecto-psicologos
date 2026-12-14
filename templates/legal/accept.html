@@ -1,0 +1,23 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Aviso de privacidad · SigmundFiles{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">{% if first_time %}Acepta el aviso de privacidad{% else %}Actualizamos el aviso de privacidad{% endif %}</h1>
+<p class="auth-subtitle">{% if first_time %}Antes de continuar, lee y acepta el aviso de privacidad y los términos.{% else %}Publicamos una versión nueva del aviso de privacidad y los términos. Léela y acéptala para seguir usando SigmundFiles.{% endif %}</p>
+
+{% include "includes/error_summary.html" %}
+
+<form method="post" class="auth-form" novalidate data-auth-form>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <p><a href="{% url 'privacy' %}" target="_blank" rel="noopener">Aviso de privacidad</a> · <a href="{% url 'terms' %}" target="_blank" rel="noopener">Términos</a> <span class="field__help">(versión {{ legal_version }})</span></p>
+    {% include "includes/field.html" with field=form.accept %}
+    <button type="submit" class="btn btn-primary btn--full" data-saving-label="Guardando…">Continuar</button>
+</form>
+
+<form method="post" action="{% url 'logout' %}" class="auth-switch">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-text">Cerrar sesión</button>
+</form>
+{% endblock %}

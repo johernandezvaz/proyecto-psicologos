@@ -6,7 +6,7 @@
 
 {% block content %}
 <h1 class="auth-title">Crea tu cuenta</h1>
-<p class="auth-subtitle">Para psicólogos con cédula profesional. Solo lo marcado con <span aria-hidden="true">*</span><span class="visually-hidden">asterisco</span> es obligatorio.</p>
+<p class="auth-subtitle">Para psicólogos con cédula profesional. Solo lo marcado con <span aria-hidden="true">*</span><span class="visually-hidden">asterisco</span> es obligatorio. Te enviaremos un correo para activar la cuenta.</p>
 
 {% include "includes/error_summary.html" %}
 
@@ -21,6 +21,12 @@
     {% include "includes/field.html" with field=form.institution %}
     {% include "includes/field.html" with field=form.password1 class_name="field--password" %}
     {% include "includes/field.html" with field=form.password2 class_name="field--password" %}
+    <div class="field field--checkbox{% if form.accept_legal.errors %} field--error{% endif %}">
+        <label class="checkbox" for="{{ form.accept_legal.id_for_label }}">{{ form.accept_legal }}<span>Acepto el <a href="{% url 'privacy' %}" target="_blank" rel="noopener">aviso de privacidad</a> y los <a href="{% url 'terms' %}" target="_blank" rel="noopener">términos</a><span class="field__required" aria-hidden="true">*</span><span class="visually-hidden"> (obligatorio)</span></span></label>
+        {% if form.accept_legal.errors %}
+        <p class="field__error" id="{{ form.accept_legal.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ form.accept_legal.errors|join:" " }}</span></p>
+        {% endif %}
+    </div>
     <button type="submit" class="btn btn-primary btn--full" data-saving-label="Creando cuenta…">Crear cuenta</button>
 </form>
 

@@ -25,7 +25,14 @@ patients/changes.py con una lista cerrada de campos: nunca ids, rutas de archivo
                 {% for change in entry.changes %}
                 <div>
                     <dt>{{ change.label }}</dt>
-                    <dd><span class="change-item__old">{{ change.old }}</span> <span aria-hidden="true">→</span><span class="visually-hidden"> cambió a </span> <span class="change-item__new">{{ change.new }}</span></dd>
+                    <dd><span class="change-item__old">{{ change.old }}</span> <span aria-hidden="true">→</span><span class="visually-hidden"> cambió a </span> <span class="change-item__new">{{ change.new }}</span>
+                        {% if change.old_version or change.new_version %}
+                        <span class="change-item__versions">
+                            {% if change.old_version %}<a href="{% url 'patient_history_image' patient.pk change.image_kind change.old_version %}">Ver {{ change.label|lower }} anterior</a>{% endif %}
+                            {% if change.new_version %}<a href="{% url 'patient_history_image' patient.pk change.image_kind change.new_version %}">Ver {{ change.label|lower }} nueva</a>{% endif %}
+                        </span>
+                        {% endif %}
+                    </dd>
                 </div>
                 {% endfor %}
             </dl>

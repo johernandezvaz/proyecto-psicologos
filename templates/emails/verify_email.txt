@@ -1,0 +1,11 @@
+{% extends "emails/base_email.txt" %}
+{% block heading %}Confirma tu correo{% endblock %}
+{% block content %}Hola{% if first_name %}, {{ first_name }}{% endif %}:
+
+Gracias por crear tu cuenta en SigmundFiles. Para activarla, abre este enlace:
+
+{{ verify_url }}
+
+Caduca en {{ valid_hours }} horas y solo sirve una vez. Si caduca, pide otro desde la página de inicio de sesión.
+
+Si no creaste esta cuenta, ignora este correo: sin confirmar, nadie puede usarla.{% endblock %}

@@ -1,4 +1,8 @@
-"""Lista (y con --delete borra) los recursos de Cloudinary que ninguna fila de la base usa (T9)."""
+"""Lista (y con --delete borra) los recursos de Cloudinary que ninguna fila de la base usa (T9).
+
+Cuenta como uso cualquier fila viva **o del historial** (tablas Historical*): una imagen reemplazada
+o quitada sigue siendo parte del expediente y nunca se borra (ver patients/media.py).
+"""
 from datetime import datetime, timedelta, timezone
 
 from django.conf import settings
@@ -31,7 +35,7 @@ class Command(BaseCommand):
 
         for name in orphans:
             self.stdout.write(name)
-        self.stdout.write(f'{len(orphans)} recurso(s) sin fila en la base.')
+        self.stdout.write(f'{len(orphans)} recurso(s) sin fila en la base ni en el historial.')
 
         if orphans and options['delete']:
             default_storage.delete_many(orphans)

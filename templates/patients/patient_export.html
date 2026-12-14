@@ -25,7 +25,7 @@
 
     <header class="form-header">
         <h1 class="page-title">Exportar expediente a PDF</h1>
-        <p class="page-subtitle">Incluye datos personales, historial médico, familia y notas activas, con la leyenda <span class="badge-confidential">{% include "includes/icon.html" with name="lock" %}Confidencial</span>. Por seguridad, confirma tu contraseña. Guarda el archivo en un lugar protegido: fuera de SigmundFiles ya no podemos resguardarlo.</p>
+        <p class="page-subtitle">Incluye datos personales, historial médico, familia y notas de sesión, con la leyenda <span class="badge-confidential">{% include "includes/icon.html" with name="lock" %}Confidencial</span>. {% if form.asked_password %}Por seguridad, confirma tu contraseña.{% endif %} Guarda el archivo en un lugar protegido: fuera de SigmundFiles ya no podemos resguardarlo.</p>
     </header>
 
     {% include "includes/error_summary.html" %}
@@ -33,7 +33,13 @@
     <form method="post" novalidate data-auth-form data-download>
         {% csrf_token %}
         <section class="card form-card auth-form">
+            {% include "includes/field.html" with field=form.include_archived %}
+            {% include "includes/field.html" with field=form.include_images %}
+            {% if form.asked_password %}
             {% include "includes/field.html" with field=form.password class_name="field--password" %}
+            {% else %}
+            <p class="field__help">Confirmaste tu contraseña hace menos de 5 minutos: no hace falta escribirla de nuevo.</p>
+            {% endif %}
         </section>
         <div class="form-actions">
             <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-outline">Cancelar</a>

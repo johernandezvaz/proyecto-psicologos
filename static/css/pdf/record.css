@@ -169,3 +169,32 @@ td.value {
 }
 
 .muted { color: var(--color-muted); }
+
+/* ---------- Opciones de exportación: notas archivadas e imágenes ---------- */
+.note--archived .note__content { color: var(--color-body); }
+
+.note__flag {
+    padding: 1pt 5pt;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: 6pt;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5pt;
+    color: var(--color-muted);
+}
+
+.note__image {
+    display: block;
+    max-width: 100%;
+    max-height: 120mm;
+    margin-top: 6pt;
+    break-inside: avoid;
+}
+
+.pdf-photo {
+    float: right;
+    width: 28mm;
+    height: 28mm;
+    object-fit: cover;
+    border-radius: 50%;
+}

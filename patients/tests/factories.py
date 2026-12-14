@@ -4,7 +4,8 @@ from datetime import date
 from django.utils import timezone
 from itertools import count
 
-from accounts.models import Psychologist
+from accounts.legal import LEGAL_VERSION
+from accounts.models import LegalAcceptance, Psychologist
 from patients.models import HouseholdMember, MedicalHistory, Note, Parent, Patient, Sibling
 
 PASSWORD = 'Prueba-segura-2026'
@@ -14,10 +15,14 @@ _seq = count(1)
 def make_psychologist(name='Ana'):
     n = next(_seq)
     email = f'{name.lower()}{n}@example.test'
-    return Psychologist.objects.create_user(
+    user = Psychologist.objects.create_user(
         username=email, email=email, password=PASSWORD,
         first_name=name, last_name='Prueba', professional_license=f'90000{n:02d}',
+        email_verified_at=timezone.now(),
     )
+    # Ya aceptó la versión vigente del aviso de privacidad (si no, el middleware lo manda a aceptarla).
+    LegalAcceptance.objects.create(user=user, version=LEGAL_VERSION)
+    return user
 
 
 def make_record(psychologist, first_name='Paciente'):

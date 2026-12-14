@@ -13,6 +13,10 @@ def normalize_email(value):
     return (value or '').strip().lower()
 
 
+UNVERIFIED_MESSAGE = ('Tu cuenta aún no está activa: abre el enlace que te enviamos por correo. '
+                      'Si no lo encuentras o ya caducó, pide uno nuevo.')
+
+
 class LoginForm(AccessibleFormMixin, AuthenticationForm):
     """Inicio de sesión con correo, sin distinguir mayúsculas."""
 
@@ -29,6 +33,20 @@ class LoginForm(AccessibleFormMixin, AuthenticationForm):
         })
         self.fields['password'].label = 'Contraseña'
 
+    def clean(self):
+        try:
+            return super().clean()
+        except forms.ValidationError:
+            # Contraseña correcta de una cuenta que aún no confirma su correo: se le dice qué hacer.
+            # Solo quien conoce la contraseña llega a ver este aviso.
+            from accounts.verification import needs_verification
+
+            email, password = self.cleaned_data.get('username'), self.cleaned_data.get('password')
+            user = get_user_model().objects.filter(email__iexact=email or '').first()
+            if needs_verification(user) and password and user.check_password(password):
+                raise forms.ValidationError(UNVERIFIED_MESSAGE, code='unverified') from None
+            raise
+
     def clean_username(self):
         # Cuentas creadas antes de normalizar el correo pueden tener mayúsculas: se busca sin distinguirlas.
         email = normalize_email(self.cleaned_data.get('username'))
@@ -37,6 +55,11 @@ class LoginForm(AccessibleFormMixin, AuthenticationForm):
 
 
 class PsychologistRegistrationForm(AccessibleFormMixin, UserCreationForm):
+    accept_legal = forms.BooleanField(
+        label='Acepto el aviso de privacidad y los términos',
+        error_messages={'required': 'Para crear la cuenta, acepta el aviso de privacidad y los términos.'},
+    )
+
     class Meta:
         model = Psychologist
         fields = ['first_name', 'last_name', 'email', 'professional_license', 'institution']
@@ -83,3 +106,16 @@ class PsychologistRegistrationForm(AccessibleFormMixin, UserCreationForm):
         if commit:
             user.save()
         return user
+
+
+class ResendVerificationForm(AccessibleFormMixin, forms.Form):
+    email = forms.EmailField(label='Correo electrónico', max_length=254)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields['email']
+        field.error_messages['invalid'] = INVALID_EMAIL
+        field.widget.attrs.update({'autocomplete': 'email', 'inputmode': 'email', 'autofocus': True})
+
+    def clean_email(self):
+        return normalize_email(self.cleaned_data.get('email'))

@@ -34,7 +34,7 @@
         const total = section.querySelector(`input[name="${prefix}-TOTAL_FORMS"]`);
 
         const refreshEmpty = () => {
-            const visible = list.querySelectorAll('[data-formset-row]:not([data-deleted])').length;
+            const visible = list.querySelectorAll('[data-formset-row]:not([data-deleted]):not([hidden])').length;
             empty.hidden = visible > 0;
         };
 
@@ -54,6 +54,7 @@
             list.insertAdjacentHTML('beforeend', html);
             total.value = String(index + 1);
             const row = list.lastElementChild;
+            row.querySelector('[data-formset-remove]').hidden = false;
             refreshEmpty();
             firstField(row)?.focus();
         });
@@ -85,6 +86,12 @@
         });
 
         list.querySelectorAll('[data-formset-row][data-deleted]').forEach((row) => setDeleted(row, true));
+        // La fila vacía que manda el servidor (para quien no tiene JavaScript) se oculta: aquí se usa «Agregar».
+        // Se queda en el formulario vacía, así que el formset la ignora y los índices no cambian.
+        list.querySelectorAll('[data-formset-row][data-formset-blank]').forEach((row) => { row.hidden = true; });
+        section.querySelector('[data-formset-add]').hidden = false;
+        section.querySelectorAll('[data-formset-remove]').forEach((button) => { button.hidden = false; });
+        section.querySelectorAll('[data-formset-delete-label]').forEach((label) => { label.hidden = true; });
         refreshEmpty();
     });
 

@@ -12,6 +12,11 @@ class Psychologist(AbstractUser):
     professional_license = models.CharField(max_length=50, unique=True)
     institution = models.CharField(max_length=200, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # La cuenta nace inactiva (is_active=False) hasta abrir el enlace del correo (accounts/verification.py).
+    email_verified_at = models.DateTimeField('Correo confirmado', null=True, blank=True)
+    # Consentimiento del dictado (el audio sale a Google o Microsoft). Por cuenta, no por navegador:
+    # se pide una vez y se puede retirar desde el perfil. El historial guarda cuándo se dio o retiró.
+    dictation_consent_at = models.DateTimeField('Consentimiento del dictado', null=True, blank=True)
     # El historial nunca copia el hash de la contraseña ni la fecha del último acceso (T10).
     history = HistoricalRecords(excluded_fields=['password', 'last_login'])
     
@@ -35,11 +40,12 @@ class Psychologist(AbstractUser):
         super().save(*args, **kwargs)
 
 
-class PasswordResetRequest(models.Model):
-    """Una solicitud de recuperación de contraseña, para limitar envíos por correo y por IP.
+class EmailRequestLog(models.Model):
+    """Base de los límites de envío de correos (recuperación de contraseña, verificación del correo).
 
     Del correo solo se guarda un HMAC: sirve para contar, no para saber qué direcciones se pidieron
     (incluidas las que no tienen cuenta). Las filas de más de un día se borran solas.
+    Cada subclase define sus límites con LIMIT_PER_EMAIL_SETTING y LIMIT_PER_IP_SETTING.
     """
     email_digest = models.CharField(max_length=64, db_index=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True, db_index=True)
@@ -47,6 +53,11 @@ class PasswordResetRequest(models.Model):
 
     WINDOW = timedelta(hours=1)
     RETENTION = timedelta(days=1)
+    LIMIT_PER_EMAIL_SETTING = ''
+    LIMIT_PER_IP_SETTING = ''
+
+    class Meta:
+        abstract = True
 
     @staticmethod
     def digest(email):
@@ -57,7 +68,7 @@ class PasswordResetRequest(models.Model):
     def ip_over_limit(cls, ip):
         since = timezone.now() - cls.WINDOW
         return bool(ip) and cls.objects.filter(ip_address=ip, created_at__gte=since).count() \
-            >= settings.PASSWORD_RESET_LIMIT_PER_IP
+            >= getattr(settings, cls.LIMIT_PER_IP_SETTING)
 
     @classmethod
     def register(cls, email, ip):
@@ -67,7 +78,19 @@ class PasswordResetRequest(models.Model):
         digest = cls.digest(email)
         recent = cls.objects.filter(email_digest=digest, created_at__gte=now - cls.WINDOW).count()
         cls.objects.create(email_digest=digest, ip_address=ip or None)
-        return recent < settings.PASSWORD_RESET_LIMIT_PER_EMAIL
+        return recent < getattr(settings, cls.LIMIT_PER_EMAIL_SETTING)
+
+
+class PasswordResetRequest(EmailRequestLog):
+    """Una solicitud de recuperación de contraseña, para limitar envíos por correo y por IP."""
+    LIMIT_PER_EMAIL_SETTING = 'PASSWORD_RESET_LIMIT_PER_EMAIL'
+    LIMIT_PER_IP_SETTING = 'PASSWORD_RESET_LIMIT_PER_IP'
+
+
+class VerificationEmailRequest(EmailRequestLog):
+    """Un envío del enlace para confirmar el correo (registro o «Reenviar enlace»)."""
+    LIMIT_PER_EMAIL_SETTING = 'EMAIL_VERIFICATION_LIMIT_PER_EMAIL'
+    LIMIT_PER_IP_SETTING = 'EMAIL_VERIFICATION_LIMIT_PER_IP'
 
 
 class RecoveryCode(models.Model):
@@ -108,3 +131,19 @@ class RecoveryCode(models.Model):
             return False
         return bool(cls.objects.filter(user=user, code_hash=cls.hash(code), used_at__isnull=True)
                     .update(used_at=timezone.now()))
+
+
+class LegalAcceptance(models.Model):
+    """Aceptación del aviso de privacidad y los términos: qué versión, cuándo y desde qué IP.
+    Una fila por aceptación (no se sobrescribe): queda el registro de cada versión aceptada."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='legal_acceptances')
+    version = models.CharField(max_length=40)
+    accepted_at = models.DateTimeField(auto_now_add=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-accepted_at']
+        indexes = [models.Index(fields=['user', 'version'])]
+
+    def __str__(self):
+        return f'Versión {self.version} · {self.accepted_at:%Y-%m-%d %H:%M}'

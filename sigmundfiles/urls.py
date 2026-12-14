@@ -5,9 +5,12 @@ from django.contrib import admin
 from django.urls import include, path
 
 from accounts.views.landing import LandingView
+from accounts.views.legal import PrivacyView, TermsView
 
 urlpatterns = [
     path('', LandingView.as_view(), name='landing'),
+    path('privacidad/', PrivacyView.as_view(), name='privacy'),
+    path('terminos/', TermsView.as_view(), name='terms'),
     path('', include('seo.urls')),
     path('accounts/', include('accounts.urls')),
     path('patients/', include('patients.urls')),

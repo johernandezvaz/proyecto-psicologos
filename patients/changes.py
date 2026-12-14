@@ -17,6 +17,7 @@ from patients.models import HouseholdMember, MedicalHistory, Note, Parent, Patie
 ACTIONS = {'+': 'created', '~': 'changed', '-': 'deleted'}
 LONG_TEXT = 200  # caracteres que se muestran de un texto largo antes de cortarlo
 FILE_FIELDS = {'photo', 'image'}
+IMAGE_KINDS = {Patient: 'foto', Note: 'nota'}  # segmento de URL de patient_history_image
 
 FIELDS = {
     Patient: {
@@ -53,6 +54,11 @@ class Change:
     label: str
     old: str
     new: str
+    # Imágenes: history_id de la versión con la imagen anterior y con la nueva (None si no había).
+    # La plantilla enlaza a patient_history_image, que vuelve a comprobar el dueño y lo registra.
+    image_kind: str = ''
+    old_version: int | None = None
+    new_version: int | None = None
 
 
 @dataclass
@@ -90,8 +96,13 @@ def _changes(model, previous, current):
             continue
         if name in FILE_FIELDS:  # nunca la ruta del archivo
             old_text, new_text = ('Sí' if old else '—'), ('actualizada' if new else 'eliminada')
-        else:
-            old_text, new_text = _display(model, name, old), _display(model, name, new)
+            changes.append(Change(
+                label, old_text, new_text, image_kind=IMAGE_KINDS[model],
+                old_version=previous.history_id if old else None,
+                new_version=current.history_id if new else None,
+            ))
+            continue
+        old_text, new_text = _display(model, name, old), _display(model, name, new)
         changes.append(Change(label, old_text, new_text))
     return changes
 

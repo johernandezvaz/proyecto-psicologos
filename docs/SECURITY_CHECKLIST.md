@@ -1,6 +1,7 @@
 # Checklist de seguridad: pasos manuales
 
-> Fecha: 2026-12-12. Acompaña a la fase de seguridad, despliegue y limpieza (pasos 1–10).
+> Fecha: 2026-12-12, actualizada el 2026-12-14 (fase «integridad del expediente», sección D4).
+> Acompaña a la fase de seguridad, despliegue y limpieza (pasos 1–10).
 > Ningún paso de esta lista se ejecutó de forma automática: todos tocan credenciales, servicios externos o el historial de git, y te corresponden a ti.
 > Orden sugerido: **A → B → C** (rotar credenciales antes de desplegar y antes de decidir sobre el historial).
 
@@ -33,8 +34,7 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 
 - [ ] **Revisar la región de almacenamiento** de tu cuenta de Cloudinary (por defecto, EE. UU.) y si tu plan permite elegirla.
 - [ ] **Revisar el contrato**: términos de servicio y DPA (acuerdo de tratamiento de datos) de Cloudinary. Confirma que actúa como encargado y que no usa las imágenes para otros fines.
-- [ ] **Agregar Cloudinary al aviso de privacidad** (LFPDPPP) como encargado que almacena fotos de pacientes e imágenes de notas, con la transferencia internacional si aplica.
-  - En el mismo aviso conviene mencionar también: el proveedor de PostgreSQL, Render (hosting) y el reconocimiento de voz del navegador (Google o Microsoft) usado por el dictado.
+- [x] **Encargados en el aviso de privacidad**: `/privacidad/` ya lista Render, PostgreSQL, Cloudinary, el correo (Gmail) y el dictado (Google o Microsoft). Faltan los datos marcados `[COMPLETAR]` (ver D4).
 
 ## D. Despliegue de esta fase
 
@@ -45,8 +45,8 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
   - `patients.0005_eliminar_nube_de_palabras`: elimina la tabla de nubes de palabras.
   - `axes`: tablas del límite de intentos de login.
 - [ ] **Después de migrar, en PostgreSQL**: `VACUUM FULL accounts_historicalpsychologist;`. Sin esto, los hashes borrados pueden seguir en disco hasta que el autovacuum reutilice el espacio. Bloquea la tabla unos segundos: hazlo en un momento de poco uso.
-- [ ] **Una sola vez, con las credenciales reales**: `python manage.py delete_word_clouds` (muestra qué haría) y luego `python manage.py delete_word_clouds --yes`.
-- [ ] **Huérfanos en Cloudinary**: `python manage.py cleanup_orphan_media` para listarlos. Revisa la lista y luego ejecuta `--delete`. Por defecto ignora los recursos de menos de 24 h. Conviene repetirlo de vez en cuando (por ejemplo, una vez al mes).
+- [x] ~~`delete_word_clouds`~~: ya se limpió Cloudinary y el comando se eliminó en la fase 4.
+- [ ] **Huérfanos en Cloudinary**: `python manage.py cleanup_orphan_media` para listarlos (desde la fase 4 no lista lo que el historial de cambios siga citando). Revisa la lista y luego ejecuta `--delete`. Por defecto ignora los recursos de menos de 24 h. Conviene repetirlo de vez en cuando (por ejemplo, una vez al mes).
 - [ ] **IP real detrás del proxy**: el límite de intentos usa `TRUSTED_PROXY_COUNT=1` (el proxy de Render). Tras desplegar, provoca un intento fallido y revisa en el log `AXES: ... login failure` que se haya registrado. Si pones Cloudflare u otro proxy delante, súbelo a 2.
 - [ ] **HTTPS y HSTS**: con `DEBUG=False`, ahora todo HTTP se redirige a HTTPS y se envía HSTS de 1 año. Si vas a usar un dominio propio, confirma que su certificado funciona **antes** de apuntarlo: una vez enviado HSTS, los navegadores no aceptarán HTTP en ese dominio durante un año. Para desactivarlo temporalmente: `SECURE_HSTS_SECONDS=0`.
 - [ ] **Health check de Render** (`/`): ahora responde 301 si la petición llega por HTTP sin `X-Forwarded-Proto`. Render acepta respuestas 3xx como sanas; confirma que el primer despliegue queda en *Live*.
@@ -63,10 +63,10 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
   - `patients.0006`: `archived_at` y `archive_reason` en pacientes.
   - `patients.0007`: bitácora de accesos con *triggers* de PostgreSQL que rechazan UPDATE, DELETE y TRUNCATE. Para corregir algo ahí habrá que quitar el trigger a mano: es intencional.
 - [ ] **Imagen Docker**: ahora instala Pango/HarfBuzz para WeasyPrint (el PDF). La imagen pasó de ~308 MB a ~410 MB.
-- [ ] **Verificación en dos pasos**: actívala en tu propia cuenta (Perfil). Guarda los 10 códigos de recuperación fuera del teléfono. Sigue siendo opcional; decide cuándo hacerla obligatoria.
+- [ ] **Verificación en dos pasos**: actívala en tu propia cuenta (Perfil). Guarda los 10 códigos de recuperación fuera del teléfono. Desde la fase 4 se puede hacer obligatoria con `REQUIRE_2FA` (ver D4).
 - [ ] **Recuperación sin teléfono ni códigos**: no hay autoservicio (sería una puerta trasera). Hoy se resuelve borrando a mano los dispositivos del usuario (`TOTPDevice` y `RecoveryCode`) después de verificar su identidad por otro medio.
 - [ ] **Log de accesos de Render**: Gunicorn usa `gunicorn.conf.py`, que sustituye por `[token]` el token de los enlaces de recuperación. Tras desplegar, abre un enlace de prueba y confirma en el log que el token no aparece.
-- [ ] **Bitácora de accesos** (`patients_accesslog`): crece con cada apertura de expediente. Todavía no tiene pantalla ni política de retención; defínela junto con la pantalla.
+- [x] **Bitácora de accesos**: ya tiene pantallas (pestaña «Accesos» y «Actividad de la cuenta»). La decisión es no purgar nada; ver `docs/BITACORA.md`.
 
 ## D3. Despliegue de la fase 3 (SEO y vista previa al compartir)
 
@@ -77,6 +77,28 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 - [ ] **Opcionales**: `GOOGLE_SITE_VERIFICATION` y `BING_SITE_VERIFICATION` (solo el valor de `content`). `CANONICAL_HOST_REDIRECT` queda en `False` hasta tener dominio propio.
 - [ ] **Dominio propio**: sigue `docs/DOMINIO.md` (Render, variables, redirección 301, Search Console y sitemap).
 - [ ] **Privacidad**: robots.txt solo deja rastrear la landing, el login y el registro. Todo lo demás (sesión, recuperación con token, 2FA, errores) responde con `X-Robots-Tag: noindex, nofollow` y la meta `noindex`. Hay una prueba que recorre todas las rutas privadas.
+
+## D4. Despliegue de la fase 4 (integridad del expediente)
+
+- [ ] **Migraciones nuevas** (se aplican solas con `RUN_MIGRATIONS=true`):
+  - `patients.0008_bitacora_completa`: acciones nuevas, nota y detalle en la bitácora.
+  - `patients.0009_proteger_expedientes`: `Patient.psychologist` pasa a `on_delete=PROTECT`. Borrar una cuenta con pacientes falla a propósito.
+  - `accounts.0005_verificacion_de_correo`: `email_verified_at` y el límite de reenvíos. **Marca como verificadas todas las cuentas existentes** (con su fecha de alta); no activa ninguna inactiva.
+  - `accounts.0006_aceptacion_aviso_privacidad`: tabla `LegalAcceptance`.
+  - `accounts.0007_consentimiento_dictado`: `dictation_consent_at` en la cuenta.
+- [ ] **Cuentas existentes y el aviso de privacidad**: ninguna tiene aceptación guardada, así que todas verán la pantalla «Acepta el aviso de privacidad» al entrar. Es lo esperado.
+- [ ] **Dictado**: el consentimiento ahora vive en la cuenta. A quien ya lo había dado en su navegador se le volverá a pedir una vez.
+- [ ] **Registro con verificación de correo**: las cuentas nuevas quedan inactivas hasta abrir el enlace (24 h, un solo uso). **Requiere que el correo funcione en Render** (D2): sin SMTP, nadie podrá activar su cuenta. Prueba un registro completo después de desplegar.
+- [ ] **Token del enlace de verificación en el log**: `sigmundfiles/log_redaction.py` ahora también tapa `/accounts/verify/<uid>/<token>/`. Tras desplegar, abre un enlace de prueba y confirma en el log de Render que el token no aparece.
+- [ ] **`REQUIRE_2FA`** (nueva, por defecto `False`). Está en `render.yaml` con `value: "False"`, así que para activarla **cambia el archivo** (un cambio solo en el panel se pierde al sincronizar el Blueprint). Antes de activarla, activa tú la 2FA en tu cuenta.
+- [ ] **Aviso de privacidad y términos** (`/privacidad/`, `/terminos/`): son un **borrador** marcado «Pendiente de revisión legal». Antes de abrir el registro al público, un abogado debe revisar el texto y completar los `[COMPLETAR]`:
+  - responsable (nombre o razón social, domicilio, RFC) y contacto de privacidad;
+  - proveedor y región de PostgreSQL; región de la cuenta de Cloudinary; país del correo;
+  - contratos o DPA con cada proveedor; qué pasa al cerrar una cuenta; plazo y requisitos de las solicitudes ARCO;
+  - en los términos: validación de cédula, respaldos, precio, cierre de cuenta, responsabilidad y ley aplicable.
+  - Al publicar la versión revisada, cambia `LEGAL_VERSION` en `accounts/legal.py`: todos volverán a aceptar al entrar.
+- [ ] **PDF con imágenes**: se lee cada imagen desde Cloudinary en el servidor. Pruébalo en producción con un expediente con fotos: aquí no se pudo probar con Cloudinary real ni con Pango (Windows).
+- [ ] **Imágenes que ya no se borran**: las reemplazadas siguen en Cloudinary mientras el historial las cite. El espacio usado crecerá con el tiempo; vigílalo en el panel de Cloudinary.
 
 ## E. Recomendado (opcional)
 

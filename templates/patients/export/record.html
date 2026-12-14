@@ -12,6 +12,7 @@
     <span class="badge-confidential">Confidencial</span>
 </header>
 
+{% if photo_uri %}<img src="{{ photo_uri }}" alt="Foto del paciente" class="pdf-photo">{% endif %}
 <h1>{{ patient.first_name }} {{ patient.last_name }}</h1>
 <p class="pdf-meta">Expediente clínico · {{ patient.age }} años · Paciente desde {{ patient.created_at|date:"F Y"|lower }}{% if patient.is_archived %} · Dado de baja el {{ patient.archived_at|date:"j \d\e F \d\e Y"|lower }}{% endif %}<br>
 Psicólogo(a): {{ psychologist.get_full_name|default:psychologist.email }}{% if psychologist.professional_license %} · Cédula {{ psychologist.professional_license }}{% endif %}</p>
@@ -80,13 +81,17 @@ Psicólogo(a): {{ psychologist.get_full_name|default:psychologist.email }}{% if 
 {% endif %}
 
 <h2>Notas de sesión</h2>
+<p class="muted">{% if include_archived %}Incluye las notas archivadas.{% else %}Solo notas activas.{% endif %} {% if include_images %}Con imágenes adjuntas.{% else %}Sin imágenes adjuntas.{% endif %}</p>
 {% for note in notes %}
-<div class="note">
-    <span class="note__date">{{ note.session_date|date:"l j \d\e F \d\e Y"|lower|capfirst }}</span>{% if note.duration_minutes %} <span class="muted">· {{ note.duration_minutes }} min</span>{% endif %}{% if note.image %} <span class="muted">· con imagen adjunta (no incluida)</span>{% endif %}
+<div class="note{% if note.is_archived %} note--archived{% endif %}">
+    <span class="note__date">{{ note.session_date|date:"l j \d\e F \d\e Y"|lower|capfirst }}</span>{% if note.duration_minutes %} <span class="muted">· {{ note.duration_minutes }} min</span>{% endif %}{% if note.is_archived %} <span class="note__flag">Archivada</span>{% endif %}{% if note.image and not include_images %} <span class="muted">· con imagen adjunta (no incluida)</span>{% endif %}
     <p class="note__content">{{ note.content }}</p>
+    {% if note.image and include_images %}
+    {% if note.image_uri %}<img src="{{ note.image_uri }}" alt="Imagen adjunta a la nota" class="note__image">{% else %}<p class="muted">Imagen adjunta no disponible en este momento.</p>{% endif %}
+    {% endif %}
 </div>
 {% empty %}
-<p class="muted">Sin notas activas.</p>
+<p class="muted">Sin notas{% if not include_archived %} activas{% endif %}.</p>
 {% endfor %}
 </body>
 </html>

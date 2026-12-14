@@ -4,7 +4,7 @@ Se indexa por lista blanca: todo lo que no esté aquí (páginas con sesión, ca
 contraseña con token, verificación en dos pasos, errores, exportaciones…) sale con noindex.
 """
 # Páginas públicas que aparecen en sitemap.xml y que robots.txt permite rastrear.
-SITEMAP_PAGES = ('landing', 'login', 'register')
+SITEMAP_PAGES = ('landing', 'login', 'register', 'privacy', 'terms')
 
 # Públicas sin datos de nadie: además de las del sitemap, la de pedir el enlace de recuperación
 # (tiene metadatos para compartirla, pero robots.txt no la rastrea: vive bajo /accounts/).

@@ -1,5 +1,5 @@
 """
-Constants for the patients app
+Constantes de la app de pacientes: las 9 preguntas fijas del historial médico (escala Nunca / Pasado / Presente).
 """
 
 MEDICAL_HISTORY_QUESTIONS = [

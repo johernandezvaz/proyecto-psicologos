@@ -21,6 +21,9 @@ services:
         value: "False"
       - key: WEB_CONCURRENCY
         value: "2"
+      # "True": toda cuenta debe activar la verificación en dos pasos antes de ver expedientes.
+      - key: REQUIRE_2FA
+        value: "False"
       # Cloudinary: obligatorio con DEBUG=False (sin estas tres el servicio no arranca).
       # Se piden al crear el servicio; nunca se escriben en este archivo.
       - key: CLOUDINARY_CLOUD_NAME

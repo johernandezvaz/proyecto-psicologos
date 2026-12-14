@@ -1,0 +1,31 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Expediente · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page record">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
+            <li><a href="{% url 'patient_detail' patient.pk %}">Expediente</a></li>
+            <li><a href="{% url 'patient_detail' patient.pk %}?seccion=cambios">Historial de cambios</a></li>
+            <li aria-current="page">Imagen</li>
+        </ol>
+    </nav>
+
+    <section class="card history-image" aria-labelledby="history-image-title">
+        <h1 class="section-title" id="history-image-title">{{ title }}</h1>
+        <p class="field__help">
+            Versión guardada el <time datetime="{{ version.history_date|date:'c' }}">{{ version.history_date|date:"j M Y · H:i"|lower }}</time>{% if session_date %}, de la nota del {{ session_date|date:"j \d\e F \d\e Y"|lower }}{% endif %}.
+            Se conserva como parte del expediente y no se puede editar.
+        </p>
+        <img src="{{ image_url }}" alt="{{ title }}, versión del {{ version.history_date|date:'j M Y'|lower }}" class="history-image__img">
+        <p><a href="{% url 'patient_detail' patient.pk %}?seccion=cambios" class="btn btn-outline">Volver al historial de cambios</a></p>
+    </section>
+</div>
+{% endblock %}

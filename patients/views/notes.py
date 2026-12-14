@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, TemplateView, UpdateView
+from django.views.generic import CreateView, DetailView, TemplateView, UpdateView
 
 from patients.forms.base import error_entries
 from patients.forms.notes import NoteForm
@@ -60,6 +60,31 @@ class NoteCreateView(PsychologistScopedMixin, NoteFormMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['mode'] = 'create'
+        return context
+
+
+class NoteDetailView(PsychologistScopedMixin, DetailView):
+    """Lectura de una nota: también archivadas y de pacientes dados de baja (solo lectura).
+    Editar y archivar solo se ofrecen si la nota y el paciente están activos."""
+    model = Note
+    template_name = 'patients/notes/detail.html'
+    context_object_name = 'note'
+
+    def get_queryset(self):
+        return super().get_queryset().select_related('patient')
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()  # 404 antes de registrar nada si es ajena
+        AccessLog.record(request, self.object.patient, AccessLog.NOTE_VIEW, note=self.object)
+        return self.render_to_response(self.get_context_data(object=self.object))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        note = self.object
+        context['patient'] = note.patient
+        context['editable'] = not note.is_archived and not note.patient.is_archived
+        context['restorable'] = note.is_archived and not note.patient.is_archived
+        context['back_url'] = notes_tab_url(note.patient, archived=note.is_archived)
         return context
 
 

@@ -1,0 +1,11 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Enlace no válido · SigmundFiles{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">El enlace no es válido</h1>
+<p class="auth-notice">Caducó (dura 24 horas), ya se usó o está incompleto. Pide uno nuevo y usa el más reciente.</p>
+
+<p class="auth-switch"><a href="{% url 'verify_email_resend' %}" class="btn btn-primary btn--full">Pedir un enlace nuevo</a></p>
+<p class="auth-switch"><a href="{% url 'login' %}">Volver a iniciar sesión</a></p>
+{% endblock %}

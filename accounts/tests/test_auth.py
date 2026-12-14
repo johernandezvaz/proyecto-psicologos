@@ -20,14 +20,17 @@ class AuthTests(TestCase):
         response = self.client.post(reverse('login'), {'username': user.email.upper(), 'password': PASSWORD})
         self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
 
-    def test_register_normalizes_email_and_logs_in(self):
+    def test_register_normalizes_email_and_waits_for_verification(self):
         response = self.client.post(reverse('register'), {
             'first_name': 'Ana', 'last_name': 'Ruiz', 'email': 'Ana.Ruiz@Example.TEST',
             'professional_license': '7654321', 'password1': PASSWORD, 'password2': PASSWORD,
+            'accept_legal': 'on',
         })
-        self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
-        self.assertEqual(Psychologist.objects.get().email, 'ana.ruiz@example.test')
-        self.assertIn('_auth_user_id', self.client.session)
+        self.assertRedirects(response, reverse('verify_email_sent'), fetch_redirect_response=False)
+        user = Psychologist.objects.get()
+        self.assertEqual(user.email, 'ana.ruiz@example.test')
+        self.assertFalse(user.is_active)
+        self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_register_rejects_duplicate_email_in_any_case(self):
         user = make_psychologist()

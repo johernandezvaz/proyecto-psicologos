@@ -1,4 +1,5 @@
-"""T9: borrar filas borra sus archivos, y el comando encuentra los huérfanos. Cloudinary simulado."""
+"""T2/T9: las imágenes del expediente se conservan mientras el historial las referencie, y el comando
+solo borra lo que no está en ninguna tabla. Cloudinary simulado."""
 import io
 from unittest import mock
 
@@ -6,8 +7,9 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import TestCase, override_settings
 
+from patients.media import is_referenced, referenced_names
 from patients.models import Note, Patient
 from patients.tests.factories import make_psychologist, make_record
 from sigmundfiles.media_storage import PrivateCloudinaryStorage
@@ -16,7 +18,7 @@ CONFIG = {'cloud_name': 'demo', 'api_key': '123456789012345', 'api_secret': 'x' 
           'folder': 'sigmundfiles', 'url_ttl': 300}
 
 
-class DeleteFilesOnDeleteTests(TestCase):
+class ImageRetentionTests(TestCase):
     def setUp(self):
         self.record = make_record(make_psychologist())
         patient = self.record['patient']
@@ -24,10 +26,28 @@ class DeleteFilesOnDeleteTests(TestCase):
         self.record['note'].image.save('dibujo.png', ContentFile(b'dibujo'))
         self.photo, self.image = patient.photo.name, self.record['note'].image.name
 
-    def test_deleting_patient_deletes_photo_and_note_images(self):
+    def test_deleting_rows_keeps_files_referenced_by_history(self):
         with self.captureOnCommitCallbacks(execute=True):
             self.record['patient'].delete()
-        self.assertFalse(default_storage.exists(self.photo))
+        self.assertTrue(default_storage.exists(self.photo))
+        self.assertTrue(default_storage.exists(self.image))
+
+    def test_replaced_and_removed_images_stay_referenced(self):
+        note = self.record['note']
+        note.image.save('otro.png', ContentFile(b'otro'))
+        patient = self.record['patient']
+        patient.photo = None
+        patient.save()
+        self.assertTrue(is_referenced(self.image))
+        self.assertTrue(is_referenced(self.photo))
+        self.assertTrue(default_storage.exists(self.image))
+        self.assertTrue(default_storage.exists(self.photo))
+        self.assertLessEqual({self.image, self.photo, note.image.name}, referenced_names())
+
+    def test_unreferenced_file_is_deleted_on_commit(self):
+        with mock.patch('patients.media.is_referenced', return_value=False), \
+                self.captureOnCommitCallbacks(execute=True):
+            self.record['note'].delete()
         self.assertFalse(default_storage.exists(self.image))
 
     def test_files_survive_until_commit(self):
@@ -37,7 +57,8 @@ class DeleteFilesOnDeleteTests(TestCase):
         self.assertEqual(len(callbacks), 1)
 
     def test_storage_error_does_not_break_delete(self):
-        with mock.patch.object(type(default_storage._wrapped), 'delete', side_effect=OSError('red')), \
+        with mock.patch('patients.media.is_referenced', return_value=False), \
+                mock.patch.object(type(default_storage._wrapped), 'delete', side_effect=OSError('red')), \
                 self.assertLogs('patients.media', 'ERROR'), \
                 self.captureOnCommitCallbacks(execute=True):
             self.record['note'].delete()
@@ -49,6 +70,8 @@ class CleanupOrphanMediaTests(TestCase):
     def setUp(self):
         patient = make_record(make_psychologist())['patient']
         Patient.objects.filter(pk=patient.pk).update(photo='sigmundfiles/patient_photos/usada.jpg')
+        # Una foto reemplazada: ya no está en la fila viva, solo en el historial.
+        Patient.history.filter(id=patient.pk).update(photo='sigmundfiles/patient_photos/anterior.jpg')
         self.storage = PrivateCloudinaryStorage()
         patcher = mock.patch('patients.management.commands.cleanup_orphan_media.default_storage', self.storage)
         patcher.start()
@@ -58,6 +81,8 @@ class CleanupOrphanMediaTests(TestCase):
                 {'public_id': 'sigmundfiles/patient_photos/usada', 'format': 'jpg',
                  'created_at': '2026-01-01T00:00:00Z'},
                 {'public_id': 'sigmundfiles/patient_photos/huerfana', 'format': 'jpg',
+                 'created_at': '2026-01-01T00:00:00Z'},
+                {'public_id': 'sigmundfiles/patient_photos/anterior', 'format': 'jpg',
                  'created_at': '2026-01-01T00:00:00Z'},
                 {'public_id': 'sigmundfiles/notes_images/recien', 'format': 'png',
                  'created_at': '2999-01-01T00:00:00Z'},  # demasiado reciente: se respeta
@@ -74,6 +99,7 @@ class CleanupOrphanMediaTests(TestCase):
         output = self.run_command()
         self.assertIn('sigmundfiles/patient_photos/huerfana.jpg', output)
         self.assertNotIn('usada', output)
+        self.assertNotIn('anterior', output)  # solo la referencia el historial: se conserva
         self.assertNotIn('recien', output)
         delete_resources.assert_not_called()
 
@@ -87,34 +113,3 @@ class CleanupOrphanMediaTests(TestCase):
     def test_requires_cloudinary(self):
         with self.assertRaises(CommandError):
             self.run_command()
-
-
-@override_settings(CLOUDINARY=CONFIG, USE_CLOUDINARY=True)
-class DeleteWordCloudsCommandTests(SimpleTestCase):
-    def setUp(self):
-        storage = PrivateCloudinaryStorage()
-        patcher = mock.patch('patients.management.commands.delete_word_clouds.default_storage', storage)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def run_command(self, *args):
-        out = io.StringIO()
-        call_command('delete_word_clouds', *args, stdout=out)
-        return out.getvalue()
-
-    @mock.patch('sigmundfiles.media_storage.cloudinary.api.delete_resources_by_prefix')
-    def test_without_yes_only_explains(self, delete_by_prefix):
-        self.assertIn('sigmundfiles/word_clouds/', self.run_command())
-        delete_by_prefix.assert_not_called()
-
-    @mock.patch('sigmundfiles.media_storage.cloudinary.api.delete_folder')
-    @mock.patch('sigmundfiles.media_storage.cloudinary.api.delete_resources_by_prefix')
-    def test_deletes_only_word_clouds_folder_in_batches(self, delete_by_prefix, delete_folder):
-        delete_by_prefix.side_effect = [
-            {'deleted': {'sigmundfiles/word_clouds/a': 'deleted'}, 'partial': True},
-            {'deleted': {'sigmundfiles/word_clouds/b': 'deleted'}},
-        ]
-        self.assertIn('Borrados 2', self.run_command('--yes'))
-        self.assertEqual(delete_by_prefix.call_args.args, ('sigmundfiles/word_clouds/',))
-        self.assertEqual(delete_by_prefix.call_args.kwargs['type'], 'private')
-        delete_folder.assert_called_once_with('sigmundfiles/word_clouds')

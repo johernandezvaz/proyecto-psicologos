@@ -1,11 +1,14 @@
 """Archivos subidos ligados a filas de la base: quién los usa y cómo borrarlos sin dejar huérfanos (T9).
 
-Al borrar una fila (también en cascada, p. ej. un paciente con sus notas) Django no borra el archivo.
-Las señales de abajo lo borran cuando la transacción se confirma; lo que se escape (fotos reemplazadas
-o quitadas, borrados fallidos) lo encuentra el comando `cleanup_orphan_media`.
+Regla (CLAUDE.md): nada clínico se borra. Las imágenes forman parte del expediente (NOM-004), así que
+un archivo **no se borra mientras alguna fila lo referencie**, viva o del historial (tablas Historical*
+de simple-history). Una foto reemplazada o quitada sigue referenciada por su versión anterior en el
+historial: se conserva y se puede ver desde «Historial de cambios».
 
-Las tablas Historical* de simple-history no cuentan como referencia: una foto quitada o reemplazada
-se considera huérfana y se borra, aunque el historial conserve su nombre.
+- Al borrar una fila, la señal de abajo borra su archivo solo si, al confirmar la transacción, ya no lo
+  referencia nada (en la práctica, nunca para los modelos con historial).
+- `cleanup_orphan_media` solo borra lo que no aparece en ninguna tabla: subidas abandonadas, borrados
+  fallidos, restos de funciones eliminadas.
 """
 import logging
 
@@ -28,20 +31,40 @@ def file_fields_by_model():
     return result
 
 
-def referenced_names():
-    """Nombres de archivo que alguna fila viva usa hoy."""
+def _models_with_history(model):
+    """El modelo vivo y, si tiene simple-history, su tabla Historical*."""
+    yield model
+    history = getattr(model, 'history', None)
+    if history is not None and hasattr(history, 'model'):
+        yield history.model
+
+
+def _names_in(model, field_name, only=None):
+    queryset = (model._default_manager.exclude(**{f'{field_name}__isnull': True})
+                .exclude(**{field_name: ''}))
+    if only is not None:
+        queryset = queryset.filter(**{f'{field_name}__in': only})
+    return set(queryset.values_list(field_name, flat=True).distinct())
+
+
+def referenced_names(only=None):
+    """Nombres de archivo que alguna fila usa: viva o del historial (cualquier versión anterior).
+    Con `only`, limita la búsqueda a esos nombres."""
     names = set()
     for model, fields in file_fields_by_model().items():
         for field in fields:
-            names.update(
-                model._default_manager.exclude(**{f'{field.name}__isnull': True})
-                .exclude(**{field.name: ''})
-                .values_list(field.name, flat=True)
-            )
+            for table in _models_with_history(model):
+                names |= _names_in(table, field.name, only)
     return names
 
 
+def is_referenced(name):
+    return bool(referenced_names(only=[name]))
+
+
 def _delete_quietly(storage, name):
+    if is_referenced(name):
+        return  # el historial (u otra fila) todavía lo usa: se conserva
     try:
         storage.delete(name)
     except Exception:  # noqa: BLE001 - no debe romper el borrado; lo recoge cleanup_orphan_media

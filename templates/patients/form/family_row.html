@@ -1,11 +1,14 @@
-<li class="member-row" data-formset-row{% if form.DELETE.value %} data-deleted{% endif %}>
+<li class="member-row" data-formset-row{% if form.DELETE.value %} data-deleted{% endif %}{% if not form.instance.pk and not form.has_changed and not is_new %} data-formset-blank{% endif %}>
     {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
     <div class="member-row__head">
         <h3 class="member-row__title">{% if form.instance.pk %}{{ form.instance.name }}{% else %}Nuevo registro{% endif %}</h3>
-        {% if form.DELETE %}
+        {% if form.DELETE and form.instance.pk %}
+        {# Sin JavaScript se marca esta casilla; con JavaScript se oculta y se usa «Quitar». #}
+        <label class="member-row__delete" data-formset-delete-label>{{ form.DELETE }}<span>Quitar al guardar</span></label>
+        {% elif form.DELETE %}
         <span class="visually-hidden">{{ form.DELETE }}</span>
         {% endif %}
-        <button type="button" class="btn btn-text member-row__remove" data-formset-remove>Quitar</button>
+        <button type="button" class="btn btn-text member-row__remove" data-formset-remove hidden>Quitar</button>
     </div>
     <div class="member-row__removed" data-removed-notice>
         <p>Se quitará al guardar.</p>

@@ -76,6 +76,11 @@ h1, h2, h3, h4 {
 }
 
 /* ---------- Utilidades ---------- */
+/* El atributo hidden gana siempre, aunque la clase del elemento (p. ej. .btn) defina display. */
+[hidden] {
+    display: none !important;
+}
+
 .visually-hidden {
     position: absolute !important;
     width: 1px;

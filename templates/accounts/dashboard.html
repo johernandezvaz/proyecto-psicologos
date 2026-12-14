@@ -80,7 +80,7 @@
             <ul class="note-feed card">
                 {% for note in recent_notes %}
                 <li>
-                    <a href="{% url 'note_edit' note.pk %}" class="note-feed__item">
+                    <a href="{% url 'note_detail' note.pk %}" class="note-feed__item">
                         {% include "includes/icon.html" with name="note" %}
                         <span class="note-feed__body">
                             <span class="note-feed__patient">{{ note.patient.first_name }} {{ note.patient.last_name }}</span>

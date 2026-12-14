@@ -9,7 +9,7 @@ from django.views.generic import CreateView, TemplateView, UpdateView
 
 from patients.forms.base import error_entries
 from patients.forms.notes import NoteForm
-from patients.models import Note
+from patients.models import AccessLog, Note
 from patients.permissions import PsychologistScopedMixin
 from patients.views.patient import archived_redirect
 
@@ -74,6 +74,11 @@ class NoteUpdateView(PsychologistScopedMixin, NoteFormMixin, UpdateView):
         note = super().get_object(queryset)
         self.patient = note.patient
         return note
+
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)  # 404 antes de registrar nada si es ajena
+        AccessLog.record(request, self.patient, AccessLog.NOTE_VIEW, note=self.object, detail='Editor')
+        return response
 
     def form_valid(self, form):
         response = super().form_valid(form)

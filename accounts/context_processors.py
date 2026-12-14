@@ -16,6 +16,7 @@ NAV_SECTIONS = {
     'note_archive': 'patients',
     'profile': 'profile',
     'profile_edit': 'profile',
+    'account_activity': 'profile',
     'password_change': 'profile',
     'two_factor_setup': 'profile',
     'two_factor_disable': 'profile',

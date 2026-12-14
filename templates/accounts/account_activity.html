@@ -1,0 +1,94 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Actividad de la cuenta · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page page--profile">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'profile' %}">Perfil</a></li>
+            <li aria-current="page">Actividad de la cuenta</li>
+        </ol>
+    </nav>
+
+    <header class="page-header">
+        <h1 class="page-title">Actividad de la cuenta</h1>
+        <p class="page-subtitle">Si ves un acceso que no reconoces, cambia tu contraseña y activa la verificación en dos pasos.</p>
+    </header>
+
+    <section class="card activity-section" aria-labelledby="logins-title">
+        <h2 class="section-title" id="logins-title">Inicios de sesión</h2>
+        {% if logins %}
+        <div class="log-table-wrap">
+            <table class="log-table">
+                <thead><tr><th scope="col">Fecha</th><th scope="col">IP</th><th scope="col">Navegador</th></tr></thead>
+                <tbody>
+                    {% for entry in logins %}
+                    <tr>
+                        <td class="tabular"><time datetime="{{ entry.attempt_time|date:'c' }}">{{ entry.attempt_time|date:"j M Y · H:i"|lower }}</time></td>
+                        <td class="tabular">{{ entry.ip_address|default:"—" }}</td>
+                        <td>{{ entry.user_agent|truncatechars:70|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state__text">Aún no hay inicios de sesión registrados.</p>
+        {% endif %}
+    </section>
+
+    <section class="card activity-section" aria-labelledby="failures-title">
+        <h2 class="section-title" id="failures-title">Intentos fallidos</h2>
+        <p class="field__help">Contraseñas o códigos incorrectos escritos con tu correo.</p>
+        {% if failures %}
+        <div class="log-table-wrap">
+            <table class="log-table">
+                <thead><tr><th scope="col">Fecha</th><th scope="col">IP</th><th scope="col">Resultado</th></tr></thead>
+                <tbody>
+                    {% for entry in failures %}
+                    <tr>
+                        <td class="tabular"><time datetime="{{ entry.attempt_time|date:'c' }}">{{ entry.attempt_time|date:"j M Y · H:i"|lower }}</time></td>
+                        <td class="tabular">{{ entry.ip_address|default:"—" }}</td>
+                        <td>{% if entry.locked_out %}Bloqueado 15 minutos{% else %}Rechazado{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state__text">No hay intentos fallidos.</p>
+        {% endif %}
+    </section>
+
+    <section class="card activity-section" aria-labelledby="records-title">
+        <h2 class="section-title" id="records-title">Últimos accesos a expedientes</h2>
+        <p class="field__help">La bitácora completa de cada paciente está en la pestaña «Accesos» de su expediente.</p>
+        {% if record_accesses %}
+        <div class="log-table-wrap">
+            <table class="log-table">
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Paciente</th><th scope="col">Acción</th><th scope="col">IP</th></tr></thead>
+                <tbody>
+                    {% for entry in record_accesses %}
+                    <tr>
+                        <td class="tabular"><time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"j M Y · H:i"|lower }}</time></td>
+                        <td><a href="{% url 'patient_detail' entry.patient_id %}?seccion=accesos">{{ entry.patient.first_name }} {{ entry.patient.last_name }}</a></td>
+                        <td>{{ entry.get_action_display }}{% if entry.detail %} <span class="log-table__detail">· {{ entry.detail }}</span>{% endif %}</td>
+                        <td class="tabular">{{ entry.ip_address|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state__text">Aún no has abierto ningún expediente.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

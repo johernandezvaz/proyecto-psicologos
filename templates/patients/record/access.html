@@ -1,0 +1,39 @@
+{% comment %}
+Bitácora de accesos del expediente (AccessLog), solo lectura. Nadie puede editarla ni borrarla.
+{% endcomment %}
+<section class="card" aria-labelledby="access-title">
+    <div class="card__header">
+        <h2 class="section-title" id="access-title">Accesos al expediente</h2>
+        {% if access_page.paginator.count %}<span class="changes-count tabular">{{ access_page.paginator.count }} registro{{ access_page.paginator.count|pluralize }}</span>{% endif %}
+    </div>
+    <p class="field__help">Cada vez que alguien abre este expediente, uno de sus formularios, una nota o lo exporta, queda registrado aquí. Las lecturas repetidas en menos de 5 minutos cuentan una sola vez. No se puede editar ni borrar.</p>
+
+    {% if access_page.object_list %}
+    <div class="log-table-wrap">
+        <table class="log-table">
+            <thead>
+                <tr><th scope="col">Fecha</th><th scope="col">Acción</th><th scope="col">IP</th></tr>
+            </thead>
+            <tbody>
+                {% for entry in access_page %}
+                <tr>
+                    <td class="tabular"><time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"j M Y · H:i"|lower }}</time></td>
+                    <td>{{ entry.get_action_display }}{% if entry.note %} <span class="log-table__detail">· nota del {{ entry.note.session_date|date:"j M Y"|lower }}</span>{% endif %}{% if entry.detail %} <span class="log-table__detail">· {{ entry.detail }}</span>{% endif %}</td>
+                    <td class="tabular">{{ entry.ip_address|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if access_page.has_other_pages %}
+    <nav class="pagination" aria-label="Páginas de la bitácora">
+        {% if access_page.has_previous %}<a class="btn btn-outline" href="?seccion=accesos&amp;pagina={{ access_page.previous_page_number }}">Más recientes</a>{% endif %}
+        <span class="pagination__status tabular">Página {{ access_page.number }} de {{ access_page.paginator.num_pages }}</span>
+        {% if access_page.has_next %}<a class="btn btn-outline" href="?seccion=accesos&amp;pagina={{ access_page.next_page_number }}">Anteriores</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <p class="empty-state__text">Aún no hay accesos registrados.</p>
+    {% endif %}
+</section>

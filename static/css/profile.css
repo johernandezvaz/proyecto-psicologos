@@ -156,3 +156,8 @@
         width: 100%;
     }
 }
+
+/* ---------- Actividad de la cuenta ---------- */
+.activity-section {
+    margin-bottom: var(--space-lg);
+}

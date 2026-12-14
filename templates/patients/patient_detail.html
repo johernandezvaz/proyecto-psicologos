@@ -88,6 +88,8 @@
             {% include "patients/record/notes.html" %}
         {% elif tab == 'cambios' %}
             {% include "patients/record/changes.html" %}
+        {% elif tab == 'accesos' %}
+            {% include "patients/record/access.html" %}
         {% else %}
             {% include "patients/record/summary.html" %}
         {% endif %}

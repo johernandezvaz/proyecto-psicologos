@@ -76,6 +76,7 @@
                     <div><dt>Último acceso</dt><dd>{% if user.last_login %}{{ user.last_login|date:"j M Y · H:i"|lower }}{% else %}—{% endif %}</dd></div>
                 </dl>
                 <a href="{% url 'password_change' %}" class="btn btn-outline profile-aside__action">{% include "includes/icon.html" with name="lock" %}Cambiar contraseña</a>
+                <a href="{% url 'account_activity' %}" class="btn btn-text profile-aside__action">Ver actividad de la cuenta</a>
             </section>
         </aside>
     </div>

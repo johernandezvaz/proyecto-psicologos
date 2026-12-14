@@ -172,6 +172,8 @@ AXES_COOLOFF_TIME = timedelta(minutes=15)
 # (desde cualquier IP), bloquean ese criterio 15 minutos.
 AXES_LOCKOUT_PARAMETERS = ['ip_address', 'username']
 AXES_RESET_ON_SUCCESS = True
+# Historial de intentos fallidos para "Actividad de la cuenta" (AccessAttempt se reinicia al entrar).
+AXES_ENABLE_ACCESS_FAILURE_LOG = True
 AXES_USERNAME_CALLABLE = 'accounts.security.login_username'
 AXES_LOCKOUT_CALLABLE = 'accounts.security.lockout_response'
 # IP del cliente: detrás del proxy de Render llega en X-Forwarded-For. TRUSTED_PROXY_COUNT es el

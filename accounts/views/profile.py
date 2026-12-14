@@ -4,7 +4,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import F, Max, Q
 from django.utils import timezone
 
-from patients.models import Note
+from axes.models import AccessFailureLog, AccessLog as LoginLog
+
+from patients.models import AccessLog, Note
 from django.views.generic import TemplateView, UpdateView
 from django.urls import reverse_lazy
 from accounts.models import Psychologist
@@ -58,6 +60,27 @@ class ProfileView(LoginRequiredMixin, TemplateView):
         context['two_factor_enabled'] = two_factor.is_enabled(user)
         if context['two_factor_enabled']:
             context['recovery_codes_left'] = two_factor.remaining_recovery_codes(user)
+        return context
+
+
+class AccountActivityView(LoginRequiredMixin, TemplateView):
+    """Actividad de la cuenta: inicios de sesión (django-axes) y últimos accesos a expedientes.
+    Solo la del usuario en sesión; nunca la de otra cuenta."""
+    template_name = 'accounts/account_activity.html'
+    LIMIT = 20
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        # Axes guarda el correo normalizado (USERNAME_FIELD); si el correo cambió, lo anterior no aparece.
+        context['logins'] = LoginLog.objects.filter(username=user.email).order_by('-attempt_time')[:self.LIMIT]
+        context['failures'] = (
+            AccessFailureLog.objects.filter(username=user.email).order_by('-attempt_time')[:self.LIMIT]
+        )
+        context['record_accesses'] = (
+            AccessLog.objects.filter(user=user, patient__psychologist=user)
+            .select_related('patient', 'note')[:self.LIMIT]
+        )
         return context
 
 

@@ -115,8 +115,10 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
         ('familia', 'Familia'),
         ('notas', 'Notas'),
         ('cambios', 'Historial de cambios'),  # "historial" ya es el historial médico
+        ('accesos', 'Accesos'),
     ]
     CHANGES_PER_PAGE = 20
+    ACCESS_PER_PAGE = 20
 
     def get_queryset(self):
         return (
@@ -126,9 +128,10 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
         )
 
     def get(self, request, *args, **kwargs):
-        response = super().get(request, *args, **kwargs)  # 404 antes de registrar nada si es ajeno
+        self.object = self.get_object()  # 404 antes de registrar nada si es ajeno
+        # Se registra antes de armar el contexto: la pestaña Accesos ya incluye esta apertura.
         AccessLog.record(request, self.object, AccessLog.VIEW)
-        return response
+        return self.render_to_response(self.get_context_data(object=self.object))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -186,6 +189,11 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
             # El paciente ya viene filtrado por psicólogo (get_queryset): su historial también.
             paginator = Paginator(patient_changes(patient), self.CHANGES_PER_PAGE)
             context['changes_page'] = paginator.get_page(self.request.GET.get('pagina'))
+        if tab == 'accesos':
+            # La bitácora del paciente: el paciente ya viene filtrado por psicólogo (404 si es ajeno).
+            accesses = AccessLog.objects.filter(patient=patient).select_related('note')
+            paginator = Paginator(accesses, self.ACCESS_PER_PAGE)
+            context['access_page'] = paginator.get_page(self.request.GET.get('pagina'))
         return context
 
 class PatientUpdateView(PsychologistScopedMixin, View):
@@ -241,6 +249,7 @@ class PatientUpdateView(PsychologistScopedMixin, View):
         if patient.is_archived:
             return archived_redirect(request, patient)
         section = self.get_section()
+        AccessLog.record(request, patient, AccessLog.EDIT_VIEW, detail=self.SECTIONS[section][0])
         return self.render_page(patient, section, self.build(patient, section))
 
     def post(self, request, *args, **kwargs):

@@ -151,3 +151,16 @@ class SessionTimeoutTests(TestCase):
     def test_login_explains_inactivity_logout(self):
         self.client.logout()
         self.assertContains(self.client.get(reverse('login') + '?inactividad=1'), '30 minutos sin actividad')
+
+
+@WITH_AXES
+class LoginActivityTests(TestCase):
+    """Los inicios de sesión exitosos y fallidos quedan para «Actividad de la cuenta»."""
+
+    def test_failed_and_successful_logins_appear_in_account_activity(self):
+        user = make_psychologist()
+        self.client.post(reverse('login'), {'username': user.email.upper(), 'password': 'equivocada'})
+        self.client.post(reverse('login'), {'username': user.email, 'password': PASSWORD})
+        response = self.client.get(reverse('account_activity'))
+        self.assertEqual(len(response.context['failures']), 1)
+        self.assertEqual(len(response.context['logins']), 1)

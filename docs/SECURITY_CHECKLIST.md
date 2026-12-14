@@ -76,6 +76,7 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
   - Si no, cámbialo a mano en Settings › Health Check Path.
 - [ ] **Opcionales**: `GOOGLE_SITE_VERIFICATION` y `BING_SITE_VERIFICATION` (solo el valor de `content`). `CANONICAL_HOST_REDIRECT` queda en `False` hasta tener dominio propio.
 - [x] **Dominio `sigmundfiles.com`**: verificado en Render y `CANONICAL_HOST_REDIRECT=True` en `render.yaml` (2026-12-14).
+- [ ] **Variables en el panel de Render**: si el servicio no es Blueprint, `render.yaml` no se aplica. Pon a mano `SITE_URL=https://sigmundfiles.com` y `CANONICAL_HOST_REDIRECT=True`, y revisa `REQUIRE_2FA` y `CLOUDINARY_FOLDER` (`docs/DOMINIO.md`).
 - [ ] **Buscadores y comprobaciones tras desplegar**: pasos 2 a 4 de `docs/DOMINIO.md` (redirecciones, Search Console y Bing).
 - [ ] **Privacidad**: robots.txt solo deja rastrear la landing, el login y el registro. Todo lo demás (sesión, recuperación con token, 2FA, errores) responde con `X-Robots-Tag: noindex, nofollow` y la meta `noindex`. Hay una prueba que recorre todas las rutas privadas.
 

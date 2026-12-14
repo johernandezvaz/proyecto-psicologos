@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -59,6 +60,15 @@ if RUNNING_TESTS:
 
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
+
+# El host de SITE_URL siempre se acepta: basta con SITE_URL para servir el dominio propio aunque
+# ALLOWED_HOSTS no se haya configurado (sin esto, el dominio respondía con error).
+if SITE_URL:
+    _site_host = urlsplit(SITE_URL).hostname
+    if _site_host and _site_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_site_host)
+    if SITE_URL not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(SITE_URL)
 
 # Render define RENDER_EXTERNAL_HOSTNAME (p. ej. sigmundfiles.onrender.com).
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')

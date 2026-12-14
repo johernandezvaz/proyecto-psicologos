@@ -107,3 +107,27 @@ class RenderBlueprintDomainTests(TestCase):
         self.assertEqual(hosts, ['sigmundfiles.com', 'www.sigmundfiles.com'])
         self.assertEqual(values['CSRF_TRUSTED_ORIGINS'].split(','), [f'https://{h}' for h in hosts])
         self.assertIn(values['CANONICAL_HOST_REDIRECT'], ('True', 'False'))
+
+
+class SiteUrlHostTests(TestCase):
+    """Producción del 2026-12-14: Render no tenía ALLOWED_HOSTS ni SITE_URL y el dominio daba 500."""
+
+    def test_site_url_host_is_allowed_without_allowed_hosts(self):
+        result = load_settings(BUILD_PHASE='1', SITE_URL='https://sigmundfiles.com', ALLOWED_HOSTS='',
+                               CSRF_TRUSTED_ORIGINS='', RENDER_EXTERNAL_HOSTNAME='sigmundfiles.onrender.com',
+                               CHECK_EXPR='(settings.ALLOWED_HOSTS, settings.CSRF_TRUSTED_ORIGINS)')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("['sigmundfiles.com', 'sigmundfiles.onrender.com']", result.stdout)
+        self.assertIn("['https://sigmundfiles.com', 'https://sigmundfiles.onrender.com']", result.stdout)
+
+    def test_hosts_are_not_duplicated(self):
+        result = load_settings(BUILD_PHASE='1', SITE_URL='https://sigmundfiles.com',
+                               ALLOWED_HOSTS='sigmundfiles.com,www.sigmundfiles.com',
+                               CSRF_TRUSTED_ORIGINS='https://sigmundfiles.com',
+                               CHECK_EXPR='(settings.ALLOWED_HOSTS, settings.CSRF_TRUSTED_ORIGINS)')
+        self.assertIn("(['sigmundfiles.com', 'www.sigmundfiles.com'], ['https://sigmundfiles.com'])", result.stdout)
+
+    @override_settings(SITE_URL='', ALLOWED_HOSTS=['sigmundfiles.onrender.com'], DEBUG=False)
+    def test_disallowed_host_is_a_400_not_a_500(self):
+        response = self.client.get('/', HTTP_HOST='sigmundfiles.com')
+        self.assertEqual(response.status_code, 400)

@@ -36,7 +36,29 @@ Además:
   - que canonical, robots.txt y sitemap usan el dominio;
   - que `render.yaml` no se contradice.
 
-> Como las variables tienen `value` en `render.yaml`, **un cambio hecho solo en el panel de Render se pierde al sincronizar el Blueprint**. Para cambiarlas, edita `render.yaml`.
+- **Desde el 2026-12-14, el host de `SITE_URL` se acepta solo** (se agrega a `ALLOWED_HOSTS` y a `CSRF_TRUSTED_ORIGINS` en `settings.py`). Basta con `SITE_URL` para servir el dominio.
+- **Un host no permitido responde 400**, ya no 500: la página de error ya no vuelve a fallar al armar sus URLs.
+
+### ¿Render lee `render.yaml`?
+
+**Solo si el servicio se creó o se vinculó como Blueprint** (New › Blueprint). Si se creó como *Web Service* normal, Render **ignora** las variables de `render.yaml` y solo usa las del panel (Environment).
+
+Eso pasó el 2026-12-14: `sigmundfiles.com` respondía **500** porque en Render no existían `SITE_URL` ni `ALLOWED_HOSTS`. El log decía `Invalid HTTP_HOST header: 'sigmundfiles.com'`.
+
+**Arreglo inmediato, en el panel de Render** (servicio › Environment):
+
+| Variable | Valor | ¿Obligatoria? |
+|---|---|---|
+| `SITE_URL` | `https://sigmundfiles.com` | **Sí.** Con ella el dominio ya responde. |
+| `CANONICAL_HOST_REDIRECT` | `True` | Sí, para que `sigmundfiles.onrender.com` redirija al dominio. |
+| `ALLOWED_HOSTS` | `sigmundfiles.com,www.sigmundfiles.com` | Opcional desde el cambio en `settings.py`. |
+| `CSRF_TRUSTED_ORIGINS` | `https://sigmundfiles.com,https://www.sigmundfiles.com` | Opcional desde el cambio en `settings.py`. |
+
+Guarda; Render vuelve a desplegar.
+
+Mientras el servicio no sea Blueprint, **cada variable nueva de `render.yaml` hay que copiarla a mano al panel**. Revisa también `REQUIRE_2FA` y `CLOUDINARY_FOLDER`.
+
+Para que Render sí lea el archivo: Blueprints › New Blueprint Instance › este repositorio, y vincula el servicio existente. A partir de ahí, un cambio hecho solo en el panel se pierde al sincronizar.
 
 ## Pasos
 
@@ -49,8 +71,7 @@ Además:
 
 ### 2. Desplegar y comprobar
 
-1. Haz commit y push. Render sincroniza `render.yaml` y despliega.
-   - Si el servicio **no** se creó como Blueprint, pon a mano en Environment las cuatro variables de la tabla.
+1. Pon las variables en el panel de Render si el servicio no es Blueprint (ver arriba). Haz commit y push del código.
 2. Comprueba:
    - En `https://sigmundfiles.com/` → Ver código fuente: `canonical` y `og:url` usan `https://sigmundfiles.com/`.
    - `https://sigmundfiles.com/robots.txt` termina en `Sitemap: https://sigmundfiles.com/sitemap.xml`.

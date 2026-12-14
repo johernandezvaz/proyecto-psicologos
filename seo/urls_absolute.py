@@ -6,6 +6,7 @@ render.yaml). Si falta, se usa el host de la petición y, con DEBUG=False, se av
 import logging
 
 from django.conf import settings
+from django.core.exceptions import DisallowedHost
 
 logger = logging.getLogger(__name__)
 _warned = False
@@ -21,7 +22,12 @@ def site_url(request=None):
                        'Configúrala en Render (ver .env.example).')
         _warned = True
     if request is not None:
-        return request.build_absolute_uri('/').rstrip('/')
+        try:
+            return request.build_absolute_uri('/').rstrip('/')
+        except DisallowedHost:
+            # Host no permitido: la página de error 400 se arma con URLs relativas en vez de
+            # volver a fallar y convertirse en un 500.
+            return ''
     return ''
 
 

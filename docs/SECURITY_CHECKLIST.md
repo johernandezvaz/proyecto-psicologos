@@ -91,12 +91,7 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 - [ ] **Registro con verificación de correo**: las cuentas nuevas quedan inactivas hasta abrir el enlace (24 h, un solo uso). **Requiere que el correo funcione en Render** (D2): sin SMTP, nadie podrá activar su cuenta. Prueba un registro completo después de desplegar.
 - [ ] **Token del enlace de verificación en el log**: `sigmundfiles/log_redaction.py` ahora también tapa `/accounts/verify/<uid>/<token>/`. Tras desplegar, abre un enlace de prueba y confirma en el log de Render que el token no aparece.
 - [ ] **`REQUIRE_2FA`** (nueva, por defecto `False`). Está en `render.yaml` con `value: "False"`, así que para activarla **cambia el archivo** (un cambio solo en el panel se pierde al sincronizar el Blueprint). Antes de activarla, activa tú la 2FA en tu cuenta.
-- [ ] **Aviso de privacidad y términos** (`/privacidad/`, `/terminos/`): son un **borrador** marcado «Pendiente de revisión legal». Antes de abrir el registro al público, un abogado debe revisar el texto y completar los `[COMPLETAR]`:
-  - responsable (nombre o razón social, domicilio, RFC) y contacto de privacidad;
-  - proveedor y región de PostgreSQL; región de la cuenta de Cloudinary; país del correo;
-  - contratos o DPA con cada proveedor; qué pasa al cerrar una cuenta; plazo y requisitos de las solicitudes ARCO;
-  - en los términos: validación de cédula, respaldos, precio, cierre de cuenta, responsabilidad y ley aplicable.
-  - Al publicar la versión revisada, cambia `LEGAL_VERSION` en `accounts/legal.py`: todos volverán a aceptar al entrar.
+- [ ] **Aviso de privacidad y términos** (`/privacidad/`, `/terminos/`): se publicaron sin banner ni marcadores para la beta, así que **les faltan datos que no se ven a simple vista**. La lista exacta está en `docs/MISSING_COMPLIANCE.md`. Antes de abrir el registro al público, complétala y que un abogado revise ambas páginas. Al publicar la versión revisada, cambia `LEGAL_VERSION` en `accounts/legal.py`: todos volverán a aceptar al entrar.
 - [ ] **PDF con imágenes**: se lee cada imagen desde Cloudinary en el servidor. Pruébalo en producción con un expediente con fotos: aquí no se pudo probar con Cloudinary real ni con Pango (Windows).
 - [ ] **Imágenes que ya no se borran**: las reemplazadas siguen en Cloudinary mientras el historial las cite. El espacio usado crecerá con el tiempo; vigílalo en el panel de Cloudinary.
 

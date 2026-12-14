@@ -6,7 +6,7 @@
   antes de seguir (accounts.middleware.LegalAcceptanceMiddleware).
 - Para publicar una versión nueva: cambia el texto en templates/legal/ y sube LEGAL_VERSION.
 """
-LEGAL_VERSION = '2026-12-14-borrador'
+LEGAL_VERSION = '2026-12-14'
 SESSION_KEY = 'legal_version_accepted'
 
 

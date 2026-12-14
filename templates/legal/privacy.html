@@ -8,14 +8,12 @@
 
 {% block content %}
 <article class="legal landing-container">
-    <p class="legal-draft" role="note"><strong>Borrador · Pendiente de revisión legal.</strong> Este texto describe lo que hace hoy el sistema, pero todavía no lo revisa un abogado. Los datos marcados con [COMPLETAR] faltan.</p>
-
     <h1 class="legal__title">Aviso de privacidad</h1>
     <p class="legal__meta">Versión {{ legal_version }}</p>
 
     <h2>1. Quién es responsable</h2>
-    <p>Responsable del tratamiento de los datos de las cuentas: [COMPLETAR: nombre o razón social, domicilio y RFC].</p>
-    <p>Los datos de cada paciente los captura y decide su psicólogo(a), que es el responsable frente a sus pacientes. SigmundFiles los guarda y procesa por cuenta del psicólogo(a), como encargado. [COMPLETAR: confirmar esta distribución de papeles con asesoría legal.]</p>
+    <p>SigmundFiles es responsable del tratamiento de los datos de las cuentas de los psicólogos.</p>
+    <p>Los datos de cada paciente los captura y decide su psicólogo(a), que es el responsable frente a sus pacientes. SigmundFiles los guarda y procesa por cuenta del psicólogo(a), como encargado.</p>
 
     <h2>2. Qué datos tratamos</h2>
     <h3>De los psicólogos (cuentas)</h3>
@@ -41,40 +39,34 @@
     <p>No usamos los datos para publicidad. Las páginas de la aplicación no cargan herramientas de analítica, publicidad ni recursos de terceros.</p>
 
     <h2>4. Encargados y transferencias</h2>
-    <p>Para funcionar, SigmundFiles usa estos proveedores. Varios están fuera de México, por lo que hay transferencias internacionales de datos.</p>
+    <p>Para funcionar, SigmundFiles usa estos proveedores. La aplicación corre en servidores de Render en Estados Unidos (región Oregón), y otros proveedores también pueden estar fuera de México, por lo que hay transferencias internacionales de datos.</p>
     <table class="legal-table">
-        <thead><tr><th scope="col">Proveedor</th><th scope="col">Para qué</th><th scope="col">Dónde</th></tr></thead>
+        <thead><tr><th scope="col">Proveedor</th><th scope="col">Para qué</th></tr></thead>
         <tbody>
-            <tr><td>Render</td><td>Servidor donde corre la aplicación; procesa todos los datos en tránsito.</td><td>Estados Unidos (región Oregón)</td></tr>
-            <tr><td>[COMPLETAR: proveedor de PostgreSQL]</td><td>Base de datos: cuentas, expedientes, historial de cambios y bitácora.</td><td>[COMPLETAR]</td></tr>
-            <tr><td>Cloudinary</td><td>Almacenamiento privado de fotos de pacientes e imágenes de notas.</td><td>[COMPLETAR: región de la cuenta; por defecto, Estados Unidos]</td></tr>
-            <tr><td>Servidor de correo (hoy, Gmail de Google)</td><td>Correos de la cuenta: confirmar el correo, recuperar la contraseña y avisos de seguridad. Nunca llevan datos clínicos.</td><td>[COMPLETAR]</td></tr>
-            <tr><td>Google (Chrome) o Microsoft (Edge)</td><td>Solo si el psicólogo(a) usa el dictado por voz: el navegador envía el audio a su proveedor para convertirlo en texto. Se pide consentimiento antes del primer uso.</td><td>[COMPLETAR]</td></tr>
+            <tr><td>Render</td><td>Servidor donde corre la aplicación; procesa todos los datos en tránsito.</td></tr>
+            <tr><td>Proveedor de base de datos PostgreSQL</td><td>Base de datos: cuentas, expedientes, historial de cambios y bitácora.</td></tr>
+            <tr><td>Cloudinary</td><td>Almacenamiento privado de fotos de pacientes e imágenes de notas.</td></tr>
+            <tr><td>Servidor de correo (hoy, Gmail de Google)</td><td>Correos de la cuenta: confirmar el correo, recuperar la contraseña y avisos de seguridad. Nunca llevan datos clínicos.</td></tr>
+            <tr><td>Google (Chrome) o Microsoft (Edge)</td><td>Solo si el psicólogo(a) usa el dictado por voz: el navegador envía el audio a su proveedor para convertirlo en texto. Se pide consentimiento antes del primer uso.</td></tr>
         </tbody>
     </table>
-    <p>[COMPLETAR: contratos o cláusulas de protección de datos con cada proveedor.]</p>
 
     <h2>5. Cuánto tiempo los conservamos</h2>
     <ul>
         <li>Expediente clínico (incluidas las notas archivadas y sus imágenes): al menos 5 años desde el último acto, como pide la NOM-004. Los pacientes y las notas no se borran: se archivan.</li>
         <li>Bitácora de accesos: no se borra.</li>
         <li>Registro de solicitudes de correo (recuperación y confirmación): un día; del correo solo se guarda una huella cifrada.</li>
-        <li>[COMPLETAR: qué pasa con los datos al cerrar una cuenta.]</li>
     </ul>
 
     <h2>6. Cookies y almacenamiento del navegador</h2>
     <p>Solo usamos lo necesario para que la aplicación funcione: la cookie de sesión y la de protección contra envíos falsos (CSRF). El navegador guarda además, en tu equipo, el borrador de la nota que estás escribiendo (se borra al cerrar la pestaña) y la hora de tu última actividad, para avisarte antes de cerrar la sesión por inactividad.</p>
 
     <h2>7. Derechos ARCO y revocación del consentimiento</h2>
-    <p>Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento, y revocar tu consentimiento. Tus datos de cuenta se pueden consultar y corregir en tu perfil, y cada expediente se puede exportar a PDF.</p>
-    <p>Para lo demás, escribe a [COMPLETAR: correo de contacto de privacidad] indicando [COMPLETAR: requisitos de la solicitud]. Responderemos en [COMPLETAR: plazo].</p>
+    <p>Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento, y revocar tu consentimiento. Tus datos de cuenta se pueden consultar y corregir en tu perfil, donde también puedes retirar el consentimiento del dictado, y cada expediente se puede exportar a PDF.</p>
     <p>Los pacientes ejercen sus derechos ante su psicólogo(a), que es quien decide sobre su expediente.</p>
 
     <h2>8. Cambios a este aviso</h2>
     <p>Si cambiamos este aviso, publicaremos la versión nueva aquí y te pediremos aceptarla al volver a usar la aplicación.</p>
-
-    <h2>9. Contacto</h2>
-    <p>[COMPLETAR: correo, teléfono y domicilio de contacto.]</p>
 
     <p class="legal__back"><a href="{% url 'terms' %}">Leer los términos</a></p>
 </article>

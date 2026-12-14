@@ -13,14 +13,15 @@ NEW_VERSION = mock.patch('accounts.legal.LEGAL_VERSION', '2099-01-01')
 
 
 class LegalPagesTests(TestCase):
-    def test_pages_are_public_indexable_and_marked_as_draft(self):
+    def test_pages_are_public_and_indexable_without_a_draft_banner(self):
         for name in ('privacy', 'terms'):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 200)
                 self.assertNotIn('X-Robots-Tag', response.headers)
-                self.assertContains(response, 'Pendiente de revisión legal')
-                self.assertContains(response, '[COMPLETAR')
+                self.assertNotContains(response, 'Pendiente de revisión legal')
+                self.assertNotContains(response, 'legal-draft')
+                self.assertNotContains(response, 'COMPLETAR')  # lo que falta está en docs/MISSING_COMPLIANCE.md
                 self.assertContains(response, LEGAL_VERSION)
 
     def test_privacy_lists_the_real_processors_and_arco_rights(self):

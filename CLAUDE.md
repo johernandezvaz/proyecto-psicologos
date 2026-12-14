@@ -1,7 +1,7 @@
 # SigmundFiles — contexto del proyecto
 
 Expediente clínico web (Django 5.2) para psicólogos en consulta privada en México.
-Análisis completo del sistema: `docs/ANALISIS_SISTEMA.md`. Sistema de diseño: `design/DESIGN.md`. Pasos manuales: `docs/SECURITY_CHECKLIST.md`.
+Análisis completo del sistema: `docs/ANALISIS_SISTEMA.md`. Sistema de diseño: `design/DESIGN.md`. Pasos manuales: `docs/SECURITY_CHECKLIST.md`. Datos legales que faltan: `docs/MISSING_COMPLIANCE.md`.
 
 ## Hechos del negocio (confirmados por el responsable, 2026-12-14)
 

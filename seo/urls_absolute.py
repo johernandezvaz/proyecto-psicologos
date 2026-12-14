@@ -1,7 +1,7 @@
 """URLs absolutas a partir de SITE_URL (nunca un dominio escrito a mano).
 
-SITE_URL es la URL pública sin barra final (hoy https://sigmundfiles.onrender.com; mañana el dominio
-propio). Si falta, se usa el host de la petición y, con DEBUG=False, se avisa una vez en el log.
+SITE_URL es la URL pública sin barra final (en producción, https://www.sigmundfiles.com, desde
+render.yaml). Si falta, se usa el host de la petición y, con DEBUG=False, se avisa una vez en el log.
 """
 import logging
 

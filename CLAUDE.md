@@ -8,6 +8,7 @@ Análisis completo del sistema: `docs/ANALISIS_SISTEMA.md`. Sistema de diseño: 
 - El repositorio **nunca ha sido público**.
 - En producción (Render) **solo hay datos de prueba**. No hay datos de 2025 que migrar.
 - **Una cuenta = un psicólogo independiente.** No hay clínicas, roles ni pacientes compartidos todavía.
+- **Dominio**: `www.sigmundfiles.com` (canónico, con www). `sigmundfiles.com` y `*.onrender.com` redirigen a él (`docs/DOMINIO.md`).
 
 ## Normativa
 

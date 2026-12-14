@@ -38,12 +38,12 @@ DEBUG = env_bool('DEBUG')
 # /admin/ solo existe si se pide explícitamente (T16): no hay modelos registrados y es superficie de ataque.
 ADMIN_ENABLED = env_bool('ADMIN_ENABLED')
 
-# URL pública del sitio, sin barra final (p. ej. https://sigmundfiles.onrender.com). La usan canonical,
+# URL pública del sitio, sin barra final (en producción, https://www.sigmundfiles.com). La usan canonical,
 # Open Graph, robots.txt y sitemap.xml. Al cambiar de dominio basta con cambiar esta variable.
 SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
 if SITE_URL and not SITE_URL.startswith(('https://', 'http://')):
-    raise ImproperlyConfigured('SITE_URL debe empezar con https:// (p. ej. https://sigmundfiles.onrender.com).')
-# Dominio propio: con True, cualquier otro host (p. ej. *.onrender.com) redirige con 301 a SITE_URL.
+    raise ImproperlyConfigured('SITE_URL debe empezar con https:// (p. ej. https://www.sigmundfiles.com).')
+# Dominio propio: con True, cualquier otro host (sigmundfiles.com, *.onrender.com) redirige con 301 a SITE_URL.
 # Apagado por defecto; ver docs/DOMINIO.md. /healthz queda fuera de la redirección.
 CANONICAL_HOST_REDIRECT = env_bool('CANONICAL_HOST_REDIRECT')
 if CANONICAL_HOST_REDIRECT and not SITE_URL:

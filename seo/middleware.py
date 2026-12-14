@@ -48,7 +48,7 @@ class HealthCheckMiddleware:
 class CanonicalHostMiddleware:
     """Con CANONICAL_HOST_REDIRECT=True, todo host distinto del de SITE_URL redirige a SITE_URL.
 
-    Pensado para el dominio propio: sigmundfiles.onrender.com/ruta?x → https://dominio/ruta?x.
+    Dominio propio: sigmundfiles.com/ruta?x y sigmundfiles.onrender.com/ruta?x → https://www.sigmundfiles.com/ruta?x.
     301 en GET/HEAD; 308 en el resto para que el navegador no convierta un POST en GET.
     Apagado por defecto. El host se valida antes (get_host respeta ALLOWED_HOSTS).
     """

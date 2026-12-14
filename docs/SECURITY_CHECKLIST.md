@@ -70,12 +70,12 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 
 ## D3. Despliegue de la fase 3 (SEO y vista previa al compartir)
 
-- [ ] **`SITE_URL`** (nueva, `sync: false`): ponla en Render con la URL pública sin barra final. Sin ella, la app funciona, pero el log avisa una vez y canonical/og:url/sitemap usan el host de cada petición.
+- [x] **`SITE_URL`**: ya fijada en `render.yaml` como `https://www.sigmundfiles.com`, junto con `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` (2026-12-14).
 - [ ] **Health check**: `render.yaml` pasa de `/` a `/healthz` (200 sin base de datos ni redirecciones).
   - Si el servicio se creó como Blueprint, se aplica al sincronizar.
   - Si no, cámbialo a mano en Settings › Health Check Path.
 - [ ] **Opcionales**: `GOOGLE_SITE_VERIFICATION` y `BING_SITE_VERIFICATION` (solo el valor de `content`). `CANONICAL_HOST_REDIRECT` queda en `False` hasta tener dominio propio.
-- [ ] **Dominio propio**: sigue `docs/DOMINIO.md` (Render, variables, redirección 301, Search Console y sitemap).
+- [ ] **Dominio `www.sigmundfiles.com`**: falta lo manual de `docs/DOMINIO.md`: agregar los dos dominios en Render, los registros DNS, activar `CANONICAL_HOST_REDIRECT` cuando estén verificados, y Search Console y Bing.
 - [ ] **Privacidad**: robots.txt solo deja rastrear la landing, el login y el registro. Todo lo demás (sesión, recuperación con token, 2FA, errores) responde con `X-Robots-Tag: noindex, nofollow` y la meta `noindex`. Hay una prueba que recorre todas las rutas privadas.
 
 ## D4. Despliegue de la fase 4 (integridad del expediente)

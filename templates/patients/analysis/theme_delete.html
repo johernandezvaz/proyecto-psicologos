@@ -1,0 +1,30 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Eliminar tema · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page page--note">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'profile' %}">Perfil</a></li>
+            <li><a href="{% url 'analysis_settings' %}">Análisis</a></li>
+            <li aria-current="page">Eliminar tema</li>
+        </ol>
+    </nav>
+
+    <section class="card confirm-dialog confirm-dialog--page" aria-labelledby="delete-title">
+        <h1 class="confirm-dialog__title" id="delete-title">¿Eliminar el tema «{{ theme.name }}»?</h1>
+        <p>Dejará de aparecer en la vista «Mis temas». Tus notas y sus palabras no cambian, y puedes volver a crearlo cuando quieras.</p>
+        <form method="post" class="confirm-dialog__actions">
+            {% csrf_token %}
+            <a href="{% url 'analysis_settings' %}" class="btn btn-outline" autofocus>Cancelar</a>
+            <button type="submit" class="btn btn-danger">Eliminar tema</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

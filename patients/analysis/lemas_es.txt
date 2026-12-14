@@ -1,0 +1,7 @@
+# Correcciones al lematizador (simplemma) para palabras frecuentes en notas clínicas.
+# Formato: forma lema   (separados por espacios). Se aplican antes que simplemma.
+# Si cambias este archivo, sube ANALYZER_VERSION en patients/analysis/text.py.
+amiga amiga
+amigas amiga
+celos celos
+grita gritar

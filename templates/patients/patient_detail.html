@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="{% static 'css/components/empty-state.css' %}">
 <link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
 <link rel="stylesheet" href="{% static 'css/patients/notes.css' %}">
+{% if tab == 'analisis' %}<link rel="stylesheet" href="{% static 'css/patients/analysis.css' %}">{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if tab == 'analisis' %}<script src="{% static 'js/patients/analysis.js' %}" defer></script>{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -86,6 +91,8 @@
             {% include "patients/record/family.html" %}
         {% elif tab == 'notas' %}
             {% include "patients/record/notes.html" %}
+        {% elif tab == 'analisis' %}
+            {% include "patients/record/analysis.html" %}
         {% elif tab == 'cambios' %}
             {% include "patients/record/changes.html" %}
         {% elif tab == 'accesos' %}

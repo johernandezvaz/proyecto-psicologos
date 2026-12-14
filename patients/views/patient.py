@@ -21,7 +21,9 @@ from patients.export import ExportError, describe_options, render_record_pdf
 from patients.forms import FAMILY_GROUPS, MedicalHistoryForm, PatientArchiveForm, PatientForm
 from patients.forms.base import error_entries
 from patients.forms.export import ExportForm
+from patients.forms.analysis import AnalysisFilterForm
 from patients.forms.notes import NoteFilterForm
+from patients.analysis.report import build_report
 from patients.models import AccessLog, MedicalHistory, Note, Patient
 from patients.permissions import PsychologistScopedMixin
 
@@ -115,6 +117,7 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
         ('historial', 'Historial médico'),
         ('familia', 'Familia'),
         ('notas', 'Notas'),
+        ('analisis', 'Análisis'),
         ('cambios', 'Historial de cambios'),  # "historial" ya es el historial médico
         ('accesos', 'Accesos'),
     ]
@@ -132,7 +135,8 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()  # 404 antes de registrar nada si es ajeno
         # Se registra antes de armar el contexto: la pestaña Accesos ya incluye esta apertura.
-        AccessLog.record(request, self.object, AccessLog.VIEW)
+        action = AccessLog.ANALYSIS_VIEW if request.GET.get('seccion') == 'analisis' else AccessLog.VIEW
+        AccessLog.record(request, self.object, action)
         return self.render_to_response(self.get_context_data(object=self.object))
 
     def post(self, request, *args, **kwargs):
@@ -225,6 +229,17 @@ class PatientDetailView(PsychologistScopedMixin, DetailView):
                 'filter_errors': error_entries(filter_form) if filter_form.errors else [],
                 'filtering': filter_form.is_valid() and filter_form.has_filters(),
                 'searching_text': self.request.method == 'POST' and bool(filter_form.data.get('q', '').strip()),
+            })
+        if tab == 'analisis':
+            # Controles por GET: rango, fechas, archivadas y vista. Ninguno lleva texto clínico.
+            filter_form = AnalysisFilterForm(self.request.GET)
+            options = filter_form.cleaned_data if filter_form.is_valid() else {
+                'rango': '10', 'vista': 'palabras', 'archivadas': False, 'desde': None, 'hasta': None}
+            context.update({
+                'analysis': build_report(patient, self.request.user, options),
+                'analysis_form': filter_form,
+                'analysis_errors': error_entries(filter_form) if filter_form.errors else [],
+                'analysis_query': self.request.GET,
             })
         if tab == 'cambios':
             # El paciente ya viene filtrado por psicólogo (get_queryset): su historial también.

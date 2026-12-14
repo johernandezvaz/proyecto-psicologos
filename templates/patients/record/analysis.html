@@ -1,0 +1,169 @@
+{% comment %}
+Pestaña Análisis: repeticiones entre sesiones (patients/analysis/report.py).
+- Los controles van por GET (rango, fechas, archivadas, vista): ninguno lleva texto clínico.
+- Burbujas: SVG que dibuja static/js/patients/analysis.js a partir de #analysis-data (json_script).
+  Sin JavaScript se ven la tabla de datos, el mapa de calor y todos los detalles.
+- Mapa de calor: tabla HTML (accesible tal cual); la intensidad sale de clases heat-0…4, nunca de estilos en línea.
+{% endcomment %}
+<p class="analysis-disclaimer">{% include "includes/icon.html" with name="info" %}<span>Las frecuencias son una ayuda para notar patrones; la interpretación clínica es tuya.</span></p>
+
+<form method="get" class="analysis-controls card" aria-label="Opciones del análisis">
+    <input type="hidden" name="seccion" value="analisis">
+    {% include "includes/error_summary.html" with error_list=analysis_errors %}
+    <div class="analysis-controls__fields">
+        <div class="field">
+            <label class="field__label" for="{{ analysis_form.rango.id_for_label }}">{{ analysis_form.rango.label }}</label>
+            {{ analysis_form.rango }}
+        </div>
+        {% with field=analysis_form.desde %}
+        <div class="field{% if field.errors %} field--error{% endif %}">
+            <label class="field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="field__error" id="{{ field.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ field.errors|join:" " }}</span></p>{% endif %}
+        </div>
+        {% endwith %}
+        {% with field=analysis_form.hasta %}
+        <div class="field{% if field.errors %} field--error{% endif %}">
+            <label class="field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="field__error" id="{{ field.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ field.errors|join:" " }}</span></p>{% endif %}
+        </div>
+        {% endwith %}
+        <fieldset class="analysis-controls__view">
+            <legend class="field__label">{{ analysis_form.vista.label }}</legend>
+            {% for radio in analysis_form.vista %}
+            <label class="radio-pill" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+            {% endfor %}
+        </fieldset>
+    </div>
+    <div class="analysis-controls__actions">
+        <label class="checkbox" for="{{ analysis_form.archivadas.id_for_label }}">{{ analysis_form.archivadas }}<span>{{ analysis_form.archivadas.label }}</span></label>
+        <button type="submit" class="btn btn-outline">Actualizar</button>
+        <a href="{% url 'analysis_settings' %}" class="btn btn-text">Temas y términos ignorados</a>
+    </div>
+</form>
+
+{% if not analysis.enough %}
+<section class="card empty-state empty-state--inline">
+    <h2 class="empty-state__title">Aún no hay suficientes notas</h2>
+    <p class="empty-state__text">El análisis necesita al menos 3 notas en las sesiones elegidas{% if analysis.note_count %}; ahora hay {{ analysis.note_count }}{% endif %}. Con más sesiones se pueden comparar las más recientes con las anteriores.</p>
+    {% if not patient.is_archived %}<a href="{% url 'note_create' patient.pk %}" class="btn btn-outline">{% include "includes/icon.html" with name="plus" %}Escribir una nota</a>{% endif %}
+</section>
+{% elif analysis.themes_missing %}
+<section class="card empty-state empty-state--inline">
+    <h2 class="empty-state__title">Aún no tienes temas</h2>
+    <p class="empty-state__text">Un tema agrupa varias palabras, por ejemplo «Sueño»: dormir, insomnio, pesadilla. Sirve para todos tus pacientes.</p>
+    <a href="{% url 'theme_create' %}" class="btn btn-outline">{% include "includes/icon.html" with name="plus" %}Crear un tema</a>
+</section>
+{% elif not analysis.items %}
+<section class="card empty-state empty-state--inline">
+    <h2 class="empty-state__title">No hay nada que mostrar</h2>
+    <p class="empty-state__text">{% if analysis.view == 'temas' %}Ninguno de tus temas aparece en estas sesiones.{% else %}Las notas de estas sesiones no tienen palabras para analizar, o las ignoraste todas.{% endif %}</p>
+</section>
+{% else %}
+{% with first=analysis.sessions|first last=analysis.sessions|last %}
+<p class="analysis-meta tabular">{{ analysis.note_count }} sesiones, del {{ first.date|date:"j \d\e F \d\e Y"|lower }} al {{ last.date|date:"j \d\e F \d\e Y"|lower }}.{% if analysis.has_archived %} Las marcadas con * son notas archivadas.{% endif %}</p>
+{% endwith %}
+
+<section class="card analysis-section" aria-labelledby="bubbles-title">
+    <h2 class="section-title" id="bubbles-title">{% if analysis.view == 'temas' %}Temas más frecuentes{% else %}Términos más frecuentes{% endif %}</h2>
+    <ul class="analysis-legend" aria-label="Leyenda">
+        <li><span class="legend-swatch legend-swatch--up" aria-hidden="true">↑</span>En aumento: más menciones en la mitad reciente de las sesiones</li>
+        <li><span class="legend-swatch legend-swatch--down" aria-hidden="true">↓</span>A la baja</li>
+        <li><span class="legend-swatch legend-swatch--stable" aria-hidden="true">→</span>Estable</li>
+        <li class="analysis-legend__size">El tamaño de cada burbuja es el número de menciones.</li>
+    </ul>
+    <div class="analysis-bubbles" data-analysis-bubbles hidden></div>
+    <p class="field__help analysis-bubbles__help" data-analysis-bubbles-help hidden>Elige una burbuja (con clic, o con Tab y Enter) para ver su detalle abajo. Las flechas del teclado pasan de una a otra.</p>
+    {{ analysis.bubbles|json_script:"analysis-data" }}
+    <div class="log-table-wrap analysis-table" data-analysis-table>
+    <table class="log-table">
+        <caption class="visually-hidden">{% if analysis.view == 'temas' %}Temas{% else %}Términos{% endif %} más frecuentes en las sesiones elegidas</caption>
+        <thead>
+            <tr>
+                <th scope="col">{% if analysis.view == 'temas' %}Tema{% else %}Término{% endif %}</th>
+                <th scope="col">Menciones</th>
+                <th scope="col">Sesiones con menciones</th>
+                <th scope="col">Tendencia</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in analysis.items %}
+            <tr>
+                <th scope="row"><a href="#detalle-{{ forloop.counter0 }}" data-analysis-select="{{ forloop.counter0 }}">{{ item.label }}</a></th>
+                <td class="tabular">{{ item.total }}</td>
+                <td class="tabular">{{ item.sessions }} de {{ analysis.note_count }}</td>
+                <td><span aria-hidden="true">{{ item.trend_arrow }}</span> {{ item.trend_label }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+
+<section class="card analysis-section" aria-labelledby="heatmap-title">
+    <h2 class="section-title" id="heatmap-title">Por sesión</h2>
+    <p class="field__help">Cada columna es una sesión, de la más antigua a la más reciente. Más oscuro, más menciones; el número es el conteo.</p>
+    <div class="heatmap-scroll" tabindex="0" role="region" aria-labelledby="heatmap-title">
+        <table class="heatmap">
+            <caption class="visually-hidden">Menciones por sesión</caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="heatmap__corner">{% if analysis.view == 'temas' %}Tema{% else %}Término{% endif %}</th>
+                    {% for session in analysis.sessions %}
+                    <th scope="col" class="heatmap__date tabular{% if session.archived %} heatmap__date--archived{% endif %}">
+                        <a href="{{ session.url }}" aria-label="Sesión del {{ session.date|date:'j \d\e F \d\e Y'|lower }}{% if session.archived %} (archivada){% endif %}">{{ session.date|date:"j M"|lower }}{% if session.archived %}*{% endif %}</a>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in analysis.items %}
+                <tr data-analysis-row="{{ forloop.counter0 }}">
+                    <th scope="row" class="heatmap__label">
+                        {% if item.color %}<span class="theme-dot theme-dot--{{ item.color }}" aria-hidden="true"></span>{% endif %}<a href="#detalle-{{ forloop.counter0 }}" data-analysis-select="{{ forloop.counter0 }}">{{ item.label }}</a>
+                    </th>
+                    {% for cell in item.cells %}
+                    <td class="heatmap__cell heat-{{ cell.level }} tabular">{% if cell.count %}{{ cell.count }}{% else %}<span class="visually-hidden">0</span>{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="analysis-details" aria-labelledby="details-title">
+    <h2 class="section-title" id="details-title">Detalle</h2>
+    {% for item in analysis.items %}
+    <article class="card analysis-detail" id="detalle-{{ forloop.counter0 }}" data-analysis-detail="{{ forloop.counter0 }}" tabindex="-1" aria-labelledby="detalle-{{ forloop.counter0 }}-title">
+        <div class="analysis-detail__head">
+            <h3 class="analysis-detail__title" id="detalle-{{ forloop.counter0 }}-title">{% if item.color %}<span class="theme-dot theme-dot--{{ item.color }}" aria-hidden="true"></span>{% endif %}{{ item.label }}</h3>
+            <span class="badge-pill trend-badge trend-badge--{{ item.trend }}"><span aria-hidden="true">{{ item.trend_arrow }}</span>{{ item.trend_label }}</span>
+        </div>
+        <p class="analysis-detail__stats tabular">{{ item.total }} mención{{ item.total|pluralize:"es" }} en {{ item.sessions }} de {{ analysis.note_count }} sesiones.</p>
+        {% if item.is_theme %}<p class="field__help">Cuenta: {{ item.terms|join:", " }}.</p>{% endif %}
+        {% if item.snippets %}
+        <ol class="snippets">
+            {% for snippet in item.snippets %}
+            <li class="snippet">
+                <p class="snippet__text">{{ snippet.before }}<mark>{{ snippet.match }}</mark>{{ snippet.after }}</p>
+                <p class="snippet__source"><a href="{{ snippet.url }}">{{ snippet.date|date:"j \d\e F \d\e Y"|lower }}<span class="visually-hidden">: abrir la nota</span></a>{% if snippet.archived %} <span class="badge-pill">Archivada</span>{% endif %}</p>
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+        {% if not item.is_theme %}
+        <form method="post" action="{% url 'analysis_ignore_term' patient.pk %}" class="analysis-detail__ignore">
+            {% csrf_token %}
+            <input type="hidden" name="term" value="{{ item.key }}">
+            <input type="hidden" name="label" value="{{ item.label }}">
+            {% for name, value in analysis_query.items %}{% if name != 'seccion' %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}
+            <button type="submit" class="btn btn-text">Ignorar este término</button>
+            <span class="field__help">Deja de aparecer en el análisis de todos tus pacientes. Tus notas no cambian.</span>
+        </form>
+        {% endif %}
+    </article>
+    {% endfor %}
+</section>
+{% endif %}

@@ -315,6 +315,13 @@ PERMISSIONS_POLICY = {
     'usb': '()',
 }
 
+# ---------- Análisis de patrones (patients/analysis) ----------
+# Cambio relativo entre la mitad reciente y la anterior de las sesiones a partir del cual un
+# término se marca «en aumento» o «a la baja» (0.3 = 30 %). Por debajo, «estable».
+ANALYSIS_TREND_THRESHOLD = float(os.environ.get('ANALYSIS_TREND_THRESHOLD', '0.3'))
+ANALYSIS_MAX_ITEMS = 15     # burbujas y filas del mapa de calor
+ANALYSIS_MIN_NOTES = 3      # con menos notas se muestra un estado vacío
+
 # ---------- Correo ----------
 # SMTP por variables de entorno (hoy, Gmail con contraseña de aplicación). EMAIL_BACKEND es opcional:
 # en desarrollo, 'django.core.mail.backends.console.EmailBackend' imprime los correos en la terminal.

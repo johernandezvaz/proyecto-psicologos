@@ -1,0 +1,27 @@
+# Palabras frecuentes en una nota clínica que no dicen nada del paciente (verbos de reporte,
+# nombres del encuadre). Se comparan por lema y sin acentos: "refiere" y "refirió" -> referir.
+# Cada psicólogo puede ignorar más términos desde Perfil › Análisis.
+# Si cambias este archivo, sube ANALYZER_VERSION en patients/analysis/text.py.
+paciente
+pacientes
+sesion
+sesiones
+consulta
+consultorio
+terapia
+terapeuta
+psicologo
+psicologa
+cita
+nota
+referir
+comentar
+mencionar
+indicar
+senalar
+reportar
+expresar
+manifestar
+relatar
+platicar
+acudir

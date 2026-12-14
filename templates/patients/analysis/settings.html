@@ -1,0 +1,69 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Análisis · Perfil · SigmundFiles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
+<link rel="stylesheet" href="{% static 'css/patients/analysis.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page page--form">
+    <nav class="breadcrumbs" aria-label="Ruta">
+        <ol>
+            <li><a href="{% url 'profile' %}">Perfil</a></li>
+            <li aria-current="page">Análisis</li>
+        </ol>
+    </nav>
+
+    <header class="form-header analysis-settings__header">
+        <h1 class="page-title">Análisis de patrones</h1>
+        <a href="{% url 'theme_create' %}" class="btn btn-primary">{% include "includes/icon.html" with name="plus" %}Nuevo tema</a>
+    </header>
+    <p class="analysis-disclaimer">{% include "includes/icon.html" with name="info" %}<span>Lo que configures aquí aplica a todos tus pacientes. No cambia ninguna nota.</span></p>
+
+    <section class="card analysis-section" aria-labelledby="themes-title">
+        <h2 class="section-title" id="themes-title">Mis temas</h2>
+        <p class="field__help">Un tema suma las menciones de varias palabras o sinónimos. Por ejemplo, «Sueño»: dormir, insomnio, pesadilla, desvelo.</p>
+        {% if themes %}
+        <ul class="theme-list">
+            {% for theme in themes %}
+            <li class="theme-list__item">
+                <div class="theme-list__text">
+                    <p class="theme-list__name"><span class="theme-dot theme-dot--{{ theme.color }}" aria-hidden="true"></span>{{ theme.name }} <span class="visually-hidden">(color {{ theme.get_color_display|lower }})</span></p>
+                    <p class="field__help">{{ theme.term_list|join:", " }}</p>
+                </div>
+                <div class="theme-list__actions">
+                    <a href="{% url 'theme_edit' theme.pk %}" class="btn btn-text">Editar<span class="visually-hidden"> el tema {{ theme.name }}</span></a>
+                    <a href="{% url 'theme_delete' theme.pk %}" class="btn btn-text">Eliminar<span class="visually-hidden"> el tema {{ theme.name }}</span></a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="analysis-settings__empty">Aún no tienes temas.</p>
+        {% endif %}
+    </section>
+
+    <section class="card analysis-section" aria-labelledby="ignored-title">
+        <h2 class="section-title" id="ignored-title">Términos ignorados</h2>
+        <p class="field__help">Se ignoran desde el detalle de un término, en la pestaña Análisis de un expediente. Además, siempre se omiten palabras como «paciente», «sesión», «refiere» o «comenta».</p>
+        {% if ignored %}
+        <ul class="theme-list">
+            {% for term in ignored %}
+            <li class="theme-list__item">
+                <p class="theme-list__name">{{ term.label }}</p>
+                <form method="post" action="{% url 'ignored_term_restore' term.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-text">Volver a mostrar<span class="visually-hidden"> {{ term.label }}</span></button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="analysis-settings__empty">No has ignorado ningún término.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

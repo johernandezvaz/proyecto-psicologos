@@ -79,6 +79,12 @@
                 <a href="{% url 'account_activity' %}" class="btn btn-text profile-aside__action">Ver actividad de la cuenta</a>
             </section>
 
+            <section class="card" aria-labelledby="analysis-settings-title">
+                <h2 class="section-title" id="analysis-settings-title">Análisis</h2>
+                <p class="field__help">Temas que agrupan varias palabras y términos que prefieres no ver en el análisis de patrones.</p>
+                <a href="{% url 'analysis_settings' %}" class="btn btn-text profile-aside__action">Temas y términos ignorados</a>
+            </section>
+
             <section class="card" aria-labelledby="dictation-title">
                 <h2 class="section-title" id="dictation-title">Dictado por voz</h2>
                 {% if user.dictation_consent_at %}

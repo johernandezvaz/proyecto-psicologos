@@ -30,11 +30,13 @@ class AccessLog(models.Model):
     EDIT_VIEW = 'edit_view'
     NOTE_VIEW = 'note_view'
     EXPORT = 'export'
+    ANALYSIS_VIEW = 'analysis_view'
     ACTIONS = [
         (VIEW, 'Abrió el expediente'),
         (EDIT_VIEW, 'Abrió un formulario de edición'),
         (NOTE_VIEW, 'Leyó una nota'),
         (EXPORT, 'Exportó el expediente a PDF'),
+        (ANALYSIS_VIEW, 'Abrió el análisis de patrones'),
     ]
     DEDUPE_WINDOW = timedelta(minutes=5)
 
@@ -43,7 +45,7 @@ class AccessLog(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.DO_NOTHING, db_constraint=False, related_name='+')
     note = models.ForeignKey('patients.Note', on_delete=models.DO_NOTHING, db_constraint=False, related_name='+',
                              null=True, blank=True)
-    action = models.CharField(max_length=10, choices=ACTIONS)
+    action = models.CharField(max_length=20, choices=ACTIONS)
     # Contexto sin datos clínicos: opciones de exportación, "versión anterior de la foto", etc.
     detail = models.CharField(max_length=200, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)

@@ -23,6 +23,10 @@ NAV_SECTIONS = {
     'two_factor_setup': 'profile',
     'two_factor_disable': 'profile',
     'two_factor_recovery': 'profile',
+    'analysis_settings': 'profile',
+    'theme_create': 'profile',
+    'theme_edit': 'profile',
+    'theme_delete': 'profile',
 }
 
 

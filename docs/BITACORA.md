@@ -1,15 +1,16 @@
 # Bitácora de accesos al expediente
 
 > Regla permanente (CLAUDE.md): **toda lectura de datos clínicos queda en la bitácora.**
-> Modelo: `patients.models.AccessLog`. Migraciones: `patients/0007` (tabla y *triggers*) y `patients/0008` (acciones nuevas, nota y detalle).
+> Modelo: `patients.models.AccessLog`. Migraciones: `patients/0007` (tabla y *triggers*) `patients/0008` (acciones nuevas, nota y detalle) y `patients/0010` (`action` admite hasta 20 caracteres, para `analysis_view`).
 
 ## Qué se registra
 
 | Acción (`action`) | Cuándo | Vista |
 |---|---|---|
-| `view` · Abrió el expediente | Cualquier pestaña del expediente (`/patients/<id>/`); también una foto anterior desde «Cambios» (`detail = "Foto del historial de cambios"`) | `PatientDetailView`, `PatientHistoryImageView` |
+| `view` · Abrió el expediente | Cualquier pestaña del expediente (`/patients/<id>/`) salvo «Análisis»; también una foto anterior desde «Cambios» (`detail = "Foto del historial de cambios"`) | `PatientDetailView`, `PatientHistoryImageView` |
 | `edit_view` · Abrió un formulario de edición | `GET` de cada sección de edición (datos, historial, familia); la sección va en `detail` | `PatientUpdateView` |
 | `note_view` · Leyó una nota | Editor de la nota (`detail = "Editor"`), vista de lectura y una imagen anterior de la nota desde «Cambios» (`detail = "Imagen del historial de cambios"`); guarda la nota en `note` | `NoteUpdateView`, `NoteDetailView`, `PatientHistoryImageView` |
+| `analysis_view` · Abrió el análisis de patrones | Pestaña «Análisis» (`?seccion=analisis`), con cualquier rango o vista. `detail` va vacío: los términos y fragmentos son clínicos | `PatientDetailView` |
 | `export` · Exportó el expediente a PDF | Cada exportación; `detail` dice qué opciones se eligieron (p. ej. «PDF con notas archivadas, sin imágenes») | `PatientExportView` |
 
 Cada fila guarda: usuario, paciente, nota (si aplica), acción, detalle sin datos clínicos, IP real (detrás del proxy, `TRUSTED_PROXY_COUNT`) y fecha.
@@ -37,3 +38,9 @@ Cada fila guarda: usuario, paciente, nota (si aplica), acción, detalle sin dato
 ## Archivos que el historial sigue citando
 
 Relacionado con la regla «nada clínico se borra»: una foto o imagen de nota reemplazada o quitada **no se borra** de Cloudinary mientras alguna fila de las tablas `Historical*` la cite (`patients/media.py › is_referenced`). `cleanup_orphan_media` también revisa el historial antes de listar un recurso como huérfano.
+
+## Análisis de patrones
+
+- Se calcula en el servidor, al momento y solo para el psicólogo dueño (404 para lo ajeno). No genera imágenes ni archivos y nada sale a Cloudinary ni a otro servicio.
+- Los conteos por nota (`NoteTerm`) son un dato derivado del contenido: se recalculan al crear o editar una nota y no llevan historial propio (el historial está en la nota).
+- Los términos y fragmentos no van en `<title>`, en la URL, en mensajes flash, en logs ni en correos. «Ignorar este término» manda el término por `POST` y redirige sin él.

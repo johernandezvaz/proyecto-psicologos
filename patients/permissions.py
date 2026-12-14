@@ -11,7 +11,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ImproperlyConfigured
 from django.shortcuts import get_object_or_404
 
-from patients.models import HouseholdMember, MedicalHistory, Note, Parent, Patient, Sibling
+from patients.models import (HouseholdMember, IgnoredTerm, MedicalHistory, Note, NoteTerm, Parent, Patient,
+                             Sibling, Theme)
 
 # Camino desde cada modelo hasta el psicólogo dueño.
 OWNER_PATHS = {
@@ -21,6 +22,9 @@ OWNER_PATHS = {
     Parent: 'patient__psychologist',
     Sibling: 'patient__psychologist',
     HouseholdMember: 'patient__psychologist',
+    NoteTerm: 'note__patient__psychologist',
+    Theme: 'psychologist',
+    IgnoredTerm: 'psychologist',
 }
 
 

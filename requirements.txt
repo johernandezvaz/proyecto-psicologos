@@ -9,6 +9,7 @@ django-otp==1.8.1
 segno==1.6.6
 django-csp==4.0
 weasyprint==70.0  # PDF del expediente; necesita Pango (ver Dockerfile)
+simplemma==2.0.0  # lemas en español para el análisis de patrones; datos incluidos, sin descargas
 
 # Base de datos y despliegue
 dj-database-url==3.1.2

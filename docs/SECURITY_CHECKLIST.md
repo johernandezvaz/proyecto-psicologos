@@ -70,12 +70,13 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 
 ## D3. Despliegue de la fase 3 (SEO y vista previa al compartir)
 
-- [x] **`SITE_URL`**: ya fijada en `render.yaml` como `https://www.sigmundfiles.com`, junto con `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` (2026-12-14).
+- [x] **`SITE_URL`**: ya fijada en `render.yaml` como `https://sigmundfiles.com`, junto con `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` (2026-12-14).
 - [ ] **Health check**: `render.yaml` pasa de `/` a `/healthz` (200 sin base de datos ni redirecciones).
   - Si el servicio se creó como Blueprint, se aplica al sincronizar.
   - Si no, cámbialo a mano en Settings › Health Check Path.
 - [ ] **Opcionales**: `GOOGLE_SITE_VERIFICATION` y `BING_SITE_VERIFICATION` (solo el valor de `content`). `CANONICAL_HOST_REDIRECT` queda en `False` hasta tener dominio propio.
-- [ ] **Dominio `www.sigmundfiles.com`**: falta lo manual de `docs/DOMINIO.md`: agregar los dos dominios en Render, los registros DNS, activar `CANONICAL_HOST_REDIRECT` cuando estén verificados, y Search Console y Bing.
+- [x] **Dominio `sigmundfiles.com`**: verificado en Render y `CANONICAL_HOST_REDIRECT=True` en `render.yaml` (2026-12-14).
+- [ ] **Buscadores y comprobaciones tras desplegar**: pasos 2 a 4 de `docs/DOMINIO.md` (redirecciones, Search Console y Bing).
 - [ ] **Privacidad**: robots.txt solo deja rastrear la landing, el login y el registro. Todo lo demás (sesión, recuperación con token, 2FA, errores) responde con `X-Robots-Tag: noindex, nofollow` y la meta `noindex`. Hay una prueba que recorre todas las rutas privadas.
 
 ## D4. Despliegue de la fase 4 (integridad del expediente)

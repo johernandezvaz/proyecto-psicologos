@@ -34,20 +34,21 @@ services:
         sync: false
       - key: CLOUDINARY_FOLDER
         value: sigmundfiles
-      # Dominio propio (docs/DOMINIO.md). La forma canónica es con www; sigmundfiles.com y
-      # *.onrender.com redirigen a ella cuando CANONICAL_HOST_REDIRECT="True".
+      # Dominio propio (docs/DOMINIO.md). La forma canónica es sin www, igual que en Render
+      # (Custom Domains: www.sigmundfiles.com «redirects to sigmundfiles.com» en el borde de Render).
+      # Nunca pongas www aquí sin cambiar antes esa redirección en Render: sería un bucle.
       # URL pública sin barra final: canonical, Open Graph, JSON-LD, robots.txt y sitemap.xml.
       - key: SITE_URL
-        value: https://www.sigmundfiles.com
+        value: https://sigmundfiles.com
       # El host de Render (RENDER_EXTERNAL_HOSTNAME) se agrega solo a las dos listas.
       - key: ALLOWED_HOSTS
-        value: www.sigmundfiles.com,sigmundfiles.com
+        value: sigmundfiles.com,www.sigmundfiles.com
       - key: CSRF_TRUSTED_ORIGINS
-        value: https://www.sigmundfiles.com,https://sigmundfiles.com
-      # "True" solo cuando Render marque los dos dominios como Verified y con certificado: antes,
-      # mandaría a los usuarios a un dominio que todavía no responde. /healthz nunca se redirige.
+        value: https://sigmundfiles.com,https://www.sigmundfiles.com
+      # Activa: sigmundfiles.onrender.com (y cualquier otro host permitido) redirige con 301 a
+      # SITE_URL. Dominios verificados en Render el 2026-12-14. /healthz nunca se redirige.
       - key: CANONICAL_HOST_REDIRECT
-        value: "False"
+        value: "True"
       # Opcionales: códigos de verificación (meta tag) de Google Search Console y Bing.
       - key: GOOGLE_SITE_VERIFICATION
         sync: false

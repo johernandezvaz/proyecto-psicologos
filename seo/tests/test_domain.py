@@ -1,4 +1,4 @@
-"""Dominio propio (www.sigmundfiles.com): redirección al host canónico y /healthz siempre en 200."""
+"""Dominio propio (sigmundfiles.com): redirección al host canónico y /healthz siempre en 200."""
 from django.test import TestCase, override_settings
 
 from sigmundfiles.tests_settings import load_settings
@@ -63,28 +63,29 @@ class HealthCheckTests(TestCase):
         self.assertNotEqual(self.client.post('/healthz').status_code, 200)
 
 
-REAL_SITE = 'https://www.sigmundfiles.com'
-REAL_HOSTS = ['www.sigmundfiles.com', 'sigmundfiles.com', 'sigmundfiles.onrender.com']
+REAL_SITE = 'https://sigmundfiles.com'
+REAL_HOSTS = ['sigmundfiles.com', 'www.sigmundfiles.com', 'sigmundfiles.onrender.com']
 
 
 @override_settings(SITE_URL=REAL_SITE, ALLOWED_HOSTS=REAL_HOSTS, CANONICAL_HOST_REDIRECT=True)
 class RealDomainTests(TestCase):
-    """www.sigmundfiles.com es el canónico; el dominio sin www y el de Render redirigen a él."""
+    """sigmundfiles.com es el canónico (como en Render). www lo redirige Render en su borde, pero si una
+    petición llegara a la app con www o con el host de Render, también se redirige: nunca hay bucle."""
 
     def test_www_is_served_and_others_redirect_to_it(self):
-        self.assertEqual(self.client.get('/', HTTP_HOST='www.sigmundfiles.com').status_code, 200)
-        for host in ('sigmundfiles.com', 'sigmundfiles.onrender.com'):
+        self.assertEqual(self.client.get('/', HTTP_HOST='sigmundfiles.com').status_code, 200)
+        for host in ('www.sigmundfiles.com', 'sigmundfiles.onrender.com'):
             with self.subTest(host):
                 response = self.client.get('/privacidad/?x=1', HTTP_HOST=host)
                 self.assertEqual(response.status_code, 301)
                 self.assertEqual(response['Location'], REAL_SITE + '/privacidad/?x=1')
 
     def test_seo_urls_use_the_domain(self):
-        landing = self.client.get('/', HTTP_HOST='www.sigmundfiles.com')
+        landing = self.client.get('/', HTTP_HOST='sigmundfiles.com')
         self.assertContains(landing, f'<link rel="canonical" href="{REAL_SITE}/">', html=True)
-        robots = self.client.get('/robots.txt', HTTP_HOST='www.sigmundfiles.com').content.decode()
+        robots = self.client.get('/robots.txt', HTTP_HOST='sigmundfiles.com').content.decode()
         self.assertIn(f'Sitemap: {REAL_SITE}/sitemap.xml', robots)
-        sitemap = self.client.get('/sitemap.xml', HTTP_HOST='www.sigmundfiles.com').content.decode()
+        sitemap = self.client.get('/sitemap.xml', HTTP_HOST='sigmundfiles.com').content.decode()
         self.assertIn(f'<loc>{REAL_SITE}/privacidad/</loc>', sitemap)
 
 
@@ -103,6 +104,6 @@ class RenderBlueprintDomainTests(TestCase):
         values = self.env_values()
         self.assertEqual(values['SITE_URL'], REAL_SITE)
         hosts = values['ALLOWED_HOSTS'].split(',')
-        self.assertEqual(hosts, ['www.sigmundfiles.com', 'sigmundfiles.com'])
+        self.assertEqual(hosts, ['sigmundfiles.com', 'www.sigmundfiles.com'])
         self.assertEqual(values['CSRF_TRUSTED_ORIGINS'].split(','), [f'https://{h}' for h in hosts])
         self.assertIn(values['CANONICAL_HOST_REDIRECT'], ('True', 'False'))

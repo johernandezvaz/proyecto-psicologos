@@ -26,7 +26,7 @@ class LegalPagesTests(TestCase):
 
     def test_privacy_lists_the_real_processors_and_arco_rights(self):
         response = self.client.get(reverse('privacy'))
-        for text in ('Render', 'Oregón', 'Cloudinary', 'PostgreSQL', 'Gmail', 'Google (Chrome)',
+        for text in ('Render', 'Oregón', 'Cloudinary', 'PostgreSQL', 'Resend', 'Google (Chrome)',
                      'Microsoft (Edge)', 'ARCO', 'NOM-004'):
             self.assertContains(response, text)
 

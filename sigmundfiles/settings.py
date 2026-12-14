@@ -210,7 +210,7 @@ TWO_FACTOR_LOGIN_TIMEOUT = 5 * 60  # segundos para escribir el código tras la c
 # ---------- Recuperación de contraseña ----------
 # Enlace de un solo uso (deja de valer al cambiar la contraseña) que caduca en 1 hora.
 PASSWORD_RESET_TIMEOUT = 60 * 60
-# Gmail permite ~500 envíos al día: nadie debe poder agotarlos.
+# El proveedor de correo tiene cuota diaria (Resend gratis: 100 al día): nadie debe poder agotarla.
 PASSWORD_RESET_LIMIT_PER_EMAIL = 3   # solicitudes por correo y hora
 PASSWORD_RESET_LIMIT_PER_IP = 10     # solicitudes por IP y hora
 # Verificación del correo al registrarse: enlace de un solo uso válido 24 h (accounts/verification.py).
@@ -323,7 +323,9 @@ ANALYSIS_MAX_ITEMS = 15     # burbujas y filas del mapa de calor
 ANALYSIS_MIN_NOTES = 3      # con menos notas se muestra un estado vacío
 
 # ---------- Correo ----------
-# SMTP por variables de entorno (hoy, Gmail con contraseña de aplicación). EMAIL_BACKEND es opcional:
+# SMTP por variables de entorno: Resend (smtp.resend.com, puerto 2587 con STARTTLS, usuario «resend» y
+# una API key como contraseña). El plan gratis de Render bloquea los puertos 25, 465 y 587: por eso
+# 2587. El dominio sigmundfiles.com está verificado en Resend (SPF y DKIM). EMAIL_BACKEND es opcional:
 # en desarrollo, 'django.core.mail.backends.console.EmailBackend' imprime los correos en la terminal.
 # Si falta alguna variable, la app arranca igual: accounts.mail registra el error y no envía.
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND') or 'django.core.mail.backends.smtp.EmailBackend'
@@ -335,7 +337,7 @@ except ValueError:
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', 'True')
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-# Remitente único de todos los correos: Gmail reescribe el From si no coincide con la cuenta.
+# Remitente único de todos los correos; debe ser del dominio verificado en Resend.
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_TIMEOUT = 10

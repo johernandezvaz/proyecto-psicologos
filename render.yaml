@@ -54,8 +54,9 @@ services:
         sync: false
       - key: BING_SITE_VERIFICATION
         sync: false
-      # Correo (recuperación de contraseña, avisos de seguridad). Sin ellas la app arranca
-      # pero no envía correos. Los valores se ponen en el panel, nunca aquí.
+      # Correo (verificación, recuperación de contraseña, avisos de seguridad) por Resend:
+      # smtp.resend.com, puerto 2587 (Render bloquea 25, 465 y 587), TLS, usuario «resend» y la
+      # API key como contraseña. Sin ellas la app arranca pero no envía. Valores solo en el panel.
       - key: EMAIL_HOST
         sync: false
       - key: EMAIL_PORT

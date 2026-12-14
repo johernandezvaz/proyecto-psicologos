@@ -34,7 +34,7 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 
 - [ ] **Revisar la región de almacenamiento** de tu cuenta de Cloudinary (por defecto, EE. UU.) y si tu plan permite elegirla.
 - [ ] **Revisar el contrato**: términos de servicio y DPA (acuerdo de tratamiento de datos) de Cloudinary. Confirma que actúa como encargado y que no usa las imágenes para otros fines.
-- [x] **Encargados en el aviso de privacidad**: `/privacidad/` ya lista Render, PostgreSQL, Cloudinary, el correo (Gmail) y el dictado (Google o Microsoft). Faltan los datos marcados `[COMPLETAR]` (ver D4).
+- [x] **Encargados en el aviso de privacidad**: `/privacidad/` ya lista Render, PostgreSQL, Cloudinary, el correo (Resend) y el dictado (Google o Microsoft). Faltan los datos marcados `[COMPLETAR]` (ver D4).
 
 ## D. Despliegue de esta fase
 
@@ -56,7 +56,11 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 ## D2. Despliegue de la fase 2 (cuenta y expediente)
 
 - [ ] **Correo**: las seis variables `EMAIL_*` y `DEFAULT_FROM_EMAIL` ya están en `render.yaml` con `sync: false`. Si falta alguna, la app arranca igual, pero no envía correos (el log dice qué variable falta, nunca su valor). Comprueba el envío con `python manage.py send_test_email <tu correo>`, en local y en Render (Shell).
-- [ ] **Gmail es temporal**: el límite de ~500 envíos diarios se protege con 3 solicitudes de recuperación por correo y 10 por IP cada hora. Al pasar a un proveedor transaccional con dominio propio, configura SPF, DKIM y DMARC y cambia solo las variables.
+- [ ] **Correo por Resend** (el plan gratis de Render bloquea los puertos SMTP 25, 465 y 587; por eso Gmail fallaba con `Network is unreachable`). En el panel de Render:
+  - `EMAIL_HOST=smtp.resend.com`, `EMAIL_PORT=2587`, `EMAIL_USE_TLS=True`, `EMAIL_HOST_USER=resend`;
+  - `EMAIL_HOST_PASSWORD` = una API key creada en el panel de Resend con permiso **Sending access** limitado a `sigmundfiles.com` (se pega directo en Render, no en el repo ni en chats);
+  - `DEFAULT_FROM_EMAIL=SigmundFiles <no-reply@sigmundfiles.com>`.
+  - El dominio debe estar **Verified** en Resend (ver `docs/DOMINIO.md`). Los límites de 3 envíos por correo y 10 por IP cada hora siguen vigentes; el plan gratis de Resend permite 100 correos al día.
 - [ ] **Migraciones nuevas** (se aplican solas con `RUN_MIGRATIONS=true`):
   - `accounts.0003` (límite de recuperación) y `accounts.0004` (códigos de recuperación de 2 pasos).
   - `otp_totp`: dispositivos TOTP de django-otp.

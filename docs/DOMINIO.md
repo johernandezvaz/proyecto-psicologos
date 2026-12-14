@@ -100,8 +100,8 @@ Para que Render sí lea el archivo: Blueprints › New Blueprint Instance › es
 - **Subdominio de Render**: puedes desactivar «Render Subdomain» en Custom Domains para que el servicio responda solo en `sigmundfiles.com`.
   - **No lo hagas mientras dependas de la redirección**: con él desactivado, los enlaces viejos a `sigmundfiles.onrender.com` dejan de funcionar en vez de redirigir.
   - El health check de Render no depende de ese subdominio.
-- **Correo con el dominio**: hoy los correos salen de Gmail. Al pasar a un proveedor transaccional con `@sigmundfiles.com`:
-  - configura SPF, DKIM y DMARC en el DNS;
-  - cambia `DEFAULT_FROM_EMAIL` y las `EMAIL_*` (ver `docs/SECURITY_CHECKLIST.md`, D2);
-  - actualiza el proveedor de correo en el aviso de privacidad (`docs/MISSING_COMPLIANCE.md`, P12).
+- **Correo con el dominio (Resend)**: `sigmundfiles.com` está dado de alta en Resend, región us-east-1, con rastreo de clics y aperturas **apagado** (no reescribe los enlaces de verificación ni rastrea a nadie).
+  - Registros en GoDaddy (los agrega el enlace de un clic de Resend): DKIM `resend._domainkey` (TXT), SPF en `send` (MX y TXT) y `rsend` (CNAME). No tocan el registro raíz ni el `www`.
+  - Recomendado: un DMARC propio en `_dmarc` (TXT), empezando con `v=DMARC1; p=none;` y endureciéndolo después.
+  - Variables en Render: ver `docs/SECURITY_CHECKLIST.md`, D2.
 - **HSTS**: ya está activo (1 año) en los hosts que responden. No actives *preload* ni `includeSubDomains` hasta estar seguro de que todos los subdominios de `sigmundfiles.com` sirven HTTPS.

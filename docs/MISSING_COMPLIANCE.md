@@ -28,11 +28,11 @@ Prioridad: **Alta** = exigido por la LFPDPPP para un aviso de privacidad válido
 | P5 | Alta | 7. Derechos ARCO | **Plazo de respuesta** a las solicitudes ARCO. | Se quitó. |
 | P6 | Alta | Sección nueva «Contacto» | **Contacto general**: correo, teléfono y domicilio. | La sección se eliminó. Al tenerlo, agrégala como 9. |
 | P7 | Alta | 4. Encargados y transferencias | **Proveedor de PostgreSQL**: nombre de la empresa. Está en la `DATABASE_URL` de Render (solo el nombre del proveedor; nunca copies la URL). | La fila dice «Proveedor de base de datos PostgreSQL». |
-| P8 | Alta | 4. Encargados y transferencias | **País o región de cada proveedor**: PostgreSQL, Cloudinary (región de la cuenta; por defecto EE. UU.), correo (Gmail) y dictado (Google o Microsoft). | Se quitó la columna «Dónde». Solo se publica la región de Render (Oregón, EE. UU.), que sale de `render.yaml`. Al tener los datos, recupera la columna. |
+| P8 | Alta | 4. Encargados y transferencias | **País o región de cada proveedor**: PostgreSQL, Cloudinary (región de la cuenta; por defecto EE. UU.), correo (Resend, us-east-1, ya publicado) y dictado (Google o Microsoft). | Se quitó la columna «Dónde». Solo se publica la región de Render (Oregón, EE. UU.), que sale de `render.yaml`. Al tener los datos, recupera la columna. |
 | P9 | Media | 4. Encargados y transferencias | **Contratos o DPA** (acuerdos de tratamiento de datos) con Render, el proveedor de PostgreSQL, Cloudinary y el de correo. Confirmar que ninguno usa los datos para otros fines. | Se quitó. |
 | P10 | Media | 4. Encargados y transferencias | **Si las transferencias internacionales necesitan consentimiento expreso** o están exceptuadas (art. 37 LFPDPPP). | El texto dice que hay transferencias, sin base legal. |
 | P11 | Media | 5. Cuánto tiempo los conservamos | **Qué pasa con los datos al cerrar una cuenta**. Ojo: el sistema no permite borrar una cuenta con pacientes (`on_delete=PROTECT`) y el expediente se conserva 5 años desde el último acto. | Se quitó. Hoy no existe una función para cerrar la cuenta. |
-| P12 | Baja | 4. Encargados y transferencias | **Proveedor de correo definitivo**: Gmail es temporal. Al cambiarlo, actualiza la fila. | Dice «hoy, Gmail de Google». |
+| P12 | ~~Baja~~ Resuelto | 4. Encargados y transferencias | ~~Proveedor de correo definitivo~~ | Dice «Resend (Estados Unidos)». |
 
 ## Términos de uso (`/terminos/`)
 

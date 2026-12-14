@@ -1,8 +1,8 @@
 # Análisis del sistema existente — SigmundFiles
 
-> Fecha: 2026-12-12 · Rama `main`, commit `d8cfb1a` ("Guardado de fotos").
-> Alcance: análisis **solo lectura**. No se ejecutó el sistema, ni las pruebas, ni migraciones, ni instalaciones.
-> Este documento sustituye la versión anterior (basada en `3013504`). Desde entonces cambiaron 4 archivos de código: `requirements.txt`, `sigmundfiles/settings.py`, `sigmundfiles/media_storage.py` (nuevo) y `sigmundfiles/tests.py` (nuevo): **las imágenes subidas ahora se guardan en Cloudinary como recursos privados**. El resto del código se verificó sin cambios con `git diff`.
+> Fecha: 2026-12-14 · Rama `main`, commit `ca3a587` ("Agregar SEO").
+> Alcance: análisis **solo lectura**, rehecho desde cero sobre el código actual. No se ejecutó el sistema, ni las pruebas, ni migraciones, ni instalaciones, ni se consultó ninguna base de datos o servicio externo.
+> Sustituye por completo a la versión anterior de este documento (basada en `d8cfb1a`). Desde entonces el repositorio sumó correo transaccional, recuperación de contraseña, verificación en dos pasos, baja de pacientes, exportación a PDF, historial de cambios visible, bitácora de accesos y una app de SEO.
 >
 > Convención: lo que no lleva marca se verificó leyendo el código. **(inferido)** = deducción no comprobada ejecutando. **(no determinable)** = no se puede saber con los archivos disponibles.
 
@@ -10,34 +10,39 @@
 
 ## 1. Resumen ejecutivo
 
-- **SigmundFiles** es una aplicación web Django para **psicólogos en consulta privada** en México (`es-mx`, `America/Mexico_City`, "cédula profesional").
-- Cada psicólogo es un usuario con correo y cédula y **solo ve a sus propios pacientes**: la regla está centralizada en `patients/permissions.py` y cubierta por pruebas.
-- Por paciente lleva un **expediente**: datos personales y foto, **historial médico fijo de 9 preguntas** (Nunca / Pasado / Presente), familia (padres o tutores, hermanos, personas del hogar) y **notas de sesión**.
-- Las notas se escriben o se **dictan por voz** (Web Speech API), guardan borrador local, admiten una imagen y **no se borran: se archivan y restauran**.
-- Fotos, imágenes de notas y nubes de palabras se guardan en **Cloudinary como privadas**, con URLs firmadas que caducan (1 h). Sin credenciales, se usa el disco local.
-- Todo cambio clínico queda **auditado** con `django-simple-history`, sin pantalla para consultarlo.
-- Cada nota recalcula una **nube de palabras** por paciente que **ninguna pantalla muestra**. Hay código de **OCR sin conectar**.
-- Propósito de negocio (inferido): sustituir el expediente en papel y reducir el tiempo de captura entre sesiones.
-- Estado: rediseño reciente y cuidado (accesibilidad, privacidad, pruebas). Huecos: no se puede dar de baja a un paciente, no hay recuperación de contraseña ni exportación, y **la imagen Docker no se puede construir con la configuración actual** (ver T1).
+- **SigmundFiles** es una aplicación web Django para **psicólogos en consulta privada en México** (`es-mx`, `America/Mexico_City`, cédula profesional).
+- Cada psicólogo es un usuario (correo + cédula) y **solo ve a sus propios pacientes**. La regla está centralizada en `patients/permissions.py` y cubierta por pruebas.
+- Por paciente lleva un **expediente**: datos personales y foto, **historial médico de 9 preguntas** (Nunca / Pasado / Presente), familia (padres o tutores, hermanos, personas del hogar) y **notas de sesión**.
+- Las notas se escriben o se **dictan por voz** (Web Speech API, con consentimiento), guardan un borrador en la pestaña, admiten una imagen y **se archivan en lugar de borrarse**.
+- Los pacientes se **dan de baja** (archivan) y se restauran. El expediente se puede **exportar a PDF** (pide la contraseña cada vez) y muestra un **historial de cambios** legible.
+- Seguridad de cuenta: límite de intentos (django-axes), 2FA opcional con TOTP y códigos de recuperación, recuperación de contraseña por correo y cierre de sesión a los 30 minutos sin actividad.
+- Las imágenes se guardan en **Cloudinary como recursos privados** con URLs firmadas que caducan. Se despliega en **Render** con Docker y **PostgreSQL**.
+- Propósito de negocio (inferido): sustituir el expediente en papel, reducir el tiempo de captura entre sesiones y cumplir la conservación de expedientes (la NOM-004 se cita en el código).
+- Estado: rediseño reciente, coherente y cuidado (accesibilidad, privacidad, 220 pruebas, CI). Huecos: bitácora sin pantalla y con puntos sin registrar, PDF incompleto, sin aviso de privacidad, sin agenda, sin roles ni consultorios compartidos.
 
 ## 2. Stack tecnológico
 
 | Capa | Tecnología | Versión (fuente) | Notas |
 |---|---|---|---|
-| Lenguaje | Python | 3.12 (`Dockerfile`: `python:3.12-slim`) | No hay `.python-version` |
-| Framework web | Django | 5.0.1 (`requirements.txt`) | Rama 5.0 sin soporte de seguridad desde abril de 2025 (inferido por el calendario de Django) |
-| Auditoría | django-simple-history | 3.4.0 | En Psychologist, Patient, Parent, Sibling, HouseholdMember, MedicalHistory, Note |
-| Imágenes | Pillow | 11.2.1 | `ImageField` |
-| Almacenamiento de archivos | cloudinary (SDK) | 1.48.0 | `sigmundfiles/media_storage.py` (storage propio, no `django-cloudinary-storage`) |
-| Configuración | python-dotenv 1.0.0, dj-database-url 2.3.0 | requirements | `.env` cargado en `settings.py` |
-| Base de datos | PostgreSQL vía `psycopg[binary]` | 3.3.10 | Cualquier motor por `DATABASE_URL`; acepta `sqlite:///` |
-| Estáticos | WhiteNoise | 6.8.2 | `CompressedManifestStaticFilesStorage` tolerante (`sigmundfiles/storage.py`) |
-| Servidor | Gunicorn | 23.0.0 | |
-| NLP / nube | nltk 3.8.1, wordcloud 1.9.4, matplotlib 3.8.2, numpy 1.26.4 | requirements | Datos `punkt` y `stopwords` descargados en la imagen Docker |
-| OCR (sin uso) | transformers, torch, opencv, pytesseract | **no** están en requirements | El código de `patients/services/ocr*` fallaría al importarse |
-| Frontend | Plantillas Django + CSS propio con tokens + JS vanilla | `static/` | Sin build ni framework JS. Fuentes Inter y Newsreader autoalojadas |
+| Lenguaje | Python | 3.12 (`Dockerfile` `python:3.12-slim`, CI, `pyproject.toml` `py312`) | |
+| Framework web | Django | 5.2.20 LTS (`requirements.txt`) | Soporte hasta abril de 2028 según el comentario del archivo |
+| Auditoría | django-simple-history | 3.13.0 | Psychologist (sin contraseña ni último acceso), Patient, Parent, Sibling, HouseholdMember, MedicalHistory, Note |
+| Límite de intentos | django-axes | 9.1.0 | 5 fallos por IP o por correo → 15 min de bloqueo |
+| 2FA | django-otp (TOTP) + segno (QR en SVG) | 1.8.1 / 1.6.6 | Opcional por usuario |
+| CSP | django-csp | 4.0 | Política estricta, sin JS ni CSS en línea (con nonce solo para el JSON-LD) |
+| PDF | WeasyPrint | 70.0 | Necesita Pango/HarfBuzz (instalados en el `Dockerfile`) |
+| Imágenes | Pillow | 13.0.0 | Limpieza de EXIF y redimensionado en `patients/images.py` |
+| Almacenamiento | cloudinary (SDK) | 1.48.0 | Storage propio `sigmundfiles/media_storage.py` |
+| Configuración | python-dotenv, dj-database-url | 1.2.4 / 3.1.2 | `.env` en desarrollo, variables de entorno en producción |
+| Base de datos | PostgreSQL vía `psycopg[binary]` | 3.3.10 | Cualquier motor por `DATABASE_URL` (acepta `sqlite:///`). Las pruebas usan SQLite en memoria |
+| Estáticos | WhiteNoise | 6.12.0 | Manifest + compresión con un storage "tolerante" (`sigmundfiles/storage.py`) |
+| Servidor | Gunicorn | 27.0.1 | Logger que oculta tokens de recuperación (`gunicorn.conf.py`) |
+| Frontend | Plantillas Django + CSS propio con tokens + JS vanilla | `static/` | Sin build. Fuentes Inter y Newsreader autoalojadas |
 | Navegador | Web Speech API (`es-MX`) | `static/js/patients/note-editor.js` | El audio lo procesa Google (Chrome) o Microsoft (Edge) |
-| Contenedor / hosting | Docker + Render (Blueprint) | `Dockerfile`, `render.yaml` | Plan `starter` con disco persistente (ahora innecesario, ver T4) |
+| Calidad | ruff, pip-audit, gitleaks, `makemigrations --check` | `.github/workflows/ci.yml` | 4 jobs en GitHub Actions |
+| Hosting | Docker + Render (Blueprint) | `Dockerfile`, `render.yaml` | Plan `starter`, región `oregon` (EE. UU.) |
+
+Que esas versiones existan publicadas es **(no determinable)** sin red. El CI las instala y las audita con pip-audit, pero no hay resultados de CI en el repositorio.
 
 ## 3. Mapa de archivos
 
@@ -45,334 +50,361 @@ Leyenda: ✅ Esencial · ⚙️ Configuración / soporte · ❓ Posiblemente sin
 
 ```
 proyecto-psicologos/
-├── manage.py                         ✅ CLI de Django
-├── requirements.txt                  ✅ Dependencias fijadas
-├── .env                              ⚙️ NO versionado. Contiene SECRET_KEY, DATABASE_URL (PostgreSQL con usuario y contraseña)
-│                                        y CLOUDINARY_* (API key y API secret). Ver T7
-├── .env.example                      ⚙️ Plantilla de variables. NO incluye las variables CLOUDINARY_* (T3)
-├── .gitignore / .dockerignore        ⚙️ Excluyen .env, db.sqlite3, media, staticfiles, docs, design
-├── .gitattributes                    ⚙️
-├── Dockerfile                        ⚙️ Imagen de producción. Su paso collectstatic falla con el settings actual (T1)
-├── docker/entrypoint.sh              ⚙️ Aplica migraciones (RUN_MIGRATIONS) y lanza Gunicorn
-├── render.yaml                       ⚙️ Blueprint de Render. Sin variables CLOUDINARY_*; disco y MEDIA_ROOT ya innecesarios (T4)
-├── db.sqlite3                        ❓ Local, no versionado; solo se usa si DATABASE_URL=sqlite
-├── CLAUDE.md                         ❓ Vacío (0 bytes)
+├── manage.py                     ✅ CLI de Django
+├── requirements.txt              ✅ Dependencias fijadas
+├── Dockerfile                    ✅ Imagen de producción (Pango, collectstatic, usuario sin privilegios)
+├── docker/entrypoint.sh          ✅ Aplica migraciones al arrancar (RUN_MIGRATIONS) y lanza Gunicorn
+├── gunicorn.conf.py              ⚙️ Logger que oculta tokens de recuperación en el log de accesos
+├── render.yaml                   ⚙️ Blueprint de Render (variables, health check /healthz)
+├── .env.example                  ⚙️ Plantilla de variables (sin valores)
+├── .gitignore / .dockerignore / .gitattributes   ⚙️
+├── .gitleaks.toml                ⚙️ Reglas de gitleaks + excepción para la contraseña ficticia de pruebas
+├── pyproject.toml                ⚙️ Solo configuración de ruff
+├── .github/workflows/ci.yml      ⚙️ Pruebas, ruff, pip-audit, gitleaks
+├── CLAUDE.md                     ❓ Vacío (0 bytes)
+├── docs/
+│   ├── ANALISIS_SISTEMA.md       ⚙️ Este documento
+│   ├── SECURITY_CHECKLIST.md     ⚙️ Pasos manuales de seguridad y despliegue (rotar credenciales, VACUUM, etc.)
+│   └── DOMINIO.md                ⚙️ Pasos para el dominio propio
+├── design/DESIGN.md              ⚙️ Sistema de diseño (marca, tokens, componentes, reglas de privacidad en UI)
+├── scripts/build_og_image.py     ⚙️ Genera static/img/brand/og-image.png (se ejecuta a mano)
 │
-├── sigmundfiles/                     ✅ Proyecto Django
-│   ├── settings.py                   ✅ Config por entorno. Exige SECRET_KEY y DATABASE_URL; exige Cloudinary si DEBUG=False
-│   ├── urls.py                       ✅ '', admin/, accounts/, patients/ + /media/ (solo con DEBUG)
-│   ├── media_storage.py              ✅ PrivateCloudinaryStorage: subida privada, nombre aleatorio, URL firmada con caducidad
-│   ├── storage.py                    ⚙️ Storage de estáticos que no tumba la página si falta un archivo
-│   ├── tests.py                      ⚙️ 3 pruebas del storage de Cloudinary (API simulada)
-│   ├── wsgi.py                       ✅ Entrada WSGI (Gunicorn)
-│   └── asgi.py                       ❓ Generado por Django, no se usa
+├── sigmundfiles/                 ✅ Proyecto Django
+│   ├── settings.py               ✅ Toda la configuración por variables de entorno; falla al arrancar si faltan las obligatorias
+│   ├── urls.py                   ✅ '', seo, accounts/, patients/, admin/ (solo con ADMIN_ENABLED) y media (solo DEBUG)
+│   ├── wsgi.py / asgi.py         ✅ / ⚙️ (Gunicorn usa wsgi)
+│   ├── media_storage.py          ✅ Storage privado de Cloudinary (URLs firmadas, nombres aleatorios)
+│   ├── storage.py                ✅ Storage de estáticos que no tumba la página si falta un archivo
+│   ├── middleware.py             ✅ Cabecera Permissions-Policy (micrófono solo para el propio sitio)
+│   ├── log_redaction.py          ⚙️ Expresión regular que oculta tokens de recuperación
+│   └── tests*.py                 ⚙️ Pruebas de settings, cabeceras, limpieza y aislamiento
 │
-├── accounts/                         ✅ Psicólogos: registro, login, perfil, dashboard
-│   ├── models.py                     ✅ Psychologist (AbstractUser, login por email)
-│   ├── urls.py                       ✅ login, logout, register, profile, profile/edit, profile/password, dashboard
-│   ├── views/auth.py                 ✅ LoginView, LogoutView (solo POST), RegisterView, ErrorSummaryMixin
-│   ├── views/profile.py              ✅ DashboardView, ProfileView, ProfileEditView, PasswordChangeView
-│   ├── views/landing.py              ✅ LandingView (portada pública)
-│   ├── views/__init__.py             ⚙️ Reexporta vistas (omite PasswordChangeView; sin efecto)
-│   ├── forms/auth.py                 ✅ LoginForm, PsychologistRegistrationForm
-│   ├── forms/profile.py              ✅ ProfileEditForm, PasswordForm
-│   ├── context_processors.py         ✅ nav_section (menú activo)
-│   ├── migrations/0001_initial.py    ✅ Psychologist + HistoricalPsychologist
-│   ├── admin.py                      ❓ Vacío: ningún modelo registrado en /admin/
-│   └── tests/test_auth.py            ⚙️ 4 pruebas de acceso
+├── accounts/                     ✅ Psicólogos y seguridad de la cuenta
+│   ├── models.py                 ✅ Psychologist (AUTH_USER_MODEL), PasswordResetRequest, RecoveryCode
+│   ├── urls.py                   ✅ Login, 2FA, logout, keepalive, recuperación y cambio de contraseña, perfil, dashboard
+│   ├── views/                    ✅ auth.py, two_factor.py, password_reset.py, profile.py (incluye Dashboard), landing.py
+│   ├── forms/                    ✅ auth.py, profile.py, two_factor.py
+│   ├── security.py               ✅ IP real tras proxy, bloqueo de axes, keepalive de sesión
+│   ├── two_factor.py             ✅ Lógica TOTP y códigos de recuperación
+│   ├── mail.py                   ✅ Envío de correos (hilo en segundo plano, sin datos clínicos, sin secretos en el log)
+│   ├── context_processors.py     ✅ Sección activa del menú lateral
+│   ├── apps.py                   ✅ Guarda last_login sin crear revisión en el historial
+│   ├── management/commands/send_test_email.py   ⚙️ Prueba de SMTP
+│   ├── migrations/0001–0004      ✅
+│   ├── admin.py                  ⚙️ Vacío a propósito
+│   ├── views/__init__.py         ❓ Exporta solo parte de las vistas; urls.py importa los módulos directamente
+│   └── tests/                    ⚙️ 63 pruebas
 │
-├── patients/                         ✅ Expediente clínico
-│   ├── models/patient.py             ✅ Patient
-│   ├── models/family.py              ✅ Parent, Sibling, HouseholdMember
-│   ├── models/medical.py             ✅ MedicalHistory (9 campos N/P/A)
-│   ├── models/notes.py               ✅ Note (archivable) y WordCloud
-│   ├── models/__init__.py            ✅ Reexporta modelos (con imports sobrantes)
-│   ├── constants.py                  ✅ MEDICAL_HISTORY_QUESTIONS (textos de las 9 preguntas)
-│   ├── permissions.py                ✅ PsychologistScopedMixin, scope_to, OWNER_PATHS
-│   ├── urls.py                       ✅ Rutas de pacientes y notas
-│   ├── views/patient.py              ✅ Lista+búsqueda, alta, expediente con pestañas, edición por secciones
-│   ├── views/notes.py                ✅ Crear, editar, archivar, restaurar nota
-│   ├── forms/base.py                 ✅ AccessibleFormMixin, error_entries, DateInput
-│   ├── forms/patient.py              ✅ PatientForm (foto ≤5 MB)
-│   ├── forms/medical.py              ✅ MedicalHistoryForm (guardado parcial)
-│   ├── forms/family.py               ✅ Formsets de familiares (FAMILY_GROUPS)
-│   ├── forms/notes.py                ✅ NoteForm (imagen ≤8 MB, duración 1–600)
-│   ├── services/word_cloud_service.py ✅ Importado por views/notes.py; su resultado no se muestra (U5)
-│   ├── services/text_analysis_service.py ✅ Tokeniza y genera el PNG de la nube
-│   ├── services/ocr_service.py       ❓ OCR con TrOCR. Sin uso; dependencias no instaladas
-│   ├── services/ocr/trocr_service.py ❓ OCR con Tesseract + OpenCV (el nombre dice TrOCR). Sin uso
-│   ├── services/ocr/error_handler.py ❓ Mensajes de error de OCR. Sin uso
-│   ├── templatetags/patient_extras.py ⚙️ Filtros get_choice_display, years_since
-│   ├── migrations/0001…0004          ✅ Esquema (reiniciado el 2026-12-12, ver T8)
-│   ├── admin.py                      ❓ Vacío
-│   └── tests/                        ⚙️ factories, test_flows (~15 pruebas), test_isolation (~20 pruebas)
+├── patients/                     ✅ Expediente clínico
+│   ├── models/                   ✅ patient.py, family.py, medical.py, notes.py, access.py (AccessLog)
+│   ├── permissions.py            ✅ PsychologistScopedMixin: aislamiento entre psicólogos (404 para lo ajeno)
+│   ├── views/patient.py          ✅ Lista, alta, expediente con pestañas, edición por secciones, baja, restauración, exportación
+│   ├── views/notes.py            ✅ Crear, editar, archivar y restaurar notas
+│   ├── forms/                    ✅ patient.py, medical.py, family.py (formsets), notes.py, base.py (accesibilidad, errores)
+│   ├── constants.py              ✅ Las 9 preguntas del historial médico
+│   ├── changes.py                ✅ Historial de cambios legible a partir de simple-history
+│   ├── export.py                 ✅ PDF con WeasyPrint, sin acceso a red
+│   ├── images.py                 ✅ Limpieza de imágenes (EXIF/GPS, tamaño, formato)
+│   ├── media.py                  ✅ Borra archivos al borrar filas; lista huérfanos
+│   ├── templatetags/patient_extras.py   ✅ Etiqueta de la escala y edad de familiares
+│   ├── management/commands/
+│   │   ├── cleanup_orphan_media.py      ⚙️ Lista o borra huérfanos en Cloudinary
+│   │   └── delete_word_clouds.py        ❓ "Uso único" para limpiar la función ya eliminada; sobra una vez ejecutado
+│   ├── migrations/0001–0007      ✅ (0004–0005 eliminan las nubes de palabras; 0007 crea triggers append-only en PostgreSQL)
+│   ├── admin.py                  ⚙️ Vacío a propósito
+│   └── tests/                    ⚙️ 95 pruebas + factories.py
 │
-├── templates/                        ✅ Todas las pantallas (ver §8)
+├── seo/                          ⚙️ SEO de páginas públicas (no toca datos clínicos)
+│   ├── middleware.py             ✅ /healthz (antes que todo), redirección a dominio canónico, X-Robots-Tag noindex
+│   ├── indexing.py, sitemaps.py, views.py (robots.txt), structured_data.py, urls_absolute.py, templatetags/seo.py
+│   └── tests/                    ⚙️ 42 pruebas
+│
+├── templates/
 │   ├── base_landing / base_auth / base_dashboard / base_error.html   ✅ Layouts
-│   ├── landing.html                  ✅ Portada pública
-│   ├── 400/403/403_csrf/404/500.html ✅ Páginas de error (Django las usa por nombre)
-│   ├── accounts/*.html               ✅ login, register, dashboard, profile, profile_edit, password_change
-│   ├── patients/*.html, form/, record/, notes/  ✅ Lista, alta/edición, expediente, notas
-│   └── includes/*.html               ✅ brand, field, error_summary, messages, icon (SVG inline), head_brand
+│   ├── landing.html, 400/403/403_csrf/404/500.html                   ✅
+│   ├── accounts/                 ✅ login, login_verify, register, dashboard, profile(_edit), password_*, two_factor_*
+│   ├── patients/                 ✅ patient_list, patient_form, patient_detail, patient_archive, patient_export
+│   │   ├── form/                 ✅ personal, medical, family, family_row
+│   │   ├── record/               ✅ summary, personal, medical, family, notes, changes, scale_badge
+│   │   ├── notes/                ✅ form, archive
+│   │   └── export/record.html    ✅ Plantilla del PDF
+│   ├── emails/                   ✅ Recuperación, 2FA activada/desactivada, correo de prueba (txt + html)
+│   └── includes/                 ✅ field, error_summary, messages, icon, brand, seo, robots_meta…
 │
-├── static/
-│   ├── css/, js/, fonts/             ✅ Todos los archivos están referenciados
-│   ├── img/brand/                    ✅ Logo, favicons, iconos del manifest
-│   │   ├── favicon-32.png            ❓ Sin referencias
-│   │   └── logo-mono.svg             ❓ Sin referencias (documentado para impresión)
-│   ├── img/empty/patients.svg        ✅ Ilustración de estado vacío
-│   ├── img/DESIGN.md                 ❓ Copia (con diferencias) de design/DESIGN.md; en desarrollo se publicaría en /static/
-│   └── site.webmanifest              ⚙️ PWA mínima (sin service worker)
-│
-├── design/DESIGN.md                  ⚙️ Sistema de diseño (marca, tokens, componentes, reglas de privacidad)
-└── docs/ANALISIS_SISTEMA.md          ⚙️ Este documento
+└── static/
+    ├── css/                      ✅ tokens.css, base, componentes, páginas, pdf/record.css
+    ├── js/                       ✅ app-shell, auth, session-timeout, patients/patient-form, patients/note-editor
+    ├── fonts/                    ✅ Inter y Newsreader (woff2) + licencias OFL
+    ├── img/brand/, img/empty/, img/icons/   ✅ Logo, favicons, og-image, ilustración de estado vacío
+    └── site.webmanifest          ⚙️
 ```
+
+Ya **no** existen el código muerto ni los duplicados del sistema original: OCR, nubes de palabras, vista de debug, `models.py`/`views.py` duplicados, `json_tags` y `db.sqlite3` versionado. Todas las referencias a estáticos desde las plantillas apuntan a archivos existentes (verificado por script).
 
 ## 4. Arquitectura
 
-Monolito Django renderizado en servidor (MPA), sin API ni frontend separado. JavaScript solo como mejora progresiva: todo funciona sin JS salvo agregar familiares y el dictado.
-
-Capas:
-
-1. **Presentación**: plantillas Django + CSS por componentes + JS vanilla por pantalla.
-2. **Vistas** (class-based views): `accounts.views.*`, `patients.views.*`. Toda vista clínica hereda `PsychologistScopedMixin`: exige sesión y filtra por dueño; lo ajeno responde 404.
-3. **Formularios**: validación y reglas de entrada (`forms/`), con `AccessibleFormMixin`.
-4. **Servicios**: nube de palabras (síncrona, dentro de la petición). OCR sin conectar.
-5. **Modelos / ORM**: `accounts.Psychologist`, `patients.*` y tablas `Historical*`.
-6. **Almacenamiento de archivos**: `STORAGES['default']` = `PrivateCloudinaryStorage` si hay credenciales y no son pruebas; si no, `FileSystemStorage` en `MEDIA_ROOT`.
-7. **Infraestructura**: PostgreSQL, Cloudinary, WhiteNoise para estáticos, Gunicorn en Docker sobre Render.
+Monolito Django con render en servidor, vistas basadas en clases y "mejora progresiva": todo funciona sin JavaScript salvo agregar familiares y el dictado. No hay API REST ni frontend separado.
 
 ```mermaid
 flowchart LR
     subgraph Navegador
-        UI[Plantillas HTML + CSS]
-        JS[JS: app-shell, auth,<br/>patient-form, note-editor]
-        SR[Web Speech API]
+        UI[HTML + CSS propio]
+        JS[JS vanilla<br/>menú, aviso de sesión,<br/>formsets, editor de notas]
+        SR[Web Speech API<br/>dictado es-MX]
+        SS[(sessionStorage<br/>borrador de nota)]
     end
-    SR -. audio .-> VOZ[(Google / Microsoft<br/>reconocimiento de voz)]
-    JS --> SR
-    UI -- formularios HTML --> GUN[Gunicorn]
-    UI -. "&lt;img&gt; con URL firmada (1 h)" .-> CLD[(Cloudinary<br/>recursos privados)]
-    subgraph Contenedor Docker
-        GUN --> WN[WhiteNoise<br/>/static/]
-        GUN --> MW[Middleware: sesión, CSRF,<br/>auth, messages, history]
-        MW --> URL[sigmundfiles/urls.py]
-        URL --> ACC[accounts.views<br/>landing, login, registro,<br/>dashboard, perfil]
-        URL --> PAT[patients.views<br/>pacientes y notas]
-        PAT --> PERM[permissions.py<br/>PsychologistScopedMixin]
-        PAT --> FRM[forms]
-        ACC --> FRM
-        PAT --> WCS[WordCloudService<br/>NLTK + wordcloud + matplotlib]
-        PERM --> ORM[Modelos Django<br/>+ simple-history]
-        FRM --> ORM
-        WCS --> ORM
-        ORM --> STO[media_storage.py<br/>PrivateCloudinaryStorage]
-        OCR[[services/ocr*<br/>sin conectar]]:::dead
+
+    subgraph Render["Render (contenedor Docker)"]
+        G[Gunicorn<br/>logger con tokens ocultos]
+        subgraph MW[Middleware]
+            H[/healthz/] --> CH[Dominio canónico] --> SEC[Security + CSP +<br/>Permissions-Policy] --> WN[WhiteNoise] --> NI[noindex] --> SESS[Sesión, CSRF, Auth,<br/>simple_history, Axes]
+        end
+        subgraph accounts
+            AV[Login / 2FA / registro /<br/>recuperación / perfil / dashboard]
+            AM[(Psychologist, RecoveryCode,<br/>PasswordResetRequest, TOTPDevice)]
+            MAIL[accounts.mail<br/>hilo en segundo plano]
+        end
+        subgraph patients
+            PERM[PsychologistScopedMixin]
+            PV[Vistas de paciente y notas]
+            SVC[changes · export · images · media]
+            PM[(Patient, MedicalHistory, Parent, Sibling,<br/>HouseholdMember, Note, AccessLog + Historical*)]
+        end
+        SEO[seo: robots, sitemap, metadatos]
     end
-    ORM --> DB[(PostgreSQL)]
-    STO -- subida firmada con API secret --> CLD
-    STO -. sin credenciales .-> MEDIA[(MEDIA_ROOT local)]
-    classDef dead stroke-dasharray: 5 5,opacity:0.6
+
+    PG[(PostgreSQL<br/>DATABASE_URL)]
+    CL[(Cloudinary<br/>imágenes privadas)]
+    SMTP[(SMTP<br/>hoy Gmail)]
+    SPEECH[(Google / Microsoft<br/>reconocimiento de voz)]
+
+    UI --> G --> MW --> AV & PV & SEO
+    JS -.-> UI
+    SR -.texto.-> UI
+    SR -. audio .-> SPEECH
+    JS -.-> SS
+    PV --> PERM --> PM
+    PV --> SVC
+    AV --> AM
+    AV --> MAIL --> SMTP
+    AM & PM --> PG
+    SVC -- subir / URL firmada / borrar --> CL
+    UI -- imagen con URL firmada --> CL
 ```
 
-Cómo funciona el almacenamiento privado (`sigmundfiles/media_storage.py`):
-- Al guardar, el nombre original se descarta: se guarda como `<CLOUDINARY_FOLDER>/<carpeta>/<uuid>.<ext>` (p. ej. `sigmundfiles/patient_photos/3f…a.jpg`) con `type='private'`.
-- La base de datos guarda ese nombre; `url()` genera en cada render una URL de descarga firmada que caduca a los `CLOUDINARY_URL_TTL` segundos (3600 por defecto).
-- Solo las vistas que ya pasaron el filtro por psicólogo pintan esas URLs; una URL filtrada deja de servir al caducar.
-- `delete()` destruye el recurso en Cloudinary; `exists()` siempre devuelve `False` (los nombres no chocan); `_open()` descarga por HTTP.
+Puntos clave de comunicación:
+- Todo es HTTP síncrono con formularios POST y redirecciones. La única llamada asíncrona del navegador es el `keepalive` de sesión.
+- Los correos salen en un `threading.Thread` daemon (`EMAIL_ASYNC`) para no revelar por el tiempo de respuesta si una cuenta existe.
+- Las imágenes las sube el servidor (firmado con la API secret) y el navegador las descarga directamente de Cloudinary con una URL firmada de corta vida (`CLOUDINARY_URL_TTL`, 300 s por defecto), que se cachea en memoria por proceso.
+- El PDF se genera en memoria con WeasyPrint. Un `url_fetcher` solo permite leer archivos de `static/`.
 
 ## 5. Funcionalidades
 
-| # | Funcionalidad | Archivos | Entradas | Salidas | Reglas de negocio |
+| # | Función | Archivos | Entradas | Salidas | Reglas de negocio |
 |---|---|---|---|---|---|
-| F1 | Portada pública | `accounts/views/landing.py`, `templates/landing.html` | — | HTML | Solo promete lo que existe (comentario en plantilla). Con sesión, el CTA va al dashboard |
-| F2 | Registro de psicólogo | `RegisterView`, `PsychologistRegistrationForm` | Nombre(s), apellidos, correo, cédula, institución (opc.), contraseña ×2 | Cuenta creada, sesión iniciada, dashboard | Correo en minúsculas y único sin distinguir mayúsculas. Cédula única (iexact). `username` = correo. Validadores de contraseña de Django. Con sesión, redirige |
-| F3 | Inicio de sesión | `LoginView`, `LoginForm` | Correo, contraseña | Sesión; dashboard o `next` | Correo sin distinguir mayúsculas; mensajes genéricos |
-| F4 | Cerrar sesión | `LogoutView` | POST | Login con aviso | Solo POST |
-| F5 | Dashboard | `DashboardView`, `accounts/dashboard.html` | — | Saludo por hora; nº de pacientes; notas de los últimos 7 días (por `created_at`); fecha de la última nota; 6 pacientes recientes; 5 últimas notas | Solo datos propios; excluye archivadas. Sin pacientes: estado vacío con CTA |
-| F6 | Perfil | `ProfileView`, `ProfileEditView`, `PasswordChangeView` | Nombre, apellidos, correo, institución / contraseñas | Datos actualizados | Correo único; `username` sigue al correo. **La cédula no se puede editar**. El cambio de contraseña mantiene esta sesión y cierra las demás |
-| F7 | Lista y búsqueda de pacientes | `PatientListView` | `q` (≤100), `page` | Tarjetas paginadas (24) por apellido, con foto | Todas las palabras deben estar en nombre+apellido, sin acentos ni mayúsculas (filtrado en Python). Distingue "sin pacientes" de "sin resultados" |
-| F8 | Alta de paciente | `PatientCreateView`, `PatientForm`, `form/personal.html` | Foto (opc.), nombre, apellidos, nacimiento, género + opcionales (teléfono, correo, dirección; en "Más datos": lugar de nacimiento, escolaridad, estado civil, religión, acude por voluntad propia) | Paciente del usuario; redirige al expediente | Obligatorios: nombre, apellidos, nacimiento, género. Nacimiento no futuro y ≤120 años. Foto ≤5 MB; se sube a Cloudinary privada con nombre aleatorio |
-| F9 | Expediente con pestañas | `PatientDetailView`, `patient_detail.html`, `record/*` | `?seccion=resumen|datos|historial|familia|notas`, `archivadas=1` | Resumen (última nota, antecedentes "Presente", % completo, datos clave), datos, historial, familia, notas | Completitud = 4 bloques: básicos (siempre) + contacto (teléfono y dirección) + historial + familia. Pestaña desconocida → resumen |
-| F10 | Edición por secciones | `PatientUpdateView` | `?seccion=datos|historial|familia` + formulario | Cambios guardados; vuelve a la pestaña | Cada sección se guarda por separado. Historial: guardado parcial; no se crea registro sin respuestas. Familia: 3 formsets en `transaction.atomic` (un error no guarda nada). Quitar foto con casilla |
-| F11 | Historial médico | `MedicalHistory`, `constants.py`, `forms/medical.py` | 9 respuestas N/P/A | Registro 1:1 | Preguntas fijas en código; vacío = sin capturar |
-| F12 | Familia | `forms/family.py`, `form/family*.html`, `patient-form.js` | Padres/tutores, hermanos (+ adicciones), hogar (nombre, parentesco, antecedentes) | Registros por paciente | Altas y bajas una por una con "Deshacer". Fecha de nacimiento opcional y no futura. No se puede tocar un familiar de otro paciente (probado) |
-| F13 | Crear nota | `NoteCreateView`, `NoteForm`, `notes/form.html`, `note-editor.js` | Fecha de sesión (hoy por defecto), duración (opc.), contenido, imagen (opc.) | Nota guardada, nube recalculada, pestaña Notas | Fecha no futura; duración 1–600; contenido no vacío; imagen ≤8 MB (a Cloudinary). Aviso sin datos clínicos |
-| F14 | Editar nota | `NoteUpdateView` | Igual + quitar imagen | Nota actualizada; nº de revisiones | Solo notas activas. "Editada" si se modificó >60 s después de crearse |
-| F15 | Archivar / restaurar nota | `NoteArchiveView`, `NoteRestoreView`, `notes/archive.html` | Confirmación (POST) | `archived_at` puesto/quitado; nube recalculada | Sin borrado físico. Archivar no cuenta como edición |
-| F16 | Dictado por voz | `note-editor.js` + diálogo en `notes/form.html` | Voz | Texto al final de la nota | Consentimiento previo (se guarda solo "yes" en `localStorage`). Sin soporte: botón deshabilitado con explicación |
-| F17 | Borrador local | `note-editor.js` | Escritura | Borrador en `sessionStorage` por paciente/nota; aviso al salir con cambios | Se borra al cerrar la pestaña o al enviar |
-| F18 | Nube de palabras | `word_cloud_service.py`, `text_analysis_service.py`, `WordCloud` | Notas activas del paciente | PNG en Cloudinary (`word_clouds/`) + frecuencias JSON | Una por paciente; se rehace completa en cada cambio; si falla se registra y la nota se guarda igual. **No se muestra** |
-| F19 | Almacenamiento privado de imágenes | `media_storage.py`, `settings.py` | Archivos de F8, F13, F18 | Recurso privado + URL firmada temporal | Nombre aleatorio; URL caduca (TTL); en pruebas nunca se usa Cloudinary; en producción es obligatorio; valida que la API key sea numérica |
-| F20 | Auditoría | `simple_history` + `HistoryRequestMiddleware` | Automático | Tablas `Historical*` con usuario y fecha | Solo se muestra el conteo de revisiones de una nota |
-| F21 | Admin de Django | `/admin/` | — | — | Activo pero sin modelos registrados |
+| F1 | Landing pública | `accounts/views/landing.py`, `templates/landing.html`, `seo/*` | — | Página de marketing con JSON-LD, Open Graph, sitemap, robots | Solo landing, login, registro y recuperación son indexables; el resto lleva `noindex`. Si hay sesión, el CTA lleva al dashboard |
+| F2 | Registro | `accounts/views/auth.py:RegisterView`, `accounts/forms/auth.py` | Nombre, apellidos, correo, cédula, institución (opcional), contraseña ×2 | Cuenta creada y **sesión iniciada** de inmediato | Correo normalizado a minúsculas y único. Cédula única sin distinguir mayúsculas. `username = email`. Validadores de contraseña de Django. **Sin verificación de correo ni de cédula** |
+| F3 | Inicio de sesión | `LoginView`, `LoginForm`, `accounts/security.py` | Correo, contraseña | Sesión o paso de 2FA | Correo sin distinguir mayúsculas. 5 fallos por IP o por correo → 15 min (HTTP 429, mismo mensaje exista o no la cuenta). La IP real se toma de `X-Forwarded-For` según `TRUSTED_PROXY_COUNT` |
+| F4 | Segundo paso (2FA) | `accounts/views/two_factor.py:LoginVerifyView`, `accounts/two_factor.py` | Código TOTP de 6 dígitos o código de recuperación | Sesión iniciada | La contraseña correcta solo deja un "pendiente" de 5 min en la sesión. Cada código incorrecto cuenta en axes. Al usar un código de recuperación se avisa cuántos quedan |
+| F5 | Activar / desactivar 2FA y regenerar códigos | `TwoFactorSetupView`, `TwoFactorDisableView`, `RecoveryCodesView` | Código de la app; contraseña | QR en SVG local; 10 códigos de 16 caracteres (se muestran una vez) | Solo se guarda el SHA-256 de los códigos. Desactivar o regenerar pide la contraseña (los fallos cuentan en axes). Se envía un correo de aviso al activar o desactivar |
+| F6 | Recuperación de contraseña | `accounts/views/password_reset.py`, `ResetRequestForm`, `PasswordResetRequest` | Correo | Correo con enlace de un solo uso (1 h) | Misma página exista o no la cuenta. Máximo 3 solicitudes por correo y 10 por IP por hora. Solo se guarda un HMAC del correo. La nueva contraseña desbloquea axes y cierra las demás sesiones |
+| F7 | Cambio de contraseña | `profile.py:PasswordChangeView` | Actual, nueva ×2 | Contraseña cambiada | Mantiene esta sesión y cierra las demás |
+| F8 | Sesión por inactividad | `settings.SESSION_*`, `security.SessionKeepAliveView`, `static/js/session-timeout.js` | Actividad del usuario | Aviso 2 min antes del cierre | 30 min sin peticiones. Escribir renueva en silencio (como mucho cada 5 min). Se coordina entre pestañas con `localStorage` |
+| F9 | Dashboard | `profile.py:DashboardView`, `accounts/dashboard.html` | — | Saludo, nº de pacientes, notas de 7 días, última nota, 6 pacientes recientes, 5 últimas notas | Solo pacientes y notas activos. Pacientes ordenados por la fecha de su última nota |
+| F10 | Perfil | `ProfileView`, `ProfileEditView`, `ProfileEditForm` | Nombre, apellidos, correo, institución | Perfil actualizado | **La cédula no se puede editar.** El correo sigue siendo único y `username` lo acompaña |
+| F11 | Lista y búsqueda de pacientes | `views/patient.py:PatientListView`, `patient_list.html` | `q` (texto), `archivados=1`, página | Lista paginada (24) | Ordena por apellido. Búsqueda por nombre y apellido sin acentos ni mayúsculas, hecha en Python sobre los nombres del psicólogo. Pacientes activos y archivados por separado |
+| F12 | Alta de paciente | `PatientCreateView`, `PatientForm`, `patients/form/personal.html` | Foto, nombre, apellidos, nacimiento, género (obligatorios); teléfono, correo, dirección; "Más datos" opcionales | Paciente y redirección al expediente | Fecha no futura y menor de 120 años. Foto JPG/PNG/WebP ≤ 5 MB, sin metadatos y ≤ 2048 px. Historial y familia se capturan después |
+| F13 | Expediente con pestañas | `PatientDetailView`, `patient_detail.html`, `record/*` | `seccion` = resumen / datos / historial / familia / notas / cambios | Vista de lectura | **Cada apertura registra un `AccessLog` (view).** El resumen muestra la última nota, los antecedentes "Presente" y el % de completitud (contacto, historial, familia), que invita pero no bloquea |
+| F14 | Edición por secciones | `PatientUpdateView`, `MedicalHistoryForm`, `FAMILY_GROUPS` (formsets) | Sección datos, historial o familia | Solo se guarda la sección enviada | El historial se puede guardar a medias (no se crea si no hay ninguna respuesta). Los familiares se agregan, editan o quitan uno por uno; fecha opcional y no futura. Un paciente dado de baja no se puede editar |
+| F15 | Historial de cambios | `patients/changes.py`, `record/changes.html` | Página | Lista "quién, cuándo, qué campo, antes → después" (20 por página) | Solo campos con etiqueta en español. Nunca rutas de archivo ni ids. Distingue alta, cambio, baja o archivo y restauración |
+| F16 | Notas de sesión: crear y editar | `views/notes.py`, `NoteForm`, `notes/form.html`, `note-editor.js` | Fecha de sesión, duración (1–600 min), texto, imagen (≤ 8 MB) | Nota y redirección a la pestaña Notas | Fecha no futura y texto no vacío. Borrador en `sessionStorage` y aviso si hay cambios sin guardar. Dictado solo tras aceptar un aviso (se recuerda por navegador). Indica "Editada" si cambió más de 1 min después de crearse |
+| F17 | Archivar y restaurar notas | `NoteArchiveView`, `NoteRestoreView` | Confirmación POST | `archived_at` | Las notas no se borran. Las archivadas se ven aparte. Archivar no cuenta como edición |
+| F18 | Dar de baja y restaurar paciente | `PatientArchiveView`, `PatientRestoreView` | Motivo (opcional, ≤ 300) | `archived_at`, `archive_reason` | El paciente desaparece de la lista y la búsqueda y queda **de solo lectura**. Se cita la NOM-004 como motivo para no borrar |
+| F19 | Exportar el expediente a PDF | `PatientExportView`, `patients/export.py`, `export/record.html`, `css/pdf/record.css` | Contraseña (cada vez) | PDF descargable `expediente-<id>-<fecha>.pdf` | Registra un `AccessLog` (export). El PDF se genera en memoria y no se guarda. Incluye datos, historial, familia y **solo notas activas**, **sin imágenes** |
+| F20 | Bitácora de accesos | `patients/models/access.py`, migración 0007 | — | Filas append-only (usuario, paciente, acción, IP, fecha) | No se puede modificar ni borrar (excepción en Python y triggers en PostgreSQL). **Sin pantalla ni política de retención** |
+| F21 | Mantenimiento | Comandos `send_test_email`, `cleanup_orphan_media`, `delete_word_clouds` | Argumentos CLI | Diagnóstico o limpieza | Los huérfanos de menos de 24 h se ignoran |
+| F22 | Admin de Django | `sigmundfiles/urls.py` | — | — | Solo con `ADMIN_ENABLED=True`. No registra modelos |
 
 ## 6. Flujos principales
 
-### 6.1 Registro e inicio de sesión
+### 6.1 Registro, inicio de sesión y verificación en dos pasos
 
 ```mermaid
 sequenceDiagram
     actor P as Psicólogo
-    participant B as Navegador
-    participant V as RegisterView / LoginView
-    participant F as Forms
+    participant R as RegisterView
+    participant L as LoginView
+    participant AX as django-axes
+    participant V as LoginVerifyView
     participant DB as PostgreSQL
-    P->>B: Abre / y pulsa "Crear cuenta"
-    B->>V: GET /accounts/register/
-    V-->>B: Formulario
-    P->>B: Llena datos y envía
-    B->>V: POST /accounts/register/
-    V->>F: PsychologistRegistrationForm.is_valid()
-    F->>DB: ¿correo o cédula ya existen? (iexact)
-    alt errores
-        V-->>B: Formulario + resumen de errores enlazado a cada campo
-    else válido
-        F->>DB: INSERT Psychologist (+ histórico)
-        V->>V: login()
-        V-->>B: 302 /accounts/ (dashboard) + "Cuenta creada"
+    P->>R: POST nombre, correo, cédula, contraseña
+    R->>DB: INSERT Psychologist (username = correo)
+    R-->>P: Sesión iniciada → Dashboard
+    Note over P,L: Más tarde, en otro dispositivo
+    P->>L: POST correo + contraseña
+    L->>AX: ¿IP o correo bloqueados?
+    alt contraseña incorrecta
+        AX->>DB: suma el fallo (5 → 15 min, HTTP 429)
+        L-->>P: "El correo o la contraseña no son correctos"
+    else correcta y 2FA activo
+        L->>L: session.cycle_key() + pendiente (5 min)
+        L-->>P: 302 → /accounts/login/verify/
+        P->>V: código de 6 dígitos o de recuperación
+        V->>DB: verifica TOTP o marca el código de recuperación como usado
+        V-->>P: Sesión iniciada → next o Dashboard
+    else correcta sin 2FA
+        L-->>P: Sesión iniciada → Dashboard
     end
-    Note over P,DB: Login: POST /accounts/login/ → correo normalizado → authenticate → 302 dashboard
 ```
 
-### 6.2 Alta de paciente con foto y completado del expediente
+### 6.2 Alta de paciente y expediente progresivo
 
 ```mermaid
 sequenceDiagram
     actor P as Psicólogo
-    participant B as Navegador
     participant C as PatientCreateView
-    participant S as PrivateCloudinaryStorage
+    participant IMG as images.sanitize_image
     participant CL as Cloudinary
+    participant D as PatientDetailView
     participant U as PatientUpdateView
     participant DB as PostgreSQL
-    P->>B: "Nuevo paciente" → 4 datos + foto (vista previa local)
-    B->>C: POST multipart /patients/create/
-    C->>C: PatientForm válido; psychologist = request.user
-    C->>S: save("patient_photos/<nombre original>")
-    S->>CL: upload(type=private, public_id=sigmundfiles/patient_photos/<uuid>)
-    CL-->>S: public_id + formato
-    C->>DB: INSERT Patient (photo = nombre aleatorio) + histórico
-    C-->>B: 302 /patients/<id>/
-    B->>C: GET expediente
-    C->>S: photo.url → URL firmada (caduca en 1 h)
-    B->>CL: GET imagen con la URL firmada
-    P->>B: "Editar datos" → Historial (respuestas parciales) → Familia (filas con JS)
-    B->>U: POST /patients/<id>/edit/?seccion=historial | familia
-    U->>DB: guarda la sección (familia en una transacción)
-    U-->>B: 302 expediente en la pestaña editada
+    P->>C: POST nombre, apellidos, nacimiento, género (+ foto opcional)
+    C->>IMG: quita EXIF/GPS, ≤ 2048 px, recodifica
+    IMG->>CL: upload privado con nombre aleatorio
+    C->>DB: INSERT Patient (+ revisión histórica)
+    C-->>P: 302 → expediente "Paciente agregado"
+    P->>D: GET /patients/<id>/
+    D->>DB: AccessLog(view)
+    D-->>P: Resumen con "Expediente 25% completo. Falta: contacto, historial, familia"
+    P->>U: POST ?seccion=historial (respuestas N/P/A, puede ir a medias)
+    U->>DB: INSERT/UPDATE MedicalHistory
+    P->>U: POST ?seccion=familia (3 formsets)
+    U->>DB: transacción: alta, cambio o baja de cada familiar
+    U-->>P: 302 → pestaña de la sección "Cambios guardados"
 ```
 
-### 6.3 Nota de sesión (escribir o dictar)
+### 6.3 Nota de sesión con dictado e imagen
 
 ```mermaid
 sequenceDiagram
     actor P as Psicólogo
-    participant B as Navegador (note-editor.js)
-    participant VZ as Servicio de voz del navegador
-    participant V as NoteCreateView
-    participant W as WordCloudService
-    participant DB as PostgreSQL
+    participant E as note-editor.js
+    participant SP as Google / Microsoft (voz)
+    participant N as NoteCreateView
     participant CL as Cloudinary
-    P->>B: Expediente → "Nueva nota"
-    B->>V: GET /patients/<id>/notes/create/ (404 si no es suyo)
-    B->>B: ¿Borrador en sessionStorage? → ofrecer recuperarlo
-    opt Dictado
-        P->>B: "Dictar" (la primera vez, diálogo de consentimiento)
-        B->>VZ: audio
-        VZ-->>B: texto final → se agrega a la nota
-    end
-    B->>B: autoguardado del borrador (800 ms)
-    P->>B: "Guardar nota"
-    B->>V: POST multipart
-    V->>V: NoteForm válido
-    V->>CL: imagen (si hay) como recurso privado
-    V->>DB: INSERT Note (+ histórico)
-    V->>W: refresh_word_cloud(paciente) (síncrono)
-    W->>DB: lee todas las notas activas
-    W->>CL: borra la nube anterior y sube el PNG nuevo
-    W->>DB: UPSERT WordCloud
-    V-->>B: 302 expediente ?seccion=notas + "Nota guardada."
+    participant DB as PostgreSQL
+    P->>N: GET /patients/<id>/notes/create/
+    N-->>P: Editor (fecha = hoy)
+    P->>E: Escribe
+    E->>E: borrador en sessionStorage cada 0.8 s
+    P->>E: Clic "Dictar" (la primera vez, aviso de consentimiento)
+    E->>SP: audio del micrófono
+    SP-->>E: texto transcrito, se agrega al final
+    P->>N: POST fecha, duración, texto, imagen
+    N->>N: valida (fecha no futura, texto no vacío, imagen ≤ 8 MB y limpia)
+    N->>CL: upload privado
+    N->>DB: INSERT Note (+ revisión histórica)
+    E->>E: borra el borrador
+    N-->>P: 302 → ?seccion=notas "Nota guardada"
 ```
 
-### 6.4 Archivar y restaurar una nota
+### 6.4 Baja del paciente y exportación a PDF
 
 ```mermaid
 sequenceDiagram
     actor P as Psicólogo
-    participant B as Navegador
-    participant A as NoteArchiveView
-    participant R as NoteRestoreView
+    participant X as PatientExportView
+    participant AX as django-axes
+    participant W as WeasyPrint
+    participant A as PatientArchiveView
     participant DB as PostgreSQL
-    P->>B: Abrir nota → "Archivar nota"
-    B->>A: GET /patients/notes/<id>/archive/ (página de confirmación)
-    P->>B: Confirmar
-    B->>A: POST
-    A->>DB: UPDATE archived_at = now (solo ese campo)
-    A->>A: refresh_word_cloud
-    A-->>B: 302 pestaña Notas
-    P->>B: "Ver notas archivadas" → "Restaurar nota"
-    B->>R: POST /patients/notes/<id>/restore/
-    R->>DB: UPDATE archived_at = NULL
-    R-->>B: 302 pestaña Notas
+    P->>X: GET /patients/<id>/export/
+    X-->>P: Pide la contraseña
+    P->>X: POST contraseña
+    X->>AX: ¿bloqueado? ¿contraseña correcta? (el fallo cuenta)
+    X->>W: HTML del expediente (solo puede leer static/)
+    W-->>X: PDF en memoria (datos, historial, familia, notas activas)
+    X->>DB: AccessLog(export)
+    X-->>P: Descarga expediente-<id>-<fecha>.pdf
+    P->>A: POST motivo de la baja
+    A->>DB: UPDATE archived_at, archive_reason (revisión "Baja")
+    A-->>P: 302 → lista "Se conserva en Ver archivados"
 ```
 
-### 6.5 Búsqueda y consulta antes de la sesión
+### 6.5 Recuperación de contraseña
 
-Dashboard (pacientes recientes, últimas notas) o Pacientes → búsqueda `?q=` sin acentos → tarjeta → Expediente (Resumen: última nota y antecedentes presentes) → pestaña Notas. Todas las consultas pasan por `scope_to(user, …)`.
+```mermaid
+sequenceDiagram
+    actor P as Psicólogo
+    participant R as PasswordResetView
+    participant DB as PostgreSQL
+    participant M as accounts.mail (hilo)
+    participant S as SMTP
+    participant C as PasswordResetConfirmView
+    P->>R: POST correo
+    R->>DB: ¿IP con 10 o más solicitudes en 1 h? → 429
+    R->>DB: registra HMAC(correo) + IP; ¿3 o más del mismo correo? → no envía
+    R->>M: si la cuenta existe y está activa: enlace /accounts/reset/<uid>/<token>/
+    M->>S: correo (sin datos clínicos)
+    R-->>P: Misma página en todos los casos
+    P->>C: abre el enlace (1 h, un solo uso) y escribe la contraseña nueva
+    C->>DB: guarda la contraseña y desbloquea axes para ese correo
+    C-->>P: 302 → login "Cerramos las sesiones abiertas"
+```
 
 ## 7. Modelo de datos
 
-Fuente: `accounts/models.py`, `patients/models/*.py`, migraciones `0001–0004`.
-
 ```mermaid
 erDiagram
-    PSYCHOLOGIST ||--o{ PATIENT : "atiende (CASCADE)"
-    PATIENT ||--o| MEDICAL_HISTORY : "tiene (1:1)"
-    PATIENT ||--o{ PARENT : "padres/tutores"
-    PATIENT ||--o{ SIBLING : "hermanos"
-    PATIENT ||--o{ HOUSEHOLD_MEMBER : "viven en el hogar"
-    PATIENT ||--o{ NOTE : "notas de sesión"
-    PATIENT ||--o{ WORD_CLOUD : "nube (máx. 1 'individual')"
+    PSYCHOLOGIST ||--o{ PATIENT : "patients (CASCADE)"
+    PSYCHOLOGIST ||--o{ RECOVERY_CODE : recovery_codes
+    PSYCHOLOGIST ||--o{ TOTP_DEVICE : "django-otp"
+    PATIENT ||--o| MEDICAL_HISTORY : medical_history
+    PATIENT ||--o{ PARENT : parents
+    PATIENT ||--o{ SIBLING : siblings
+    PATIENT ||--o{ HOUSEHOLD_MEMBER : household_members
+    PATIENT ||--o{ NOTE : notes
+    PATIENT ||--o{ ACCESS_LOG : "sin FK real"
+    PSYCHOLOGIST ||--o{ ACCESS_LOG : "sin FK real"
 
     PSYCHOLOGIST {
         bigint id PK
-        string email UK "login (USERNAME_FIELD)"
+        string email UK "USERNAME_FIELD, en minúsculas"
         string username UK "= email"
-        string password "hash"
+        string professional_license UK "cédula"
         string first_name
         string last_name
-        string professional_license UK "cédula, 50"
         string institution "opcional"
-        bool is_active
-        bool is_staff
-        datetime date_joined
+        string password "hash"
         datetime last_login
+        datetime date_joined
         datetime updated_at
     }
     PATIENT {
         bigint id PK
         bigint psychologist_id FK
-        image photo "nombre en Cloudinary"
+        image photo "Cloudinary privado"
         string first_name "obligatorio"
         string last_name "obligatorio"
         date birth_date "obligatorio"
-        char gender "M/F/O obligatorio"
+        char gender "M F O, obligatorio"
+        string phone
+        string email
+        text address
         string birthplace
         string education_level
-        char marital_status "S/C/D/V o vacío"
-        string email
-        string phone "20"
-        text address
+        char marital_status "S C D V"
         string religion
-        bool voluntary_assistance "default true"
+        bool voluntary_assistance
+        datetime archived_at "baja"
+        string archive_reason
         datetime created_at
         datetime updated_at
     }
     MEDICAL_HISTORY {
         bigint id PK
-        bigint patient_id FK,UK
-        char asthma_allergies "N/P/A o vacío"
+        bigint patient_id FK "único"
+        char asthma_allergies "N P A o vacío"
         char frequent_colds
         char epilepsy_seizures
         char febrile_seizures
@@ -397,8 +429,8 @@ erDiagram
         string name
         date birth_date "opcional"
         string education_level
-        text pathological_history
         bool has_addictions
+        text pathological_history
     }
     HOUSEHOLD_MEMBER {
         bigint id PK
@@ -410,107 +442,138 @@ erDiagram
     NOTE {
         bigint id PK
         bigint patient_id FK
-        date session_date "default hoy"
-        smallint duration_minutes "1-600 opcional"
+        date session_date
+        smallint duration_minutes "opcional"
         text content
-        image image "nombre en Cloudinary"
+        image image "Cloudinary privado"
+        datetime archived_at
         datetime created_at
         datetime updated_at
-        datetime archived_at "NULL = activa"
     }
-    WORD_CLOUD {
+    ACCESS_LOG {
         bigint id PK
-        bigint patient_id FK "nullable"
-        string cloud_type "solo 'individual'"
-        image image "nombre en Cloudinary"
-        json data "frecuencias"
+        bigint user_id "db_constraint=False"
+        bigint patient_id "db_constraint=False"
+        string action "view | export"
+        ip ip_address
         datetime created_at
-        datetime updated_at
+    }
+    RECOVERY_CODE {
+        bigint id PK
+        bigint user_id FK
+        string code_hash UK "SHA-256"
+        datetime used_at
+    }
+    PASSWORD_RESET_REQUEST {
+        bigint id PK
+        string email_digest "HMAC-SHA256"
+        ip ip_address
+        datetime created_at
+    }
+    TOTP_DEVICE {
+        int id PK
+        bigint user_id FK
+        bool confirmed
+        string key "secreto TOTP"
     }
 ```
 
-Cada modelo con `history = HistoricalRecords()` (todos salvo WordCloud) tiene su tabla `Historical<Modelo>` con copia completa de la fila por cambio, `history_date`, `history_type` (+/~/-) y `history_user`. `HistoricalPsychologist` **copia también el hash de contraseña** en cada cambio.
-
-Flujo de datos:
-- **Entrada**: solo formularios web. No hay importación CSV/Excel ni API.
-- **Persistencia**: datos en PostgreSQL; archivos en Cloudinary (carpetas `<folder>/patient_photos/`, `notes_images/`, `word_clouds/`) o, sin credenciales, en `MEDIA_ROOT`.
-- **Salida**: solo HTML. No hay exportación, impresión dedicada, PDF ni reportes.
-- **Externo**: el audio del dictado va del navegador al proveedor de voz; el servidor nunca lo recibe. Las imágenes van del servidor a Cloudinary y del navegador las descarga directamente de Cloudinary.
-- **Borrado**: borrar un psicólogo o paciente borra en cascada los datos clínicos (solo por shell o BD; no hay UI). Borrar filas en cascada **no** borra los archivos en Cloudinary (Django no llama `delete()` del archivo en cascada) (inferido): quedarían imágenes huérfanas.
+- **Tablas de historial** (`simple-history`): `Historical{Psychologist, Patient, MedicalHistory, Parent, Sibling, HouseholdMember, Note}`. Cada una guarda una copia por cambio con `history_user`, `history_date`, `history_type` y `history_change_reason`. La del psicólogo excluye `password` y `last_login`; la migración `accounts.0002` vació los valores antiguos.
+- **Tablas de terceros**: django-axes (intentos y bloqueos), django-otp (`otp_totp_totpdevice`), sesiones, `contenttypes`, `auth` (permisos y grupos). Las columnas exactas de las tablas de axes son **(no determinable)** sin ver el paquete instalado.
+- **Borrado**: no hay en la interfaz ninguna acción que borre pacientes ni notas, solo archivado. A nivel de modelo, borrar un `Psychologist` **borra en cascada** sus pacientes, familiares, historial y notas. El `AccessLog` sobrevive porque no tiene FK real.
+- **Archivos**: al borrar una fila se borra su archivo en Cloudinary (`patients/media.py`, señal `post_delete` + `on_commit`). Las fotos o imágenes reemplazadas o quitadas quedan huérfanas hasta que `cleanup_orphan_media --delete` las borra, aunque el historial siga mencionándolas.
+- **Origen y destino de los datos**:
+  - Entrada: solo formularios web y el dictado del navegador. No hay importación (CSV/Excel) ni API.
+  - Persistencia: PostgreSQL (`DATABASE_URL`) y Cloudinary (imágenes).
+  - Salida: pantallas HTML, PDF descargable por paciente y correos de seguridad sin datos clínicos.
+  - En el navegador: borrador de nota (`sessionStorage`), último contacto de sesión y consentimiento del dictado (`localStorage`).
+- **Migraciones**: las iniciales (`0001`) se **regeneraron el 2026-12-12**. Una base creada con las migraciones de 2025 no puede migrarse tal cual a este esquema (inferido). Si existen datos reales de entonces, habría que trasladarlos a mano.
+- **Datos actuales**: **(no determinable)**. No hay base local en el repositorio y no se consultó la de producción.
 
 ## 8. Interfaz de usuario
 
-| Pantalla | URL | Plantilla | Qué se puede hacer |
+| Pantalla | URL | Qué se puede hacer | Navega a |
 |---|---|---|---|
-| Portada | `/` | `landing.html` | Leer funciones y seguridad; Crear cuenta / Ir a mi consultorio |
-| Iniciar sesión | `/accounts/login/` | `accounts/login.html` | Entrar con correo; mostrar contraseña; ir a registro. **Sin "olvidé mi contraseña"** |
-| Registro | `/accounts/register/` | `accounts/register.html` | Crear cuenta |
-| Inicio | `/accounts/` | `accounts/dashboard.html` | Resumen, pacientes recientes, últimas notas; Nuevo paciente |
-| Pacientes | `/patients/` | `patients/patient_list.html` | Buscar, paginar, abrir expediente, Nuevo paciente |
-| Nuevo paciente | `/patients/create/` | `patient_form.html` + `form/personal.html` | Alta mínima; "Más datos" plegable |
-| Expediente | `/patients/<id>/?seccion=…` | `patient_detail.html` + `record/*` | 5 pestañas; Editar datos; Nueva nota; notas archivadas; restaurar |
-| Editar expediente | `/patients/<id>/edit/?seccion=datos|historial|familia` | `patient_form.html` + `form/*` | Editar cada sección por separado |
-| Nota (nueva / editar) | `/patients/<id>/notes/create/`, `/patients/notes/<id>/edit/` | `notes/form.html` | Escribir, dictar, adjuntar imagen, borrador, archivar |
-| Confirmar archivo | `/patients/notes/<id>/archive/` | `notes/archive.html` | Confirmar o cancelar (foco en Cancelar) |
-| `/patients/<id>/notes/` | — | — | Solo redirige a la pestaña Notas |
-| Perfil | `/accounts/profile/` | `accounts/profile.html` | Datos, conteos, último acceso; editar; cambiar contraseña |
-| Editar perfil / contraseña | `/accounts/profile/edit/`, `/accounts/profile/password/` | `profile_edit.html`, `password_change.html` | Actualizar |
-| Errores | — | `400/403/403_csrf/404/500.html` | Mensaje claro y enlaces de vuelta (500 sin depender de BD ni sesión) |
+| Landing | `/` | Ver propuesta de valor y seguridad | Crear cuenta, Iniciar sesión, "Ir a mi consultorio" (con sesión) |
+| Iniciar sesión | `/accounts/login/` | Correo y contraseña; "Mostrar" contraseña | 2FA, Registro, Recuperar contraseña |
+| Código 2FA | `/accounts/login/verify/` | Escribir código TOTP o de recuperación | Dashboard |
+| Registro | `/accounts/register/` | Crear cuenta | Dashboard (sesión iniciada) |
+| Recuperar contraseña | `/accounts/password/reset/` → `…/sent/` → `/accounts/reset/<uid>/<token>/` | Pedir enlace y fijar contraseña nueva | Login |
+| Inicio (dashboard) | `/accounts/` | Ver estadísticas, pacientes recientes y últimas notas; "Nuevo paciente" | Expediente, editor de nota, Lista |
+| Pacientes | `/patients/` | Buscar, paginar, ver archivados, "Nuevo paciente" | Expediente, Alta |
+| Nuevo paciente | `/patients/create/` | Alta mínima (4 obligatorios; "Más datos" plegado) | Expediente |
+| Expediente | `/patients/<id>/?seccion=…` | 6 pestañas: Resumen, Datos personales, Historial médico, Familia, Notas, Historial de cambios. Acciones: Exportar PDF, Editar datos, Nueva nota, Dar de baja o Restaurar | Edición por sección, Notas, Exportar, Baja |
+| Editar expediente | `/patients/<id>/edit/?seccion=datos\|historial\|familia` | Pestañas de edición; cada una se guarda por separado | Expediente |
+| Nota (crear o editar) | `/patients/<id>/notes/create/`, `/patients/notes/<id>/edit/` | Fecha, duración, texto, dictado, borrador, imagen; Archivar (al editar) | Pestaña Notas |
+| Archivar nota | `/patients/notes/<id>/archive/` | Confirmar (el foco empieza en Cancelar) | Pestaña Notas |
+| Dar de baja | `/patients/<id>/archive/` | Motivo y confirmar | Lista |
+| Exportar PDF | `/patients/<id>/export/` | Confirmar con contraseña y descargar | — (descarga) |
+| Perfil | `/accounts/profile/` | Ver cuenta y estadísticas; 2FA; cambiar contraseña | Editar perfil, 2FA, Cambiar contraseña |
+| Editar perfil / contraseña / 2FA | `/accounts/profile/edit/`, `…/password/`, `…/two-factor/…` | Formularios correspondientes | Perfil |
+| Errores | 400, 403, 403 CSRF, 404, 500 | Mensaje y salida | Inicio |
 
-Navegación: sidebar fijo (drawer en móvil) con **Inicio · Pacientes · Perfil · Cerrar sesión**; migas de pan en pacientes y notas; pestañas por URL (`?seccion=`), por lo que el botón Atrás funciona. Accesibilidad: skip-link, `aria-current`, resumen de errores enfocado, `aria-describedby`, `prefers-reduced-motion`. Los títulos de pestaña no incluyen nombres de pacientes (regla del DESIGN.md).
+Navegación global: menú lateral (cajón en móvil) con **Inicio**, **Pacientes**, **Perfil**, nombre y cédula del psicólogo y **Cerrar sesión** (solo POST). Hay *breadcrumbs* en todas las páginas internas, avisos flash que se cierran solos y un resumen de errores accesible arriba de cada formulario. Los títulos de pestaña nunca llevan el nombre del paciente ("Expediente · SigmundFiles").
 
 ## 9. Integraciones externas
 
-| Integración | Dónde | Estado |
-|---|---|---|
-| **Cloudinary** (almacenamiento de imágenes, recursos privados + URLs firmadas) | `media_storage.py`, `settings.py` | Activa si hay credenciales; **obligatoria con `DEBUG=False`**. El `.env` local tiene credenciales, así que en desarrollo también sube a Cloudinary (inferido) |
-| Reconocimiento de voz del navegador (Google en Chrome, Microsoft en Edge) | `note-editor.js` | Activa, con consentimiento explícito |
-| PostgreSQL gestionado | `DATABASE_URL` | Activa. Proveedor concreto: no determinable (`.env` apunta a un servidor `postgres://`) |
-| Render.com | `render.yaml` | Configurado; si está desplegado hoy: no determinable |
-| Datos NLTK (`punkt`, `stopwords`) | `Dockerfile` | Descargados en build; en local hay que descargarlos a mano |
-| Hugging Face (`microsoft/trocr-base-handwritten`), Tesseract | `services/ocr*` | Sin uso |
-| Correo electrónico | — | **No existe** (sin `EMAIL_*`, sin recuperación de contraseña ni avisos) |
-| Impresoras / hardware | — | No existe (solo el micrófono a través del navegador) |
+| Integración | Dónde | Estado | Notas |
+|---|---|---|---|
+| **PostgreSQL** | `DATABASE_URL` | Activa (obligatoria) | El proveedor es **(no determinable)**. `conn_max_age=600` |
+| **Cloudinary** | `sigmundfiles/media_storage.py` | Obligatoria con `DEBUG=False` | Recursos `private`, URL firmada de `api.cloudinary.com` / `res.cloudinary.com`, nombres UUID. Región por defecto EE. UU. (según `SECURITY_CHECKLIST.md`) |
+| **SMTP (hoy Gmail)** | `accounts/mail.py`, variables `EMAIL_*` | Opcional: sin ella la app arranca pero no envía | Usos: recuperación de contraseña, aviso de 2FA activada o desactivada, correo de prueba. Gmail limita a unos 500 envíos al día |
+| **Web Speech API** | `note-editor.js` | Opcional por usuario, con aviso | El audio sale a Google (Chrome) o Microsoft (Edge). La `Permissions-Policy` limita el micrófono al propio sitio |
+| **Render** | `render.yaml`, `Dockerfile` | Hosting | Health check `/healthz`; `RENDER_EXTERNAL_HOSTNAME` se agrega solo a `ALLOWED_HOSTS` |
+| **Buscadores** | `seo/*` | Pasiva | robots.txt, sitemap.xml, meta de verificación de Google y Bing (opcionales) |
+| **GitHub Actions** | `.github/workflows/ci.yml` | CI | No usa secretos |
+| Impresoras, pagos, hardware, otros sistemas clínicos | — | No existen | Imprimir solo a través del PDF descargado |
 
 ## 10. Configuración y despliegue
 
-**Variables de entorno** (`settings.py`, `.env.example`, `Dockerfile`):
+**Variables de entorno** (fuente: `settings.py`, `.env.example`, `render.yaml`):
 
 | Variable | Obligatoria | Uso |
 |---|---|---|
-| `SECRET_KEY` | Sí (falla al arrancar sin ella) | Firma de sesiones y CSRF |
-| `DATABASE_URL` | Sí (falla al arrancar sin ella) | `postgres://…` o `sqlite:///db.sqlite3` |
-| `DEBUG` | No (False) | Con True: hosts locales y `/media/` servido por Django |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | **Sí con `DEBUG=False`** (falla al arrancar); opcionales en desarrollo | Almacenamiento privado. La API key debe ser numérica (se valida) |
-| `CLOUDINARY_FOLDER` | No (`sigmundfiles`) | Carpeta raíz en Cloudinary |
-| `CLOUDINARY_URL_TTL` | No (3600) | Segundos de validez de cada URL firmada |
-| `CLOUDINARY_UPLOAD_PRESET` | No se usa | Está en el `.env` local pero el código lo anula a propósito |
-| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | En producción | Listas separadas por comas |
-| `RENDER_EXTERNAL_HOSTNAME` | Automática en Render | Se agrega a hosts y orígenes CSRF |
-| `MEDIA_ROOT` | No | Solo para el almacenamiento local (sin Cloudinary) |
-| `SECURE_HSTS_SECONDS` | No (0) | HSTS |
-| `LOG_LEVEL` | No (INFO) | Logging a consola |
-| `PORT`, `WEB_CONCURRENCY`, `GUNICORN_TIMEOUT`, `RUN_MIGRATIONS` | No | Contenedor |
-| `NLTK_DATA`, `MPLCONFIGDIR` | Fijadas en el Dockerfile | Datos NLTK y caché de matplotlib |
+| `SECRET_KEY` | Sí (falla al arrancar) | Firma de Django y HMAC de las solicitudes de recuperación |
+| `DATABASE_URL` | Sí (falla al arrancar) | Conexión a la base |
+| `DEBUG` | No (por defecto `False`) | Con `False`: HTTPS forzado, cookies seguras, HSTS de 1 año, Cloudinary obligatorio |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Sí con `DEBUG=False` | Sin ellas, en desarrollo se usa `MEDIA_ROOT`. La API key debe ser numérica (se valida) |
+| `CLOUDINARY_FOLDER`, `CLOUDINARY_URL_TTL` | No | Carpeta (`sigmundfiles`) y vida de la URL firmada (300 s) |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | En producción fuera de Render | Con `DEBUG=True` y vacío: localhost |
+| `SITE_URL` | Recomendada | Canonical, Open Graph, sitemap; debe empezar con `http(s)://` |
+| `CANONICAL_HOST_REDIRECT`, `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | No | Dominio propio y verificación de buscadores |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, `EMAIL_BACKEND` | No (sin ellas no hay correo) | SMTP |
+| `TRUSTED_PROXY_COUNT` | No (`1` en producción, `0` con DEBUG) | IP real para axes y límites |
+| `ADMIN_ENABLED` | No (`False`) | Monta `/admin/` |
+| `SECURE_HSTS_SECONDS`, `LOG_LEVEL`, `MEDIA_ROOT` | No | Ajustes |
+| `WEB_CONCURRENCY`, `GUNICORN_TIMEOUT`, `PORT`, `RUN_MIGRATIONS` | No | Contenedor (2 workers, 120 s, 8000, `true`) |
+| `BUILD_PHASE` | Solo en el `Dockerfile` | `collectstatic` sin secretos |
 
-**Puerto**: 8000 (contenedor y `runserver`).
+**Credenciales**: no hay credenciales vigentes en el código. Sí quedan en el **historial de git** (commits de 2025 `266681e` … `b026d79`, archivo `sigmundfiles/settings.py`) el usuario, el host y la contraseña de una base MySQL y una `SECRET_KEY` antigua. Deben considerarse comprometidas y rotarse o darse de baja; `docs/SECURITY_CHECKLIST.md` lo indica. Si ya se rotaron es **(no determinable)**. Según ese checklist, gitleaks no las detecta. No hay `.env` en la carpeta analizada.
 
-**Instalación desde cero en local** (inferido de los archivos; no se ejecutó):
-1. Python 3.12; `python -m venv .venv`; `pip install -r requirements.txt`.
-2. `python -m nltk.downloader punkt stopwords`.
-3. Copiar `.env.example` a `.env`; poner `SECRET_KEY`, `DATABASE_URL` (p. ej. `sqlite:///db.sqlite3`) y `DEBUG=True`. Agregar a mano las `CLOUDINARY_*` si se quiere probar con Cloudinary (no vienen en la plantilla).
+**Puertos**: 8000 en el contenedor (`$PORT`). `/healthz` responde 200 sin base de datos.
+
+**Instalación desde cero (inferido; no se ejecutó):**
+1. Python 3.12 y, para el PDF, las librerías del sistema Pango y HarfBuzz (en Windows, el GTK runtime de WeasyPrint).
+2. `pip install -r requirements.txt`.
+3. Copiar `.env.example` a `.env` con `SECRET_KEY`, `DATABASE_URL=sqlite:///db.sqlite3` (o PostgreSQL) y `DEBUG=True`. Opcional: `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`.
 4. `python manage.py migrate` y `python manage.py runserver`.
-5. Pruebas: `python manage.py test`. Usan media temporal, simulan la nube y nunca usan Cloudinary. **Ojo**: crean la base de pruebas en el servidor de `DATABASE_URL`; con el `.env` actual sería el PostgreSQL remoto (inferido del comportamiento estándar de Django).
-
-**Producción**: `Dockerfile` (collectstatic en build, migraciones en `entrypoint.sh`, Gunicorn, usuario sin privilegios) + `render.yaml` (plan starter, disco de 1 GB, `DEBUG=False`, `SECRET_KEY` generada). Con `DEBUG=False`: cookies seguras, `SECURE_PROXY_SSL_HEADER`, nosniff, referrer same-origin; **sin** `SECURE_SSL_REDIRECT`. No hay CI.
+5. Pruebas: `python manage.py test` (SQLite en memoria, sin red; no se ejecutaron en este análisis).
+6. Producción: Render › New › Blueprint con `render.yaml`, completando las variables `sync: false`. El contenedor migra al arrancar. Quedan pasos manuales en `docs/SECURITY_CHECKLIST.md` (VACUUM, `delete_word_clouds`, revisar CSP con Cloudinary real, etc.).
 
 ## 11. Requisitos mínimos para funcionar
 
-- **Archivos**: `manage.py`; `sigmundfiles/` (settings, urls, wsgi, storage, media_storage); `accounts/` y `patients/` (modelos, vistas, formularios, urls, permissions, constants, migraciones, templatetags, servicios de nube y análisis de texto); `templates/`; `static/`; `requirements.txt`.
-- **Dependencias**: Django, django-simple-history, Pillow, python-dotenv, dj-database-url, psycopg, whitenoise; cloudinary (si `USE_CLOUDINARY`); nltk, wordcloud, matplotlib y numpy (se importan al cargar `patients/views/notes.py`: sin ellos **no arranca ninguna URL**).
-- **Datos NLTK** `punkt` y `stopwords`: sin ellos el sistema arranca, pero la nube falla y solo queda en el log (inferido de `refresh_word_cloud`).
-- **Servicios**: base de datos accesible por `DATABASE_URL`; en producción, una cuenta de **Cloudinary**; en desarrollo sin Cloudinary, una carpeta escribible para `MEDIA_ROOT`.
-- **Variables**: `SECRET_KEY`, `DATABASE_URL`; con `DEBUG=False` además `ALLOWED_HOSTS` (o Render) y las 3 `CLOUDINARY_*`.
+- **Archivos**:
+  - `manage.py`, `requirements.txt`
+  - `sigmundfiles/` completo (salvo `tests*.py`)
+  - `accounts/`, `patients/` y `seo/`, cada uno con modelos, vistas, formularios, urls y migraciones. `seo` es necesaria porque `sigmundfiles/urls.py` y los middleware la importan.
+  - `templates/` y `static/` (CSS, JS y fuentes; las fuentes y `css/pdf/record.css` las usa también el PDF)
+  - Para producción: `Dockerfile` y `docker/entrypoint.sh`
+- **Dependencias Python**: todas las de `requirements.txt` se importan al arrancar (settings, `INSTALLED_APPS` o middleware). La excepción es WeasyPrint, que se importa solo al exportar: sin ella, la app arranca y la exportación muestra un error (inferido por el import diferido en `export.py`).
+- **Servicios**:
+  - Una base de datos alcanzable.
+  - Con `DEBUG=False`, credenciales de Cloudinary válidas (sin ellas el proceso no arranca).
+  - SMTP es opcional.
+- **Variables**: `SECRET_KEY` y `DATABASE_URL` siempre; las de Cloudinary en producción.
 
 ## 12. Problemas detectados
 
@@ -518,104 +581,101 @@ Navegación: sidebar fijo (drawer en móvil) con **Inicio · Pacientes · Perfil
 
 | ID | Problema | Evidencia |
 |---|---|---|
-| U1 | **No se puede dar de baja, archivar ni borrar un paciente**, ni corregir un alta duplicada. | No hay vista ni URL para ello |
-| U2 | **No hay recuperación de contraseña**; quien la olvida queda fuera. | `login.html`; sin `EMAIL_*` |
-| U3 | No se puede **exportar ni imprimir** el expediente ni las notas (habitual en un expediente clínico) (inferido). | Sin vistas de exportación |
-| U4 | El **historial de cambios** existe pero no se puede consultar; solo se ve "N revisiones" de una nota. | `NoteUpdateView` |
-| U5 | La **nube de palabras** se calcula, se sube a Cloudinary y no se muestra en ninguna pantalla. | Sin referencias en `templates/` |
-| U6 | En el historial médico, una respuesta marcada **no puede volver a "sin respuesta"** (radios sin opción vacía) (inferido). | `forms/medical.py` |
-| U7 | Las **preguntas médicas son fijas** y orientadas a niños (convulsiones febriles, catarros); no se pueden personalizar. | `constants.py` |
-| U8 | La **cédula no se puede editar**; un error al registrarse no tiene arreglo desde la app. | `ProfileEditForm`, `profile.html` |
-| U9 | Faltan agenda/citas, motivo de consulta, diagnóstico y plan de tratamiento (inferido como hueco funcional). | Modelos |
-| U10 | La pestaña Notas muestra el **contenido completo** de cada nota sin truncar (inferido: puede quedar muy larga). | `record/notes.html` |
-| U11 | El dictado solo agrega al final, no donde está el cursor; solo en navegadores con Web Speech API. | `note-editor.js` |
-| U12 | Notas solo en texto plano, sin plantillas ni campos estructurados (inferido). | `Note.content` |
-| U13 | Agregar familiares requiere JavaScript (`extra=0`). | `forms/family.py` |
-| U14 | Guardar una nota espera la regeneración y subida de la nube a Cloudinary; puede sentirse lento (inferido). | `views/notes.py` |
+| U1 | **No hay vista de lectura de una nota.** "Abrir nota" en el expediente y en "Últimas notas" del dashboard lleva al formulario de edición; leer es editar (lo mitiga el aviso de cambios sin guardar) | `record/notes.html`, `dashboard.html` → `note_edit` |
+| U2 | La pestaña Notas muestra **todas las notas completas, sin paginación ni búsqueda** por texto o fecha. Con un paciente de años de terapia se vuelve inmanejable (inferido) | `PatientDetailView`, `record/notes.html` |
+| U3 | **La imagen de una nota solo se ve dentro del editor.** No se ve en la lista; en pacientes dados de baja y en notas archivadas no se puede ver en ningún lado (el editor excluye ambos casos); tampoco sale en el PDF | `NoteUpdateView.get_queryset`, `export.py` |
+| U4 | **Agregar familiares requiere JavaScript**: los formsets tienen `extra=0` y el botón "Agregar" solo funciona con JS. Es la única captura que no tiene alternativa sin JS | `forms/family.py`, `patient-form.js` |
+| U5 | El cuestionario médico es fijo (9 preguntas, sin "otro" ni observaciones). Lo que no encaja hay que escribirlo en una nota | `constants.py`, `MedicalHistory` |
+| U6 | La búsqueda es solo por nombre y apellido (no por teléfono, correo ni fecha de nacimiento) | `PatientListView.get_queryset` |
+| U7 | Sin agenda, citas ni recordatorios: el "qué paciente sigue" no existe en el sistema. Es alcance, no defecto | — |
+| U8 | Exportar a PDF pide la contraseña **cada vez** (decisión de seguridad que suma fricción) | `PatientExportView` |
+| U9 | Si se pierde el teléfono y los códigos de recuperación, no hay autoservicio: hay que borrar el dispositivo a mano en la base | `SECURITY_CHECKLIST.md` D2 |
+| U10 | El consentimiento del dictado se guarda **por navegador**, no por usuario. En un equipo compartido lo acepta uno para todos | `note-editor.js` (`localStorage`) |
+| U11 | Editar el expediente desde "Editar datos" abre siempre la sección "Datos personales"; para historial o familia hay que cambiar de pestaña o entrar desde la pestaña correspondiente. Funciona, pero son dos juegos de pestañas (lectura y edición) parecidos | `patient_detail.html`, `patient_form.html` |
 
-### 12.2 Técnicos y de seguridad
+### 12.2 Técnicos, seguridad y cumplimiento
 
-| ID | Severidad | Problema | Evidencia |
+| ID | Problema | Evidencia | Severidad |
 |---|---|---|---|
-| T1 | **Alta** | **La imagen Docker no se puede construir**: el paso `collectstatic` del `Dockerfile` corre con `DEBUG=False` y sin `CLOUDINARY_*`, y `settings.py` lanza `ImproperlyConfigured` en ese caso (`RUNNING_TESTS` solo exime a `manage.py test`). El despliegue en Render fallaría en el build. | `Dockerfile` líneas 26–31; `settings.py` bloque "Archivos subidos" |
-| T2 | **Alta** | **Django 5.0.1** está fuera de soporte de seguridad (inferido por el calendario oficial). Actualizar a 5.2 LTS. nltk 3.8.1 tiene avisos de seguridad publicados (inferido; verificar). | `requirements.txt` |
-| T3 | **Alta** | **Secretos en el historial de git**: los commits de 2025 (`266681e` … `b026d79`) tienen `SECRET_KEY` fija y usuario/contraseña de MySQL en `sigmundfiles/settings.py`. No se copian aquí. Hay que darlos por comprometidos, cambiarlos y, si el repo es o fue público, purgar el historial. | `git show b026d79:sigmundfiles/settings.py` |
-| T4 | Media | `render.yaml` está desactualizado: no declara `CLOUDINARY_*` (el servicio no arrancaría aunque el build pasara) y mantiene un disco de 1 GB y `MEDIA_ROOT` que ya no hacen falta (el plan `starter` era necesario por el disco). | `render.yaml` |
-| T5 | Media | `.env.example` no documenta las variables `CLOUDINARY_*`. | `.env.example` |
-| T6 | Media | **Cloudinary trata datos clínicos** (fotos de pacientes, dibujos de sesión, nube con palabras de las notas) fuera del servidor propio: requiere revisar su ubicación de datos, contrato y aviso de privacidad (LFPDPPP) (inferido). | `media_storage.py` |
-| T7 | Media | `.env` local contiene `SECRET_KEY`, `DATABASE_URL` con credenciales de PostgreSQL y la API key/secret de Cloudinary. Está bien excluido de git; en producción deben vivir en el panel del hosting. La variable `CLOUDINARY_UPLOAD_PRESET` del `.env` no se usa. | `.env`, `.gitignore` |
-| T8 | Media | **Migraciones reiniciadas** el 2026-12-12 (se borraron las antiguas). Una BD creada con la versión de 2025 no puede migrar a esta (inferido). | `git log --diff-filter=D -- '*/migrations/*'` |
-| T9 | Media | Borrados en cascada (paciente o psicólogo) **no eliminan los archivos en Cloudinary**: quedarían imágenes clínicas huérfanas (inferido del comportamiento de Django con `FileField`). | `models/*` (`on_delete=CASCADE`) |
-| T10 | Media | `HistoricalPsychologist` guarda **copias del hash de contraseña** en cada cambio de perfil. | `accounts/models.py` |
-| T11 | Media | Sin **límite de intentos de login**, sin 2FA y sin caducidad de sesión por inactividad (por defecto 2 semanas). | `settings.py` |
-| T12 | Media | La nube de palabras se genera **síncronamente** (matplotlib + borrado y subida a Cloudinary) en cada guardado, archivo o restauración de nota, y su resultado no se usa. | `views/notes.py`, `word_cloud_service.py` |
-| T13 | Media | Las pruebas crearían la base de pruebas en el servidor de `DATABASE_URL` (hoy, el PostgreSQL remoto) (inferido). | `settings.py`, `.env` |
-| T14 | Baja | **Código OCR muerto** (3 archivos) con imports de librerías no instaladas; `trocr_service.py` en realidad usa Tesseract; `ocr_service.py` usa `print` para depurar. | `patients/services/ocr*` |
-| T15 | Baja | Cada render genera URLs firmadas nuevas (`expires_at` distinto), así que el navegador no puede cachear las fotos entre páginas; la URL de descarga también lleva la API key (pública, no secreta) (inferido). | `media_storage.py:url` |
-| T16 | Baja | `/admin/` habilitado sin modelos registrados. | `admin.py` vacíos |
-| T17 | Baja | Validación de imágenes solo por tamaño y `accept`; no se limitan dimensiones ni se quitan metadatos EXIF (p. ej. ubicación de fotos de celular) (inferido). | `forms/patient.py`, `forms/notes.py` |
-| T18 | Baja | `Patient.age` y las validaciones usan `date.today()` (hora del servidor, UTC en el contenedor) en vez de `timezone.localdate()`; puede desfasar un día por la noche (inferido). | `models/patient.py`, `forms/*` |
-| T19 | Baja | La búsqueda carga todos los nombres del psicólogo en Python (aceptable para cientos; documentado en el código). | `views/patient.py` |
-| T20 | Baja | Documentación duplicada (`design/DESIGN.md` vs `static/img/DESIGN.md`), `CLAUDE.md` vacío, `asgi.py` sin uso, imports sobrantes en `patients/models/__init__.py`. | Árbol |
-| T21 | Baja | Sin CI ni linters; no se sabe si las ~45 pruebas pasan (no se ejecutaron). | Árbol |
-| T22 | Baja | HSTS en 0 y sin `SECURE_SSL_REDIRECT`; la landing promete HTTPS, que depende del hosting. | `settings.py`, `landing.html` |
+| T1 | **La bitácora de accesos tiene huecos.** Solo registra la apertura del expediente (`PatientDetailView`) y la exportación. El editor de notas (que muestra la nota completa y su imagen), la edición del paciente y el enlace directo desde "Últimas notas" del dashboard **no dejan registro**. Además, no hay pantalla ni política de retención | `grep AccessLog.record` → 2 usos | Alta |
+| T2 | **"Nada se pierde" no aplica a las imágenes.** Al reemplazar o quitar la foto del paciente o la imagen de una nota, el archivo anterior queda huérfano y `cleanup_orphan_media --delete` lo borra, aunque el historial de cambios diga "actualizada" o "eliminada". Si las imágenes de notas forman parte del expediente, esto choca con la conservación que invoca el propio código (inferido) | `patients/media.py` (docstring), `changes.py` | Alta |
+| T3 | **El PDF no es el expediente completo**: excluye las notas archivadas y todas las imágenes. Si se usa para entregar o conservar el expediente, falta información (inferido) | `export.py` (`notes.active()`, docstring) | Media |
+| T4 | Borrar un `Psychologist` borra en cascada todos sus pacientes y notas. Hoy no hay pantalla para hacerlo, pero un borrado por shell o por admin destruiría expedientes que la NOM-004 obliga a conservar (inferido) | `Patient.psychologist` `on_delete=CASCADE` | Media |
+| T5 | **Credenciales antiguas en el historial de git** (MySQL y `SECRET_KEY` de 2025). No están en el código actual. Su rotación y si el repositorio es o fue público son (no determinable) | `SECURITY_CHECKLIST.md` A/B | Alta si no se rotaron |
+| T6 | **Falta el aviso de privacidad y los términos** (LFPDPPP). La app trata datos sensibles de salud, con encargados en EE. UU. (Render en `oregon`, Cloudinary) y reconocimiento de voz de terceros. El propio código lo marca como pendiente | `base_landing.html` (comentario), `render.yaml` | Alta (legal) |
+| T7 | **El registro es abierto** y crea la sesión de inmediato, sin verificar el correo ni la cédula. Cualquiera puede presentarse como psicólogo | `RegisterView.form_valid` | Media |
+| T8 | La 2FA es **opcional** para una app con datos clínicos | `two_factor.py`, checklist D2 | Media |
+| T9 | Los correos se envían en hilos daemon sin reintentos ni cola: un reinicio o un timeout del worker pierde el correo sin aviso al usuario (inferido) | `accounts/mail.py` | Baja |
+| T10 | El historial médico son 9 columnas fijas: cambiar o agregar preguntas exige una migración y tocar `constants.py`, `changes.py` y el PDF | `models/medical.py` | Media (evolución) |
+| T11 | Las migraciones iniciales se regeneraron el 2026-12-12. Una base con datos de la versión 2025 no se puede actualizar con `migrate` (inferido) | `0001_initial.py` "Generated … 2026-12-12" | Media si hay datos antiguos |
+| T12 | No hay derechos ARCO de autoservicio ni baja de cuenta (el psicólogo no puede exportar o cerrar su cuenta). Tampoco hay respaldos definidos en el repositorio (no determinable si el proveedor de PostgreSQL los hace) | — | Media |
+| T13 | La búsqueda de pacientes carga todos los nombres del psicólogo y filtra en Python. Está documentado como aceptable para cientos de pacientes, pero no escala a consultorios grandes | `PatientListView` | Baja |
+| T14 | Un solo psicólogo por paciente: no hay clínicas, roles, supervisión ni pacientes compartidos. Es una limitación de modelo si el negocio crece | `permissions.py` | Según el negocio |
+| T15 | Deuda menor: `CLAUDE.md` vacío; `accounts/views/__init__.py` exporta solo parte de las vistas; `delete_word_clouds` sobra tras ejecutarse; `constants.py` tiene comentarios en inglés y estructura de diccionarios en lugar de modelo | Varios | Baja |
+| T16 | Las 220 pruebas y el CI **no se ejecutaron** en este análisis: que pasen es (no determinable) | `*/tests/` | — |
 
-**Resuelto desde el análisis anterior**: las imágenes subidas ya no dependen del disco del servidor ni se publican sin control: se guardan privadas en Cloudinary y se muestran con URLs firmadas que caducan (antes: no se veían en producción y, en desarrollo, eran públicas).
-
-Puntos fuertes: aislamiento por dueño centralizado, con una prueba que obliga a todas las vistas a usarlo; avisos sin datos clínicos; logout solo por POST; correo normalizado; formularios accesibles y validados en servidor; borrado lógico de notas; nombres de archivo aleatorios; `.env` fuera de git; contenedor sin root; las pruebas no salen a internet.
+Lo que **ya está bien resuelto** y conviene no perder:
+- Aislamiento centralizado entre psicólogos con prueba que obliga a usarlo.
+- CSP estricta, HSTS, cookies seguras, Permissions-Policy, `noindex` por defecto.
+- Límite de intentos coherente entre contraseña, 2FA, desactivación y exportación.
+- Imágenes privadas y sin metadatos; historial sin hashes de contraseña; logs sin tokens ni datos clínicos.
+- Bitácora append-only con triggers; archivado en vez de borrado.
+- Accesibilidad: foco, resumen de errores, `aria-*` y funcionamiento sin JS en casi todo.
 
 ## 13. Recomendaciones para la versión mejorada
 
 ### Conservar (lógica de negocio valiosa)
-- **Aislamiento por psicólogo** (`permissions.py` + `test_isolation.py`) como regla de arquitectura.
-- **Alta progresiva** (4 datos obligatorios) y **completitud del expediente** como invitación, no bloqueo.
-- **Notas no destructivas** (archivar/restaurar) y **auditoría** de cambios.
-- **Escala Nunca / Pasado / Presente** con guardado parcial.
-- Familia como registros individuales, guardados en transacción.
-- **Almacenamiento privado** con nombres aleatorios y URLs firmadas que caducan (`media_storage.py`).
-- Borrador en `sessionStorage`, dictado con consentimiento y reglas de privacidad del DESIGN.md.
-- Sistema de diseño (`design/DESIGN.md`, tokens CSS), accesibilidad, configuración por entorno, Docker y pruebas.
 
-### Prioridad Alta
-1. **Arreglar el build de Docker** (T1): que `collectstatic` no exija Cloudinary (p. ej. variable que lo exima o valores ficticios en el build), y **actualizar `render.yaml` y `.env.example`** con `CLOUDINARY_*`; quitar el disco (T4, T5).
-2. **Actualizar Django a 5.2 LTS** y revisar dependencias (T2).
-3. **Cambiar `SECRET_KEY` y credenciales** expuestas en el historial; decidir si purgarlo (T3).
-4. **Baja/archivo de pacientes** que también limpie sus archivos en Cloudinary (U1, T9).
-5. **Recuperación de contraseña** por correo (U2).
-6. Definir el **plan de migración de datos** desde la versión 2025 si hay datos reales (T8).
-7. Validar el uso de Cloudinary con datos clínicos (región, contrato, aviso de privacidad) (T6).
+| Prioridad | Qué |
+|---|---|
+| Alta | El **modelo de aislamiento** (`PsychologistScopedMixin` + `OWNER_PATHS` + prueba de cobertura) y la regla "lo ajeno responde 404" |
+| Alta | **Archivar en vez de borrar** (pacientes y notas), el historial de cambios legible y la bitácora append-only |
+| Alta | La pila de seguridad de cuenta: axes, 2FA con códigos de recuperación, recuperación con límites y cierre por inactividad |
+| Alta | El **alta progresiva** (4 datos obligatorios) y la edición por secciones con formsets |
+| Media | El editor de notas: borrador local, aviso de cambios sin guardar, dictado con consentimiento |
+| Media | El almacenamiento privado de imágenes con URL firmada y la limpieza de EXIF |
+| Media | El sistema de diseño (`design/DESIGN.md`) con sus reglas de privacidad en la interfaz |
+| Media | La infraestructura: Docker, Render, CI con pruebas, ruff, pip-audit y gitleaks |
 
-### Prioridad Media
-8. **Exportar/imprimir** expediente y notas en PDF (U3).
-9. **Pantalla de historial de cambios** (U4).
-10. Límite de intentos de login, 2FA opcional y caducidad de sesión; excluir `password` del historial (T10, T11).
-11. Decidir la **nube de palabras**: mostrarla y generarla en segundo plano, o eliminarla junto con nltk/wordcloud/matplotlib (U5, U14, T12).
-12. Historial médico **configurable**, con opción "sin respuesta" (U6, U7).
-13. Notas con plantillas o campos opcionales y truncado en la lista (U10, U12).
-14. Permitir corregir la cédula; quitar EXIF de las imágenes (U8, T17).
-15. CI con pruebas y linters, con base de pruebas local (T13, T21); usar `timezone.localdate()` (T18).
+### Rediseñar
 
-### Prioridad Baja
-16. **Eliminar** el código OCR muerto o, si el OCR es objetivo de producto, rediseñarlo como servicio aparte (T14).
-17. Limpiar `static/img/DESIGN.md`, imports sobrantes, `asgi.py`; desactivar `/admin/` o registrar modelos con permisos estrictos (T16, T20).
-18. Reutilizar URLs firmadas durante su vigencia para permitir caché del navegador (T15).
-19. Funciones nuevas a valorar: agenda, motivo de consulta, diagnóstico, plan de tratamiento (U9).
-20. HSTS y redirección HTTPS explícita (T22).
+| Prioridad | Qué |
+|---|---|
+| Alta | **Bitácora completa**: registrar toda lectura de datos clínicos (editor de nota, edición, imagen, PDF) y dar una pantalla "¿Quién vio este expediente?" con política de retención |
+| Alta | **Conservación de imágenes**: no borrar las versiones anteriores de imágenes de notas (o versionarlas) si forman parte del expediente; alinear `cleanup_orphan_media` con el historial |
+| Alta | **Vista de lectura de la nota** separada del editor, con su imagen visible también en pacientes y notas archivados |
+| Alta | Aviso de privacidad, términos y consentimiento informado; decidir la región de datos o los contratos (DPA) con Render, Cloudinary y el proveedor de PostgreSQL |
+| Media | Notas: paginación, búsqueda por texto y rango de fechas, y filtros |
+| Media | PDF: opción de incluir notas archivadas e imágenes para un expediente íntegro |
+| Media | Historial médico como catálogo configurable (pregunta + respuesta + observaciones) en lugar de 9 columnas |
+| Media | Registro con verificación de correo y, si el negocio lo pide, validación de cédula. Valorar la 2FA obligatoria |
+| Media | Correo con un proveedor transaccional y cola o reintentos (en lugar de Gmail y hilos daemon) |
+| Media | Proteger los expedientes frente al borrado de la cuenta (`PROTECT` o baja lógica del psicólogo) |
+| Baja | Búsqueda en la base (índices, `unaccent` en PostgreSQL) si crece la cartera; buscar también por teléfono y correo |
+| Baja | Agregar familiares sin JS (una fila vacía en el servidor) |
+| Baja | Consentimiento del dictado por usuario en lugar de por navegador |
+
+### Eliminar
+
+| Prioridad | Qué |
+|---|---|
+| Media | Las credenciales antiguas del historial de git (purgar con `git filter-repo`), tras rotarlas |
+| Baja | El comando `delete_word_clouds` una vez ejecutado en producción |
+| Baja | `CLAUDE.md` vacío (o llenarlo) y las exportaciones incompletas de `accounts/views/__init__.py` |
 
 ## 14. Preguntas abiertas
 
-1. **¿Hay datos reales?** ¿Existe una base de la versión 2025 (MySQL) o de la actual (PostgreSQL), o imágenes ya subidas a Cloudinary, con pacientes reales?
-2. **¿Está desplegado hoy?** ¿En Render u otro hosting, con qué dominio? Con el `Dockerfile` actual el build fallaría (T1).
-3. **¿El repositorio es o fue público?** Decide si los secretos del historial requieren purga además de cambiarlos.
-4. **Cloudinary**: ¿es la decisión definitiva para guardar datos clínicos? ¿Qué plan y región de datos tienen?
-5. **Usuarios**: ¿un psicólogo por cuenta, o clínicas con varios psicólogos, asistentes o supervisores que compartan pacientes?
-6. **Población**: ¿atienden sobre todo a niños y adolescentes? ¿Las preguntas del historial deben ser configurables?
-7. **OCR** de notas escritas a mano: ¿sigue siendo objetivo o se elimina?
-8. **Nube de palabras**: ¿qué uso clínico se esperaba? ¿Se muestra o se elimina?
-9. **Marco legal**: ¿deben cumplir la NOM-004-SSA3-2012 (expediente clínico) y la LFPDPPP? Define conservación, aviso de privacidad, consentimiento, firma y exportación.
-10. **Bajas**: ¿qué pasa con el expediente al dar de baja a un paciente o cerrar una cuenta (conservar N años, anonimizar, exportar)?
-11. **Correo**: ¿qué servicio de email pueden usar?
-12. **Dictado**: ¿es aceptable que el audio vaya a Google o Microsoft, o se requiere transcripción privada?
-13. **Nombre**: ¿"SigmundFiles" es definitivo? (en 2025 era "KleinNotes").
-14. **Alcance**: ¿la versión mejorada debe incluir agenda, cobros, diagnóstico (CIE/DSM) o reportes?
-15. ¿Autorizas ejecutar las pruebas en local con `DATABASE_URL=sqlite:///` temporal (sin tocar el PostgreSQL remoto ni Cloudinary) para confirmar el estado real?
+1. **Alcance de la "versión mejorada"**: el código ya pasó por un rediseño profundo. ¿Se construirá sobre este repositorio o desde cero? ¿Se mantiene Django y las plantillas en servidor?
+2. **Datos en producción**: ¿hay psicólogos, pacientes o notas reales en la PostgreSQL de Render? ¿Hay datos de la base MySQL de 2025 que haya que migrar (las migraciones iniciales se regeneraron)?
+3. **Credenciales**: ¿ya se rotaron la contraseña de MySQL, la `SECRET_KEY` antigua y las credenciales de PostgreSQL y Cloudinary que menciona el checklist? ¿El repositorio es o fue público?
+4. **Normativa**: ¿hay que cumplir formalmente la NOM-004-SSA3-2012 y la LFPDPPP? En particular: ¿las imágenes de notas y las notas archivadas forman parte del expediente que debe conservarse y exportarse? ¿Por cuántos años?
+5. **Bitácora de accesos**: ¿quién debe poder consultarla (el propio psicólogo, un administrador, un auditor)? ¿Qué retención?
+6. **Usuarios y roles**: ¿siempre un psicólogo independiente por cuenta, o habrá clínicas con varios profesionales, recepción, supervisores o pacientes compartidos?
+7. **Población**: el cuestionario (convulsiones febriles, escolaridad, padres o tutores) sugiere atención infantil. ¿Es el foco? ¿Hace falta registrar al tutor legal y su consentimiento?
+8. **Contenido clínico**: ¿faltan secciones como motivo de consulta, diagnóstico (CIE-11 o DSM-5), plan de tratamiento, consentimiento informado o alta terapéutica? ¿Las 9 preguntas médicas vienen de un formato oficial o se pueden cambiar?
+9. **Agenda y citas**: ¿la nueva versión debe incluir calendario, recordatorios al paciente o cobros?
+10. **Registro**: ¿debe validarse la cédula profesional (por ejemplo, contra el Registro Nacional de Profesionistas) o aprobarse las cuentas a mano? ¿La 2FA debe ser obligatoria?
+11. **Dictado**: ¿es aceptable seguir usando el reconocimiento de voz de Google o Microsoft, o se necesita una alternativa local o con contrato de privacidad?
+12. **Infraestructura**: ¿la región en EE. UU. (Render `oregon`, Cloudinary) es aceptable, o los datos deben quedarse en México? ¿Quién respalda la base y con qué frecuencia?
+13. **Correo**: ¿hay dominio y proveedor transaccional previstos para reemplazar Gmail?
+14. **Uso real**: ¿hay usuarios hoy? ¿Qué partes les resultan poco intuitivas? Esto orientaría el rediseño mejor que la lectura del código.

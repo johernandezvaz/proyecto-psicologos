@@ -14,7 +14,7 @@ from django.utils.crypto import constant_time_compare
 from django.utils.encoding import force_bytes
 from django.utils.http import base36_to_int, urlsafe_base64_encode
 
-from accounts.mail import send_mail_template_later
+from accounts.mail import send_mail_template, send_mail_template_later
 
 
 class EmailVerificationTokenGenerator(PasswordResetTokenGenerator):
@@ -49,16 +49,28 @@ def needs_verification(user):
     return user is not None and not user.is_active and user.email_verified_at is None
 
 
-def send_verification_email(request, user):
+def verification_context(user, request=None):
+    """Contexto del correo. Sin petición (comando de consola), el enlace sale de SITE_URL."""
+    from seo.urls_absolute import absolute_url
+
     path = reverse('verify_email', kwargs={
         'uidb64': urlsafe_base64_encode(force_bytes(user.pk)),
         'token': token_generator.make_token(user),
     })
-    send_mail_template_later('verify_email', user.email, {
+    return {
         'first_name': user.first_name,
-        'verify_url': request.build_absolute_uri(path),
+        'verify_url': request.build_absolute_uri(path) if request is not None else absolute_url(path),
         'valid_hours': settings.EMAIL_VERIFICATION_TIMEOUT // 3600,
-    })
+    }
+
+
+def send_verification_email(request, user):
+    send_mail_template_later('verify_email', user.email, verification_context(user, request))
+
+
+def send_verification_email_now(user):
+    """Envío síncrono (sin hilo): devuelve MailResult con el error exacto si falla."""
+    return send_mail_template('verify_email', user.email, verification_context(user))
 
 
 def activate(user):

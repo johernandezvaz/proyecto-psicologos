@@ -15,7 +15,7 @@
 
 .profile-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--layout-aside-width);
+    grid-template-columns: minmax(0, 1fr) var(--layout-rail-width);
     align-items: start;
     gap: var(--space-lg);
 }
@@ -45,8 +45,8 @@
 }
 
 .two-factor-card--off {
-    border-color: var(--color-primary);
-    background: var(--color-primary-soft);
+    border-color: var(--color-navy);
+    background: var(--color-navy-soft);
 }
 
 .two-factor-card__icon {
@@ -55,9 +55,9 @@
     justify-content: center;
     width: 48px;
     height: 48px;
-    border-radius: var(--rounded-pill);
-    background: var(--color-surface-card);
-    color: var(--color-primary);
+    border-radius: var(--rounded-full);
+    background: var(--color-canvas);
+    color: var(--color-navy);
 }
 
 .two-factor-card__text {
@@ -69,26 +69,26 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-xxs);
+    gap: var(--space-md);
+    margin-bottom: var(--space-xs);
 }
 
 .two-factor-card__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-sm);
+    gap: var(--space-md);
 }
 
 .badge-status {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     padding: 3px 10px;
-    border-radius: var(--rounded-pill);
+    border-radius: var(--rounded-full);
     font-family: var(--font-sans);
-    font-size: var(--type-caption-upper-size);
-    font-weight: var(--type-caption-upper-weight);
-    letter-spacing: var(--type-caption-upper-ls);
+    font-size: var(--type-badge-size);
+    font-weight: var(--type-badge-weight);
+    letter-spacing: 0;
     text-transform: uppercase;
 }
 
@@ -110,10 +110,10 @@
 .two-factor-qr {
     display: inline-block;
     margin: var(--space-base) 0;
-    padding: var(--space-xs);
+    padding: var(--space-sm);
     border: 1px solid var(--color-hairline);
-    border-radius: var(--rounded-lg);
-    background: var(--color-surface-card); /* blanco puro: el QR necesita contraste para escanearse */
+    border-radius: var(--rounded-md);
+    background: var(--color-canvas); /* blanco puro: el QR necesita contraste para escanearse */
 }
 
 .two-factor-qr svg {
@@ -136,7 +136,7 @@
 .recovery-codes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: var(--space-sm) var(--space-lg);
+    gap: var(--space-md) var(--space-lg);
     margin-top: var(--space-base);
     padding-left: var(--space-lg);
 }

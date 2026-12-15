@@ -25,7 +25,7 @@
 .auth-back {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     margin-bottom: var(--space-xl);
     font-size: var(--type-body-sm-size);
     color: var(--color-muted);
@@ -46,39 +46,39 @@
 }
 
 .auth-title {
-    font-family: var(--font-serif);
-    font-size: var(--type-display-md-size);
-    font-weight: var(--type-display-md-weight);
-    line-height: var(--type-display-md-lh);
-    letter-spacing: var(--type-display-md-ls);
+    font-family: var(--font-sans);
+    font-size: var(--type-page-title-size);
+    font-weight: var(--type-page-title-weight);
+    line-height: var(--type-page-title-lh);
+    letter-spacing: var(--type-page-title-ls);
     color: var(--color-ink);
 }
 
 .auth-subtitle {
-    margin: var(--space-xs) 0 var(--space-xl);
+    margin: var(--space-sm) 0 var(--space-xl);
     color: var(--color-body);
 }
 
 .auth-form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: var(--space-lg);
 }
 
 .btn--full {
     width: 100%;
     min-height: var(--touch-target);
-    margin-top: var(--space-xs);
+    margin-top: var(--space-sm);
 }
 
 .auth-forgot {
-    margin-top: calc(-1 * var(--space-xs));
+    margin-top: calc(-1 * var(--space-sm));
     text-align: right;
     font-size: var(--type-body-sm-size);
 }
 
 .auth-forgot a {
-    color: var(--color-primary);
+    color: var(--color-navy);
     font-weight: 500;
 }
 
@@ -87,7 +87,7 @@
 }
 
 .auth-notice + .auth-notice {
-    margin-top: var(--space-sm);
+    margin-top: var(--space-md);
 }
 
 .auth-switch {
@@ -98,7 +98,7 @@
 }
 
 .auth-switch a {
-    color: var(--color-primary);
+    color: var(--color-navy);
     font-weight: 500;
 }
 
@@ -157,16 +157,16 @@
 
 .auth-panel__quote {
     margin: var(--space-xl) 0;
-    font-family: var(--font-serif);
-    font-size: var(--type-display-md-size);
-    font-weight: 300;
-    line-height: var(--type-display-md-lh);
+    font-family: var(--font-sans);
+    font-size: var(--type-page-title-size);
+    font-weight: 600;
+    line-height: var(--type-page-title-lh);
 }
 
 .auth-panel__points {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: var(--space-md);
     list-style: none;
     color: rgba(255, 255, 255, 0.82);
 }
@@ -174,11 +174,11 @@
 .auth-panel__points li {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: var(--space-md);
 }
 
 .auth-panel__points .icon {
-    color: var(--color-mist-teal);
+    color: var(--color-primary-soft);
 }
 
 /* ---------- Responsive ---------- */

@@ -9,7 +9,7 @@
 }
 
 .stat {
-    padding: var(--space-md) var(--space-lg);
+    padding: var(--space-lg) var(--space-lg);
 }
 
 .stat__label {
@@ -18,16 +18,16 @@
 }
 
 .stat__value {
-    margin-top: var(--space-xxs);
-    font-family: var(--font-serif);
-    font-size: var(--type-display-md-size);
-    font-weight: 300;
+    margin-top: var(--space-xs);
+    font-family: var(--font-sans);
+    font-size: var(--type-page-title-size);
+    font-weight: 600;
     line-height: 1.2;
     color: var(--color-ink);
 }
 
 .stat__value--text {
-    font-size: var(--type-display-sm-size);
+    font-size: var(--type-patient-name-size);
     line-height: 1.5;  /* alinea con el número de las otras tarjetas */
 }
 
@@ -53,7 +53,7 @@
 
 /* ---------- Últimas notas ---------- */
 .note-feed {
-    padding: var(--space-xs) 0;
+    padding: var(--space-sm) 0;
 }
 
 .note-feed li + li {
@@ -63,14 +63,14 @@
 .note-feed__item {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-lg);
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
     color: var(--color-muted);
     text-decoration: none;
 }
 
 .note-feed__item:hover {
-    background: var(--color-canvas-soft);
+    background: var(--color-surface-soft);
 }
 
 .note-feed__body {
@@ -106,7 +106,7 @@
 @media (max-width: 639px) {
     .stat-row {
         grid-template-columns: 1fr;
-        gap: var(--space-sm);
+        gap: var(--space-md);
         margin-bottom: var(--space-xl);
     }
 
@@ -114,12 +114,12 @@
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        padding: var(--space-sm) var(--space-base);
+        padding: var(--space-md) var(--space-base);
     }
 
     .stat__value,
     .stat__value--text {
         margin-top: 0;
-        font-size: var(--type-display-sm-size);
+        font-size: var(--type-patient-name-size);
     }
 }

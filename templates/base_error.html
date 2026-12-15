@@ -10,6 +10,7 @@
     cuando algo ya falló, así que no puede depender de la sesión, del usuario ni de los context processors.
     {% endcomment %}
     {% include "includes/head_brand.html" %}
+    <link rel="preload" href="{% static 'fonts/figtree-latin-600.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'css/error.css' %}">

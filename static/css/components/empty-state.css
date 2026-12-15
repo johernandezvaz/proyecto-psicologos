@@ -14,15 +14,15 @@
 }
 
 .empty-state__title {
-    font-family: var(--font-serif);
-    font-size: var(--type-display-md-size);
-    font-weight: 300;
-    line-height: var(--type-display-md-lh);
+    font-family: var(--font-sans);
+    font-size: var(--type-page-title-size);
+    font-weight: 600;
+    line-height: var(--type-page-title-lh);
     color: var(--color-ink);
 }
 
 .empty-state__text {
     max-width: 44ch;
-    margin: var(--space-xs) 0 var(--space-lg);
+    margin: var(--space-sm) 0 var(--space-lg);
     color: var(--color-body);
 }

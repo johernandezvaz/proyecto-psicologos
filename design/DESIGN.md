@@ -1,296 +1,349 @@
-# DESIGN.md — SigmundFiles
+# DESIGN.md — SigmundFiles (v2)
 
 > Sistema de diseño de SigmundFiles, el expediente clínico para psicólogos.
-> Estructura inspirada en un DESIGN.md editorial, adaptada a la marca y a una app que maneja datos clínicos.
-> Regla de oro: **calma, legibilidad y confidencialidad** por encima de cualquier efecto visual.
+> **v2 reemplaza a la v1.** Mantiene la marca (logo, azul marino y turquesa) y las reglas de privacidad y accesibilidad, pero cambia el carácter visual: de "editorial generado" a **cálido, humano y útil**, con la generosidad de un marketplace de consumo tipo Airbnb.
+> Regla de oro: **se siente como un consultorio amable, no como una plantilla.** Calma y confidencialidad siguen por encima de cualquier efecto.
 
 ## Overview
 
-SigmundFiles se ve como un **cuaderno clínico de la Viena de 1900 hecho software**: papel cálido, tinta azul marino y un solo acento turquesa. La interfaz tiene que transmitir lo mismo que un buen consultorio: orden, silencio y confianza.
+SigmundFiles es una herramienta que un psicólogo abre diez veces al día entre sesiones. Tiene que sentirse **familiar y cercana**: lienzo blanco, mucho aire, tarjetas suaves, una sola familia tipográfica amigable y un solo color que invita a actuar.
 
-- El lienzo es un off-white cálido tipo papel (`{colors.canvas}` #F7F6F3) con tinta azul marino profunda (`{colors.ink}` #0F1D33).
-- El color de marca es el **azul marino** `{colors.primary}` (#1A3560): CTAs, navegación activa y el logo.
-- El **turquesa** `{colors.accent}` (#2AACC4) es el acento del logo y de pequeños detalles gráficos. **Nunca** se usa como color de texto ni de botón (no pasa contraste).
-- La tipografía combina **Newsreader** (serif editorial, peso 300/400) para títulos con **Inter** para todo lo demás.
-- En las pantallas clínicas no hay decoración. Las "nieblas" de color (`{colors.mist-*}`) solo existen en la landing.
+- **Lienzo blanco** (`{colors.canvas}` #FFFFFF) con tinta casi negra con un toque azul (`{colors.ink}` #1C2230). Nunca negro puro.
+- **Turquesa profundo** (`{colors.primary}` #0E6F82) es el único color de acción: el CTA principal, el botón de búsqueda, el estado seleccionado. Viene del turquesa del logo, oscurecido para que el texto blanco encima sea legible (5.8:1).
+- **Azul marino** (`{colors.navy}` #1A3560) es el color de marca: logo, enlaces, navegación activa y la banda oscura de la landing.
+- **Turquesa del logo** (`{colors.accent}` #2AACC4) y **arcilla** (`{colors.clay}`) son acentos cálidos solo para ilustraciones, gráficas y avatares. Nunca para texto.
+- **Una sola familia: Figtree** (sans humanista, amigable) en pesos 400–700. El único momento serif es el wordmark del logo.
+- La calidez viene de **ilustraciones hechas a mano, fotografía real y microcopy humano**, no de degradados ni efectos.
 
 **Características clave:**
-- Lienzo papel cálido, tinta azul marino, un solo acento turquesa.
-- Un solo CTA primario por pantalla: píldora azul marino.
-- Títulos en Newsreader Light 300, nunca en negrita: voz serena y editorial.
-- Cuerpo en Inter 400 con +0.15px de tracking.
-- Tarjetas blancas con hairline de 1px; casi sin sombras.
-- Ritmo de 96px entre secciones en la landing y de 32px dentro de la app.
-- **La privacidad es parte del diseño**: nada de datos del paciente en títulos de pestaña, URLs ni notificaciones.
+- Blanco + tinta + un solo turquesa de acción. La mayoría de las pantallas son 90% blanco y tinta, con uno o dos momentos de color.
+- Títulos en Figtree 600–700, tamaños modestos. Nada de serif ligero gigante.
+- Formas suaves: botones e inputs a 8px, tarjetas a 14px, buscador en píldora.
+- Una sola sombra en todo el sistema.
+- Listas densas y escaneables, como un marketplace: muchas tarjetas por pantalla, 16px entre ellas.
+- **La privacidad es parte del diseño** (ver sección propia).
+
+## Por qué no "parecer IA"
+
+Estos rasgos delatan una interfaz genérica generada. **Están prohibidos:**
+
+- Hero centrado con orbes o "nieblas" de color difuminadas detrás del titular.
+- Titulares en serif ligera enorme con tracking negativo.
+- Etiquetas diminutas en MAYÚSCULAS con mucho tracking sobre cada sección.
+- Rejillas "bento" de tarjetas idénticas, cada una con un icono dentro de un cuadrito redondeado.
+- Degradados, vidrio esmerilado (glassmorphism), brillos, emojis decorativos, destellos.
+- Botones en píldora por todas partes.
+- Microcopy corporativo: "potencia", "revoluciona", "experiencia sin fricción", "impulsado por IA".
+- Imágenes generadas por IA (manos raras, consultorios irreales). Si no hay foto real, va una ilustración.
 
 ## Marca y logo
 
-### Archivos
+Sin cambios respecto a la v1: `logo.svg`, `logo-on-dark.svg`, `logo-mono.svg`, `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `logo-512.png`.
 
-| Archivo | Uso |
-|---|---|
-| `logo.svg` | Logo principal (hoja + diván). Sobre fondos claros. |
-| `logo-on-dark.svg` | Trazo blanco y acento turquesa. Sobre `{colors.primary}` o fondos oscuros. |
-| `logo-mono.svg` | Una sola tinta (azul marino). Impresión, sellos, PDF en blanco y negro. |
-| `favicon.svg` | Versión simplificada con trazo grueso y 2 renglones. Solo para tamaños ≤ 48px. |
-| `favicon.ico`, `favicon-32.png` | Navegadores que no soportan favicon SVG. |
-| `apple-touch-icon.png` (180), `icon-192.png`, `logo-512.png` | Íconos de inicio en móvil y web manifest. |
-
-### Reglas
-
-- **Tamaño mínimo:** 24px de alto para `logo.svg`. Por debajo de 48px usa `favicon.svg`.
-- **Espacio libre:** alrededor del símbolo, como mínimo ¼ de su alto.
-- **Wordmark:** "SigmundFiles" en Newsreader 400, `{colors.ink}`, tracking -0.01em, a la derecha del símbolo. El alto del texto es ≈ 45% del alto del símbolo y se alinea a su centro. Escríbelo en HTML con la fuente; no lo conviertas en imagen.
-- El logo es un `<img>` con `alt="SigmundFiles"`; si va junto al wordmark, `alt=""` para no repetirlo.
-- **No:** rotar, deformar, cambiar colores fuera de las 3 variantes, añadir sombras o degradados, ni colocarlo sobre fotos o sobre `{colors.accent}`.
+- **Wordmark:** "SigmundFiles" en **Newsreader 400** (el único uso de serif en todo el sistema, como una firma), `{colors.navy}`, junto al símbolo. Alto del texto ≈ 45% del alto del símbolo.
+- **Tamaño mínimo:** 24px de alto; por debajo de 48px, `favicon.svg`.
+- **Espacio libre:** ¼ del alto del símbolo.
+- `<img alt="SigmundFiles">`, o `alt=""` si va junto al wordmark.
+- **No:** rotar, deformar, recolorear fuera de las 3 variantes, poner sobre fotos o sobre `{colors.primary}`.
 
 ## Colors
 
-### Brand & Accent
-- **Primary** (`{colors.primary}` — #1A3560): azul marino de marca. CTA primario, navegación activa, enlaces, logo. 12.2:1 sobre blanco.
-- **Primary Active** (`{colors.primary-active}` — #12264A): hover y press del CTA.
-- **Primary Soft** (`{colors.primary-soft}` — #E8ECF3): fondo de elementos seleccionados, fila activa del sidebar, badge informativo.
-- **Accent** (`{colors.accent}` — #2AACC4): turquesa del logo. Solo para ilustraciones, iconos decorativos, el indicador de la pestaña activa y la barra de progreso. **Nunca en texto ni en fondos de botón** (2.7:1 sobre blanco).
-- **Accent Ink** (`{colors.accent-ink}` — #13697A): turquesa oscuro, la única versión permitida en texto o iconos con significado (6.3:1).
-- **Accent Soft** (`{colors.accent-soft}` — #E3F4F7): fondo suave para resaltar (p. ej. la nota recién guardada).
+### Acción y marca
+| Token | Valor | Uso |
+|---|---|---|
+| `{colors.primary}` | #0E6F82 | Turquesa profundo. CTA principal, botón de búsqueda, controles seleccionados, barra de progreso. Blanco encima: 5.8:1 |
+| `{colors.primary-active}` | #0F5F70 | Hover y press del CTA (7.3:1) |
+| `{colors.primary-soft}` | #E3F2F5 | Fondo de elemento seleccionado, chip activo, fila resaltada |
+| `{colors.primary-disabled}` | #B9DCE3 | CTA deshabilitado |
+| `{colors.navy}` | #1A3560 | Marca: logo, enlaces, ítem activo del menú, banda oscura de la landing. 12.2:1 sobre blanco |
+| `{colors.navy-soft}` | #E8ECF3 | Fondos informativos, badge "Confidencial" |
 
-### Surface
-- **Canvas** (`{colors.canvas}` — #F7F6F3): fondo de página, papel cálido.
-- **Canvas Soft** (`{colors.canvas-soft}` — #FBFAF8): bandas alternas.
-- **Surface Card** (`{colors.surface-card}` — #FFFFFF): tarjetas, formularios, editor de notas.
-- **Surface Strong** (`{colors.surface-strong}` — #EFEDE8): badges neutros, avatar con iniciales, filas de encabezado de tabla.
-- **Surface Dark** (`{colors.surface-dark}` — #1A3560): banda CTA de la landing, tarjeta de plan destacado.
+### Acentos cálidos (solo decorativos)
+| Token | Valor | Uso |
+|---|---|---|
+| `{colors.accent}` | #2AACC4 | Turquesa del logo. Rellenos de ilustraciones y gráficas. **Nunca texto ni fondo de botón** |
+| `{colors.clay}` | #E9A07A | Arcilla. Calidez en ilustraciones y gráficas |
+| `{colors.clay-ink}` | #A64B14 | Arcilla oscura, la única versión permitida como texto o marca con significado (5.4:1) |
+| `{colors.sand}` | #F6EEDC | Fondo cálido de ilustraciones y estados vacíos |
 
-### Hairlines
-- **Hairline** (`{colors.hairline}` — #E6E3DD): divisor de 1px por defecto.
-- **Hairline Soft** (`{colors.hairline-soft}` — #EFEDE8): divisores dentro de tarjetas.
-- **Hairline Strong** (`{colors.hairline-strong}` — #D3CFC7): borde de inputs y paneles.
+### Superficies
+| Token | Valor | Uso |
+|---|---|---|
+| `{colors.canvas}` | #FFFFFF | Fondo de toda página, pública y privada |
+| `{colors.surface-soft}` | #F7F7F5 | Bandas alternas, fondo del buscador al enfocar, filas en hover |
+| `{colors.surface-strong}` | #F0EFEC | Botones-icono circulares, encabezados de tabla, skeletons |
+| `{colors.surface-dark}` | #1A3560 | Banda de seguridad en la landing |
 
-### Text
-- **Ink** (`{colors.ink}` — #0F1D33): títulos y texto principal.
-- **Body** (`{colors.body}` — #44505F): texto corrido.
-- **Muted** (`{colors.muted}` — #5F6874): subtítulos, metadatos, fechas (5.2:1 sobre canvas).
-- **Muted Soft** (`{colors.muted-soft}` — #8A929C): solo texto deshabilitado y placeholders. Nunca información necesaria.
-- **On Primary** (`{colors.on-primary}` — #FFFFFF): texto sobre azul marino.
+### Líneas
+| Token | Valor | Uso |
+|---|---|---|
+| `{colors.hairline}` | #E4E2DE | Borde de 1px por defecto: tarjetas, divisores, inputs |
+| `{colors.hairline-soft}` | #EEECE9 | Divisores dentro de listas largas |
+| `{colors.border-strong}` | #C9C6C0 | Inputs en hover, botón secundario |
 
-### Atmospheric (solo landing)
-- **Mist Teal** (`{colors.mist-teal}` — #CFEFF4)
-- **Mist Navy** (`{colors.mist-navy}` — #D9E1EE)
-- **Mist Paper** (`{colors.mist-paper}` — #F1E9DC)
+### Texto
+| Token | Valor | Uso |
+|---|---|---|
+| `{colors.ink}` | #1C2230 | Títulos y texto principal (15.9:1) |
+| `{colors.body}` | #4A4F57 | Texto corrido largo (8.2:1) |
+| `{colors.muted}` | #5E636B | Metadatos, fechas, subtítulos (6.0:1) |
+| `{colors.muted-soft}` | #8B9097 | Solo placeholders y deshabilitado. Nunca información necesaria |
+| `{colors.on-primary}` | #FFFFFF | Texto sobre turquesa profundo o azul marino |
 
-Son orbes radiales muy suaves detrás del hero de la landing. **Prohibidos dentro de la app**: en pantallas clínicas el fondo es siempre `{colors.canvas}` o `{colors.surface-card}`.
-
-### Semantic
-
-| Token | Texto / icono | Fondo | Uso |
+### Semánticos
+| Token | Texto | Fondo | Uso |
 |---|---|---|---|
 | `{colors.success}` | #1A7046 | #E8F5EE | Guardado, confirmaciones |
-| `{colors.warning}` | #9A5B00 | #FFF4E0 | Sesión por expirar, datos incompletos |
-| `{colors.error}` | #B42318 | #FDECEC | Errores de validación y de sistema |
+| `{colors.warning}` | #8A5300 | #FFF4E0 | Sesión por expirar, datos incompletos |
+| `{colors.error}` | #B3261E | #FDECEC | Validación y errores de sistema |
 | `{colors.info}` | #1A3560 | #E8ECF3 | Avisos neutros |
 
-Todos los pares texto/fondo cumplen WCAG AA (≥ 4.5:1). El estado nunca se comunica solo con color: siempre va con icono y texto.
+El estado nunca se comunica solo con color: siempre con icono y texto.
 
-### Escala del historial médico (Nunca / Pasado / Presente)
+### Avatares (iniciales)
+Cada paciente recibe un tinte estable (por hash de su id, nunca por su nombre), con texto en el tono oscuro de la misma familia:
 
+| Tinte | Fondo | Texto |
+|---|---|---|
+| Turquesa | #E3F2F5 | #0F5F70 |
+| Marino | #E8ECF3 | #1A3560 |
+| Arcilla | #FBEDE4 | #8A3F14 |
+| Salvia | #E8F2EC | #1A7046 |
+| Arena | #F6EEDC | #6B4A00 |
+
+### Escala del historial médico
 | Valor | Etiqueta | Estilo |
 |---|---|---|
-| `N` | Nunca | Neutro: `{colors.surface-strong}` + `{colors.body}` |
-| `P` | Pasado | `{colors.warning}` suave + icono de reloj |
-| `A` | Presente | `{colors.accent-soft}` + texto `{colors.accent-ink}` + punto sólido |
+| `N` | Nunca | `{colors.surface-strong}` + `{colors.body}` |
+| `P` | Pasado | `{colors.sand}` + `{colors.clay-ink}` + icono de reloj |
+| `A` | Presente | `{colors.primary-soft}` + `{colors.primary-active}` + punto sólido |
 
 Sin rojo: un antecedente médico no es un error.
 
+### Análisis de patrones
+La tendencia de un tema **no es buena ni mala** (que "dormir" aumente puede ser preocupante), así que no se usa verde/rojo:
+
+| Tendencia | Color | Señal adicional |
+|---|---|---|
+| En aumento | `{colors.primary}` #0E6F82 | Flecha ↑ y texto "En aumento" |
+| A la baja | `{colors.clay-ink}` #A64B14 | Flecha ↓ y texto "A la baja" |
+| Estable | `{colors.muted}` #5E636B | Guion y texto "Estable" |
+
+Mapa de calor: escala de `{colors.primary-soft}` a `{colors.primary}`; celda vacía en `{colors.surface-soft}`.
+
 ## Typography
 
-### Font Family
-- **Newsreader** (Google Fonts, OFL), pesos 300 y 400: títulos y wordmark. Fallback: `Georgia, 'Times New Roman', serif`.
-- **Inter** (OFL), pesos 400, 500 y 600: cuerpo, UI, formularios, botones. Fallback: `system-ui, sans-serif`.
-- **Ambas se sirven desde el propio servidor** (`static/fonts/*.woff2`). Prohibido usar Google Fonts u otro CDN: filtran la IP de los usuarios a terceros y rompen la CSP.
+### Familias
+- **Figtree** (OFL) para todo: títulos, cuerpo, botones, formularios. Pesos 400, 500, 600 y 700. Fallback: `system-ui, -apple-system, 'Segoe UI', sans-serif`.
+- **Newsreader 400** solo en el wordmark.
+- **Ambas autoalojadas** en `static/fonts/*.woff2`. Prohibido Google Fonts o cualquier CDN (filtran la IP del usuario y rompen la CSP).
 
-### Hierarchy
-
-| Token | Size | Weight | Line Height | Letter Spacing | Use |
+### Jerarquía
+| Token | Tamaño | Peso | Line height | Tracking | Uso |
 |---|---|---|---|---|---|
-| `{typography.display-xl}` | 56px | 300 | 1.06 | -1.4px | Hero de la landing (Newsreader) |
-| `{typography.display-lg}` | 40px | 300 | 1.12 | -0.6px | Encabezados de sección en la landing |
-| `{typography.display-md}` | 30px | 300 | 1.2 | -0.3px | Título de página en la app ("Pacientes") |
-| `{typography.display-sm}` | 24px | 400 | 1.25 | 0 | Nombre del paciente en el expediente |
-| `{typography.title-md}` | 18px | 600 | 1.4 | 0 | Títulos de tarjeta y de sección (Inter) |
-| `{typography.title-sm}` | 16px | 600 | 1.45 | 0.1px | Etiquetas de grupo, encabezados de tabla |
-| `{typography.body-md}` | 16px | 400 | 1.6 | 0.15px | Texto por defecto |
-| `{typography.body-note}` | 17px | 400 | 1.7 | 0.1px | Contenido de notas de sesión (lectura larga) |
-| `{typography.body-sm}` | 14px | 400 | 1.5 | 0.1px | Metadatos, ayudas de campo |
-| `{typography.caption-upper}` | 12px | 600 | 1.4 | 0.8px | Etiquetas en mayúsculas y badges |
-| `{typography.button}` | 15px | 500 | 1.0 | 0 | Botones |
-| `{typography.label}` | 14px | 500 | 1.4 | 0 | Labels de formulario |
+| `{typography.display-xl}` | 44px | 700 | 1.15 | -0.5px | Titular del hero de la landing |
+| `{typography.display-lg}` | 32px | 700 | 1.2 | -0.3px | Secciones de la landing |
+| `{typography.stat}` | 48px | 700 | 1.05 | -0.5px | El único momento tipográfico "fuerte": cifras clave (sesiones, menciones) |
+| `{typography.page-title}` | 26px | 600 | 1.25 | -0.2px | Título de página en la app ("Pacientes") |
+| `{typography.patient-name}` | 22px | 600 | 1.25 | -0.1px | Nombre del paciente en el expediente |
+| `{typography.section}` | 20px | 600 | 1.3 | 0 | Títulos de sección dentro de una página |
+| `{typography.title-md}` | 16px | 600 | 1.35 | 0 | Títulos de tarjeta, nombre en la lista |
+| `{typography.body-md}` | 16px | 400 | 1.5 | 0 | Texto por defecto |
+| `{typography.body-note}` | 17px | 400 | 1.65 | 0 | Contenido de notas de sesión, máx. 70ch |
+| `{typography.body-sm}` | 14px | 400 | 1.45 | 0 | Metadatos, ayudas de campo, fechas |
+| `{typography.caption}` | 13px | 500 | 1.35 | 0 | Etiquetas de campo, pies de gráfica |
+| `{typography.badge}` | 12px | 600 | 1.2 | 0 | Badges y chips. En minúsculas normales, nunca MAYÚSCULAS |
+| `{typography.button}` | 16px | 600 | 1.25 | 0 | Botones |
+| `{typography.nav}` | 15px | 500 | 1.3 | 0 | Menú lateral y navegación |
 
-### Principles
-- Los títulos en Newsreader van en 300; solo el nombre del paciente usa 400 para destacar. **Nunca en negrita.**
-- Inter nunca baja de 400 ni de 14px en información clínica.
-- Las notas de sesión usan `{typography.body-note}` con un ancho máximo de 72ch: se leen como un documento, no como un chat.
-- Números de expediente, fechas y edades llevan `font-variant-numeric: tabular-nums`.
+### Principios
+- **Pesos modestos, tamaños modestos.** La jerarquía la dan el espacio, las fotos, las ilustraciones y la cifra grande, no titulares enormes.
+- **Sentence case siempre.** Sin MAYÚSCULAS decorativas.
+- Información clínica nunca por debajo de 14px.
+- Fechas, edades y cifras con `font-variant-numeric: tabular-nums`.
 
 ## Layout
 
-### Spacing System
-- **Base:** 4px.
-- **Tokens:** `{spacing.xxs}` 4 · `{spacing.xs}` 8 · `{spacing.sm}` 12 · `{spacing.base}` 16 · `{spacing.md}` 20 · `{spacing.lg}` 24 · `{spacing.xl}` 32 · `{spacing.xxl}` 48 · `{spacing.section}` 96.
-- **Landing:** 96px entre bandas.
-- **App:** 32px de padding de página y 24px entre tarjetas.
+### Espaciado
+- **Base:** 4px. Tokens: `{spacing.xxs}` 2 · `{spacing.xs}` 4 · `{spacing.sm}` 8 · `{spacing.md}` 12 · `{spacing.base}` 16 · `{spacing.lg}` 24 · `{spacing.xl}` 32 · `{spacing.xxl}` 48 · `{spacing.section}` 64.
+- **Landing:** 64px entre bandas.
+- **App:** 24px de padding de página en escritorio, 16px en móvil; 16px entre tarjetas de una lista; 24px dentro de tarjetas grandes.
 
-### Grid & Container
-- Landing: máximo 1200px, 12 columnas.
-- App: sidebar fijo de 248px más un área de contenido de hasta 1120px.
-- Formularios: una columna de hasta 640px. Campos cortos (fecha, género, estado civil) en 2 columnas a partir de 768px.
-- Expediente: encabezado de paciente + pestañas + contenido; columna lateral opcional de 320px (resumen) a partir de 1280px.
+### Rejilla
+- Landing: máximo 1200px.
+- App: menú lateral de 248px + contenido de hasta 1120px.
+- Lista de pacientes: rejilla de tarjetas, 4 columnas en escritorio, 2 en tablet, 1 en móvil. Se reducen columnas, nunca se reacomodan filas.
+- Expediente: 2 columnas en escritorio (contenido ~64% + columna de resumen fija ~32%, como la tarjeta de reserva de Airbnb); en móvil el resumen pasa arriba.
+- Formularios: una columna de hasta 640px.
 
-### Whitespace Philosophy
-Mucho aire, pocas cosas por pantalla. Un psicólogo usa la app entre sesiones, con prisa: cada pantalla responde una sola pregunta ("¿quién es?", "¿qué pasó la última vez?", "escribe la nota").
+### Filosofía de espacio
+"Encabezado abierto, contenido denso": aire generoso arriba de cada página y listas compactas y escaneables debajo. Cada pantalla responde una sola pregunta: ¿quién es?, ¿qué pasó la última vez?, ¿qué se repite?
 
-## Elevation & Depth
+## Elevation
 
-| Nivel | Tratamiento | Uso |
-|---|---|---|
-| Flat | `{colors.canvas}` | Fondo de página |
-| Card | `{colors.surface-card}` + 1px `{colors.hairline}` | Tarjetas, formularios |
-| Hover | `0 4px 16px rgba(15, 29, 51, 0.06)` | Tarjetas clicables al hover (única sombra) |
-| Overlay | `0 12px 32px rgba(15, 29, 51, 0.16)` + scrim `rgba(15, 29, 51, 0.4)` | Modales y diálogos |
+Una sola sombra en todo el sistema:
+
+`box-shadow: 0 0 0 1px rgba(28,34,48,0.04), 0 2px 6px rgba(28,34,48,0.06), 0 6px 16px rgba(28,34,48,0.08);`
+
+- Se usa en: tarjetas al hover, el buscador, menús desplegables, el diálogo de sesión y los modales.
+- Todo lo demás es plano: tarjetas en reposo con 1px `{colors.hairline}`.
+- Modales: scrim `rgba(28,34,48,0.5)`.
 
 ## Shapes
 
 | Token | Valor | Uso |
 |---|---|---|
-| `{rounded.xs}` | 4px | Tags inline |
-| `{rounded.md}` | 8px | Inputs, selects, textarea |
-| `{rounded.lg}` | 12px | Tarjetas compactas, items de lista |
-| `{rounded.xl}` | 16px | Tarjetas principales, editor de notas, modales |
-| `{rounded.pill}` | 9999px | Botones, badges, segmented control |
-| `{rounded.full}` | 9999px | Avatares |
+| `{rounded.xs}` | 4px | Tags inline, celdas del mapa de calor |
+| `{rounded.sm}` | 8px | **Botones**, inputs, selects |
+| `{rounded.md}` | 14px | **Tarjetas**, fotos, editor de notas |
+| `{rounded.lg}` | 20px | Modales, paneles grandes, ilustraciones enmarcadas |
+| `{rounded.full}` | 9999px | Buscador, chips, badges, avatares, botones-icono, días del calendario |
 
-Los iconos son de línea, con trazo de 1.75px y terminaciones redondeadas, coherentes con el logo (p. ej. Lucide). Se sirven como SVG local, nunca desde un CDN.
+Sin esquinas duras en nada interactivo.
+
+## Ilustración, fotografía e iconos (la parte "humana")
+
+- **Ilustraciones** propias, estilo dibujado a mano: línea `{colors.navy}` de grosor constante y terminaciones redondeadas (como el logo), ligeramente irregular; rellenos planos de `{colors.accent}`, `{colors.clay}` y `{colors.sand}`. Escenas cotidianas del consultorio: una taza, una libreta, una planta, una ventana, una silla. **Sin personas dibujadas llorando, sin cerebros, sin Ψ.**
+  - Usos: estados vacíos, bienvenida, éxito de onboarding, errores 404/500, landing.
+  - Se guardan como SVG en `static/img/illustrations/`.
+- **Fotografía** (solo landing): consultorios reales con luz natural, escritorios, manos escribiendo en una libreta. Fotos con licencia o propias. **Nunca rostros de pacientes, nunca fotos de "sesión de terapia" de stock, nunca imágenes generadas por IA.** Esquinas `{rounded.md}`.
+- **Capturas del producto** en la landing, con datos ficticios, dentro de un marco simple con `{rounded.lg}` y la sombra del sistema.
+- **Iconos:** de línea, 1.75px, terminaciones redondeadas (p. ej. Lucide), servidos como SVG local. En la navegación pueden llevar un pequeño relleno `{colors.accent}` al estar activos, como los iconos ilustrados de Airbnb.
+
+## Voz y microcopy
+
+- Tutea, en español de México, como un colega amable. Frases cortas y concretas.
+- Saluda por el nombre y la hora: "Buenas tardes, Ana".
+- Celebra con mesura: "Listo, nota guardada." Nada de signos de exclamación en mensajes del sistema.
+- Errores: qué pasó y qué hacer. "No pudimos guardar la foto. Prueba con una imagen de menos de 5 MB."
+- Estados vacíos como invitación: "Aquí verás a tus pacientes. Agrega el primero en menos de un minuto."
+- Prohibido: "potencia", "revoluciona", "sin fricción", "IA", "por favor", "exitosamente".
 
 ## Components
 
 ### Navegación
+- **`top-nav` (landing):** blanco, 72px, hairline inferior. Logo + wordmark a la izquierda; "Funciones · Seguridad · Precios" al centro; "Iniciar sesión" (`button-secondary`) y "Crear cuenta" (`button-primary`) a la derecha.
+- **`sidebar` (app):** blanco, 248px, hairline a la derecha. Logo arriba. Ítems: Inicio, Pacientes, Perfil; abajo nombre y cédula del psicólogo y "Cerrar sesión" (formulario POST).
+  - Ítem: icono 20px + `{typography.nav}`, `{colors.muted}`, 44px de alto, `{rounded.sm}`.
+  - Activo: texto `{colors.ink}` 600, fondo `{colors.surface-soft}`, icono con relleno `{colors.accent}`.
+  - Estado activo por sección (namespace de URL). En móvil: barra inferior fija con 4 iconos y etiqueta (patrón de app), o drawer.
+- **`breadcrumbs`:** `{typography.body-sm}` `{colors.muted}`, nivel actual en `{colors.ink}`, con un botón-icono circular "←" (`icon-button-circle`) a la izquierda.
 
-**`top-nav` (landing)**: fondo `{colors.canvas}`, 64px de alto. Logo y wordmark a la izquierda; enlaces "Funciones · Seguridad · Precios"; a la derecha, "Iniciar sesión" (`button-outline`) y "Crear cuenta" (`button-primary`).
+### Botones
+- **`button-primary`:** `{colors.primary}`, texto blanco, `{typography.button}`, 48px de alto, padding 14×24, `{rounded.sm}`. Press: `{colors.primary-active}`. **Uno por pantalla.**
+- **`button-secondary`:** blanco, 1px `{colors.ink}`, texto `{colors.ink}`, mismo tamaño y radio.
+- **`button-text`:** texto `{colors.ink}` 600 subrayado; o `{colors.navy}` para enlaces dentro de texto.
+- **`button-danger`:** secundario con borde y texto `{colors.error}`. Siempre abre confirmación.
+- **`icon-button-circle`:** 36px, `{colors.surface-strong}`, icono `{colors.ink}`, `{rounded.full}`. Volver, cerrar, más opciones.
+- **Focus visible:** anillo de 2px `{colors.ink}` con 2px de separación.
+- **Cargando:** spinner + "Guardando…", deshabilitado para evitar doble envío.
 
-**`sidebar` (app)**: fondo `{colors.surface-card}`, 1px `{colors.hairline}` a la derecha, 248px.
-- Arriba, el logo con wordmark.
-- Ítems: Inicio, Pacientes, Notas, Perfil. Abajo: Cerrar sesión, como formulario POST.
-- Ítem activo: fondo `{colors.primary-soft}`, texto `{colors.primary}` y barra de 3px `{colors.accent}` a la izquierda.
-- El estado activo se calcula por **sección** (namespace de URL), no por coincidencia de texto.
-- En móvil (< 768px) se convierte en drawer con botón hamburguesa y `aria-expanded`.
+### Búsqueda (firma visual)
+- **`search-pill`:** en Pacientes, ancho completo hasta 720px, 56px de alto, blanco, `{rounded.full}`, hairline + la sombra del sistema. Icono de lupa a la izquierda, placeholder "Buscar por nombre", y a la derecha un **botón circular de 40px en `{colors.primary}`** con lupa blanca (el "orbe" de búsqueda). Debajo, chips de filtro: "Activos", "Archivados", "Con nota esta semana".
+- **`chip`:** 32px, `{rounded.full}`, 1px `{colors.hairline}`, 13px/600; activo con 1px `{colors.ink}` y fondo `{colors.surface-soft}`.
 
-**`breadcrumbs`**: "Pacientes / Expediente / Notas". 14px, `{colors.muted}`; el nivel actual en `{colors.ink}`. Obligatorio en todas las pantallas a partir del segundo nivel.
+### Formularios
+- **`text-input`:** blanco, 1px `{colors.border-strong}`, `{rounded.sm}`, 52px de alto, padding 14×12. Label arriba en `{typography.caption}` `{colors.ink}`. En foco: borde de 2px `{colors.ink}`, sin halo de color.
+- **`field`:** label, input y ayuda (`{typography.body-sm}` `{colors.muted}`). Obligatorio con "(obligatorio)"; opcional con "(opcional)".
+- **`field-error`:** borde 2px `{colors.error}`, icono y mensaje debajo, `aria-describedby`. Resumen de errores arriba del formulario que recibe el foco. **Ningún error queda invisible.**
+- **`segmented-nunca-pasado-presente`:** tres segmentos de 40px dentro de un contenedor `{rounded.full}` con hairline; el seleccionado toma el estilo de la escala médica. `radiogroup` accesible.
+- **`date-picker`:** días como círculos de 40px; seleccionado en `{colors.ink}` con texto blanco; hoy con anillo de 1px. Para la fecha de sesión.
+- **`photo-field`:** círculo de 96px con iniciales (tinte de avatar) o foto; "Subir foto" y "Quitar".
 
-### Buttons
-- **`button-primary`**: fondo `{colors.primary}`, texto `{colors.on-primary}`, 15px/500, padding 10×20, 40px de alto, `{rounded.pill}`. Hover y press: `{colors.primary-active}`. **Uno por pantalla.**
-- **`button-outline`**: transparente, 1px `{colors.hairline-strong}`, texto `{colors.ink}`.
-- **`button-text`**: enlace con texto `{colors.primary}` y subrayado al hover.
-- **`button-danger`**: outline con texto y borde `{colors.error}`. Siempre abre un diálogo de confirmación; nunca borra directamente.
-- **Focus visible** en todos: anillo de 2px `{colors.primary}` con 2px de offset (`:focus-visible`).
-- **Loading**: spinner y texto "Guardando…", botón deshabilitado para evitar doble envío.
-
-### Forms
-- **`text-input`**: `{colors.surface-card}`, 1px `{colors.hairline-strong}`, `{rounded.md}`, 44px de alto, padding 12×16. En foco, borde de 2px `{colors.primary}`.
-- **`field`**: label arriba (`{typography.label}`), input, y texto de ayuda debajo (`{typography.body-sm}`, `{colors.muted}`).
-  - Obligatorio: "*" con `aria-hidden` y "(obligatorio)" para lectores de pantalla.
-  - Opcional: "(opcional)" en `{colors.muted}`.
-- **`field-error`**: borde de 2px `{colors.error}`, icono y mensaje debajo en `{colors.error}`, conectado con `aria-describedby`. Al enviar con errores, un **resumen de errores** arriba del formulario enlaza a cada campo y recibe el foco. **Ningún error puede quedar invisible.**
-- **`segmented-nunca-pasado-presente`**: tres opciones en píldora (Nunca / Pasado / Presente) con los estilos de la escala médica. Accesible como `radiogroup`. Va en una fila por pregunta: el texto de la pregunta a la izquierda y el control a la derecha; en móvil, el control baja debajo de la pregunta.
-- **`photo-field`**: círculo de 96px con las iniciales o la foto, y botones "Subir foto" y "Quitar". Muestra la vista previa local antes de subir.
-
-### Paciente y expediente
-- **`patient-card`** (lista): `{colors.surface-card}`, `{rounded.lg}`, padding 16. Avatar de 40px, nombre en `{typography.title-md}`, edad y fecha de la última nota en `{colors.muted}`. Clic en toda la tarjeta. **No muestra teléfono, email ni dirección** en la lista.
-- **`patient-header`** (expediente):
-  - Avatar de 64px, nombre en `{typography.display-sm}`, y edad · género · "Paciente desde {fecha}".
-  - Acciones a la derecha: "Nueva nota" (primario) y "Editar datos" (outline).
-- **`record-tabs`**: Resumen · Datos personales · Historial médico · Familia · Notas. Pestaña activa con subrayado de 2px `{colors.accent}` y texto `{colors.ink}`. Cada pestaña tiene su URL, para compartir y para el botón "atrás".
-- **`completeness-meter`**: barra delgada `{colors.accent}` sobre `{colors.surface-strong}`, con el texto "Expediente 60% completo · Falta: historial médico". Invita a completar el expediente, nunca bloquea.
-- **`family-member-row`**: tarjeta compacta por familiar (nombre, parentesco, edad) con "Editar" y "Quitar". Se agrega uno por uno con "Agregar familiar" y un tipo (Padre/Madre/Tutor, Hermano/a, Vive en el hogar). Nunca se reemplazan todos de golpe.
+### Pacientes
+- **`patient-card`:** blanco, `{rounded.md}`, 1px hairline, sombra solo al hover.
+  - Arriba: avatar grande de 56px (foto o iniciales con tinte).
+  - Nombre en `{typography.title-md}`; debajo, en `{colors.muted}`, "11 años · Última sesión hace 3 días".
+  - Opcional: un chip con el tema en aumento del análisis ("Sueño ↑").
+  - Nunca teléfono, correo ni dirección en la lista.
+- **`patient-header`:** avatar de 72px, nombre en `{typography.patient-name}`, "11 años · Paciente desde mar 2026" en `{colors.muted}`, badge "Confidencial". Acciones: "Nueva nota" (primario), "Editar datos" (secundario) y un `icon-button-circle` con más opciones (Exportar PDF, Dar de baja).
+- **`record-tabs`:** texto `{typography.nav}` `{colors.muted}`; activo en `{colors.ink}` 600 con subrayado de 2px `{colors.ink}` (como las pestañas de producto de Airbnb). Cada pestaña con su URL.
+- **`summary-rail`:** columna derecha del expediente, tarjeta `{rounded.md}` con la sombra del sistema, sticky en escritorio. Contiene la cifra grande (`{typography.stat}`: "12 sesiones"), última sesión, temas en aumento y la barra de completitud (`{colors.primary}` sobre `{colors.surface-strong}`, "Expediente 60% completo · Falta: historial médico"), que invita y nunca bloquea.
+- **`family-member-row`:** fila con avatar de iniciales de 40px, nombre, parentesco y edad; "Editar" y "Quitar" como `button-text`. Se agrega uno por uno.
 
 ### Notas de sesión
-- **`note-editor`**:
-  - Tarjeta `{rounded.xl}`. Arriba: fecha de sesión (editable) y duración.
-  - Textarea amplio con `{typography.body-note}` y autoguardado de borrador, que muestra el estado "Borrador guardado · 10:42".
-  - Adjuntos visibles como miniaturas.
-- **`dictation-toggle`**: apagado por defecto. Al activarlo por primera vez, un diálogo explica si el audio sale del equipo y a qué servicio, y pide consentimiento explícito. Si el navegador no lo soporta, el botón se muestra deshabilitado con la explicación. Nunca falla en silencio.
-- **`note-item`** (lista): fecha en `{typography.title-sm}` y las primeras 2 líneas en `{colors.body}`, con "Editada" si tiene historial. Al borrar se muestra "Archivar nota", con confirmación.
+- **`note-list-item`:** como una reseña de Airbnb: fecha en `{typography.title-md}`, duración en `{colors.muted}`, tres líneas de vista previa en `{colors.body}` y "Leer nota" como `button-text`. Separadas por hairline, sin tarjeta.
+- **`note-reader`:** columna de 70ch, `{typography.body-note}`, imagen adjunta en `{rounded.md}`. Barra superior con fecha, duración, "Editada" y acciones.
+- **`note-editor`:** tarjeta `{rounded.md}`; fecha (date-picker) y duración arriba; textarea amplio en `{typography.body-note}`; estado "Borrador guardado · 10:42" en `{colors.muted}`; adjuntos como miniaturas `{rounded.sm}`.
+- **`dictation-toggle`:** apagado por defecto, con consentimiento explícito la primera vez. Sin soporte: deshabilitado con la explicación visible.
+
+### Análisis de patrones
+- **`theme-bubbles`:** SVG en tarjeta `{rounded.md}`; burbujas con relleno al 85% del color de tendencia, texto blanco 600, leyenda en texto debajo. Seleccionada: anillo de 3px `{colors.ink}`.
+- **`theme-heatmap`:** celdas de 40×28px, `{rounded.xs}`, nombres de tema a la izquierda en `{typography.body-sm}`.
+- **`theme-detail`:** cifra grande (`{typography.stat}`) con las menciones, tendencia con flecha y texto, y fragmentos en `{typography.body-note}` con fecha y enlace "Leer nota".
+- Texto fijo al pie: "Las frecuencias ayudan a notar patrones; la interpretación clínica es tuya."
 
 ### Feedback
-- **`flash-banner`**: debajo del encabezado de página, a todo el ancho del contenido, con `{rounded.lg}`, icono y texto en los colores semánticos. Tiene `role="status"` (éxito) o `role="alert"` (error). Los de éxito se cierran solos a los 6 s; los de error, nunca. **El layout base siempre renderiza los mensajes.**
-- **`empty-state`**: ilustración de línea en navy y teal (estilo del logo), título en Newsreader 300, una frase y un CTA. Ej.: "Aún no tienes pacientes · Agrega el primero en menos de un minuto".
-- **`confirm-dialog`**: título claro ("¿Archivar esta nota?"), consecuencia ("Podrás consultarla en el historial del expediente") y botones "Cancelar" (outline, con el foco inicial) y la acción.
-- **`session-timeout-dialog`**: a 2 minutos de expirar, "Tu sesión se cerrará por inactividad en 1:59", con "Seguir trabajando" (primario) y "Cerrar sesión".
-- **`skeleton`**: bloques `{colors.surface-strong}` con un pulso suave, en lugar de spinners de página completa.
+- **`toast`:** abajo al centro, `{colors.ink}` con texto blanco, `{rounded.sm}`, icono y acción opcional ("Deshacer"). Éxito: se cierra a los 6 s. Errores: **banner** persistente arriba del contenido con los colores semánticos.
+- **`empty-state`:** ilustración de 160px, título en `{typography.section}`, una frase y un CTA.
+- **`confirm-dialog`:** `{rounded.lg}`, título claro, consecuencia, "Cancelar" (secundario, con el foco) y la acción.
+- **`session-timeout-dialog`:** "Tu sesión se cerrará por inactividad en 1:59", "Seguir trabajando" (primario) y "Cerrar sesión".
+- **`skeleton`:** bloques `{colors.surface-strong}` con las formas reales de las tarjetas.
 
 ### Badges
-- **`badge-pill`**: `{colors.surface-strong}`, `{typography.caption-upper}`, `{rounded.pill}`, padding 4×10.
-- **`badge-confidential`**: candado y "Confidencial" en `{colors.primary-soft}` / `{colors.primary}`. Va en el encabezado del expediente y en los PDF exportados.
+- **`badge`:** `{rounded.full}`, `{typography.badge}`, padding 4×10, fondo `{colors.surface-strong}` o el tinte semántico.
+- **`badge-confidential`:** candado + "Confidencial" en `{colors.navy-soft}` / `{colors.navy}`.
 
 ### Landing
-- **`hero-band`**: `{colors.canvas}` con un orbe `{colors.mist-teal}` y otro `{colors.mist-navy}` difuminados detrás del titular, que usa `{typography.display-xl}`.
-  - Ejemplo de titular: "El expediente de tus pacientes, en orden y a salvo."
-  - Subtítulo y dos CTAs.
-- **`feature-card`**: 3 por fila. Icono de línea, título en Newsreader 300 y 2 líneas de texto. **Solo promete lo que existe**: si una función no está lista, no aparece.
-- **`security-band`**: banda `{colors.surface-dark}` con texto blanco que explica, en lenguaje llano, el cifrado, la verificación en dos pasos y el aviso de privacidad.
-- **`footer`**: 4 columnas con enlaces al aviso de privacidad, los términos y el contacto.
+- **`hero`:** **alineado a la izquierda**, sin orbes. Titular en `{typography.display-xl}` ("El expediente de tus pacientes, en orden y a salvo."), subtítulo en `{typography.body-md}` `{colors.body}`, "Crear cuenta" (primario) y "Ver cómo funciona" (secundario). A la derecha, una captura real del expediente con datos ficticios o una foto real de consultorio.
+- **`feature-row`:** filas alternas de texto + captura o ilustración (no rejillas bento). Una por función real: expediente, notas y dictado, **análisis de patrones**, seguridad.
+- **`security-band`:** `{colors.surface-dark}` con texto blanco y una ilustración; explica en lenguaje llano la verificación en dos pasos, las imágenes privadas y el aviso de privacidad.
+- **`footer`:** blanco, 3–4 columnas de enlaces, línea legal en `{typography.body-sm}` `{colors.muted}`.
 
-## Privacidad en la interfaz (obligatorio)
+## Privacidad en la interfaz (obligatorio, sin cambios)
 
-- **Títulos de pestaña (`<title>`) genéricos**: "Expediente · SigmundFiles", nunca el nombre del paciente. Los títulos quedan en el historial del navegador y en pantallas compartidas.
-- **Sin datos del paciente en URLs**: solo identificadores opacos (ULID/UUID).
-- **Sin datos clínicos en notificaciones, emails ni mensajes flash**: "Nota guardada", no "Nota de Juan Pérez guardada".
-- **`privacy-mode`**: atajo y botón en el header que difumina (blur de 6px) nombres, fotos y contenido de notas, para cuando el paciente u otra persona puede ver la pantalla.
-- **Autocompletado**: `autocomplete="off"` en los campos clínicos y los atributos correctos (`email`, `current-password`, `one-time-code`) en los de autenticación.
-- **Nada de recursos de terceros** en las páginas autenticadas: fuentes, iconos, imágenes y scripts se sirven desde el propio dominio.
+- `<title>` genérico ("Expediente · SigmundFiles"), nunca con el nombre del paciente.
+- Sin datos del paciente en URLs: solo identificadores opacos.
+- Sin datos clínicos en notificaciones, correos ni toasts: "Nota guardada", no "Nota de Juan Pérez guardada".
+- **`privacy-mode`:** botón y atajo que difuminan (blur de 6px) nombres, fotos, avatares y contenido de notas.
+- `autocomplete="off"` en campos clínicos; atributos correctos en autenticación.
+- Nada de recursos de terceros en páginas autenticadas.
+- El tinte del avatar se calcula por id, no por nombre.
+
+## Accesibilidad
+
+- Contraste WCAG AA en todo el texto (valores de este documento verificados).
+- Todo funciona con teclado; el orden del foco sigue el visual; `:focus-visible` siempre visible.
+- `prefers-reduced-motion`: sin animaciones en burbujas, skeletons ni toasts.
+- Gráficas con tabla equivalente para lectores de pantalla.
+- `lang="es-MX"`.
+- Áreas táctiles de mínimo 44×44px.
+
+## Responsive
+
+| Nombre | Ancho | Cambios clave |
+|---|---|---|
+| Mobile | < 744px | Menú en barra inferior o drawer; tarjetas de pacientes en 1 columna; el resumen del expediente sube arriba de las pestañas; las pestañas hacen scroll horizontal; buscador a todo el ancho; botones primarios a todo el ancho. |
+| Tablet | 744–1128px | Tarjetas en 2 columnas; menú lateral colapsable a solo iconos (72px). |
+| Desktop | 1128–1440px | Layout completo; expediente en 2 columnas con resumen sticky. |
+| Wide | > 1440px | Contenido limitado a 1120px (app) y 1200px (landing). |
 
 ## Do's and Don'ts
 
 ### Do
-- Usa `{colors.primary}` para el único CTA primario de cada pantalla.
-- Usa Newsreader 300 en los títulos y deja que el aire haga el trabajo.
-- Muestra siempre el resultado de cada acción (guardado, error, validación).
-- Usa `{colors.accent-ink}` cuando el turquesa deba ser texto o icono funcional.
-- Haz progresivo el alta de pacientes: nombre y contacto primero, lo demás después.
+- Un solo `button-primary` turquesa por pantalla.
+- Deja que el blanco, las fotos reales y las ilustraciones den la calidez.
+- Usa la cifra grande (`{typography.stat}`) para el dato más importante de cada pantalla, y solo para ese.
+- Muestra siempre el resultado de cada acción.
+- Usa tokens (variables CSS en `static/css/tokens.css`), nunca hex sueltos en plantillas.
 
 ### Don't
-- No uses `{colors.accent}` (#2AACC4) como texto, fondo de botón ni para comunicar estado.
-- No pongas títulos en negrita ni uses más de dos familias tipográficas.
-- No uses rojo para antecedentes médicos ni para nada que no sea un error.
-- No uses cerebros, el símbolo Ψ, cabezas de perfil, piezas de rompecabezas ni corazones como iconografía.
-- No uses los orbes atmosféricos dentro de la app.
-- No cargues fuentes, iconos ni scripts desde CDNs de terceros.
+- Nada de la lista de "Por qué no parecer IA".
+- No uses `{colors.accent}` ni `{colors.clay}` como texto o fondo de botón.
+- No uses verde/rojo para tendencias del análisis ni rojo para antecedentes médicos.
+- No uses cerebros, Ψ, cabezas de perfil, piezas de rompecabezas ni corazones.
+- No cargues fuentes, iconos ni scripts desde CDNs.
 - No muestres el nombre del paciente en `<title>`, URLs ni notificaciones.
 
-## Responsive Behavior
-
-| Nombre | Ancho | Cambios clave |
-|---|---|---|
-| Mobile | < 640px | Hero 56→34px; tarjetas en 1 columna; sidebar en drawer; las pestañas del expediente se vuelven scroll horizontal; botones primarios a todo el ancho. |
-| Tablet | 640–1024px | Tarjetas en 2 columnas; sidebar colapsable a solo iconos (72px). |
-| Desktop | 1024–1280px | Layout completo. |
-| Wide | > 1280px | Columna de resumen junto al expediente; el contenido se limita a 1120px. |
-
-### Touch Targets
-- Mínimo 44×44px en todo lo interactivo; el segmented control usa 40px de alto con área táctil extendida.
-
-## Accesibilidad
-- Contraste WCAG AA en todo el texto (los valores de arriba ya están verificados).
-- Todo funciona con teclado; el orden del foco sigue el orden visual; `:focus-visible` siempre se ve.
-- Hay que respetar `prefers-reduced-motion`: sin animaciones de orbes ni skeletons pulsantes.
-- `lang="es-MX"` en el `<html>`.
-
 ## Iteration Guide
-1. Un componente a la vez.
-2. Botones y badges en `{rounded.pill}`; tarjetas en `{rounded.xl}` o `{rounded.lg}`.
-3. Usa siempre tokens (`{colors.*}`, `{spacing.*}`): **nunca hex sueltos** en plantillas. Los tokens viven como variables CSS en `static/css/tokens.css`.
-4. Un solo archivo de estilos base más uno por componente. Nada de CSS en línea (rompe la CSP).
-5. Cada componente nuevo se documenta con sus estados: default, hover, focus, disabled, error y vacío.
+
+1. Un componente a la vez; documenta sus estados (default, hover, focus, disabled, error, vacío, cargando).
+2. Botones e inputs a 8px; tarjetas a 14px; píldora solo para buscador, chips, badges y avatares.
+3. Tokens siempre; nada de CSS en línea (rompe la CSP).
+4. Antes de dar por terminado un componente, revísalo contra la lista de "Por qué no parecer IA".
 
 ## Known Gaps
-- Ilustraciones de estados vacíos: definido el estilo, pendientes los dibujos.
-- Diseño del PDF de exportación del expediente: pendiente.
-- Modo oscuro: fuera de alcance por ahora; `logo-on-dark.svg` ya existe para cuando se aborde.
+
+- Ilustraciones: estilo definido, dibujos pendientes (empezar por estados vacíos, 404 y bienvenida).
+- Fotografía de la landing: pendiente conseguir fotos reales con licencia.
+- Modo oscuro: fuera de alcance.

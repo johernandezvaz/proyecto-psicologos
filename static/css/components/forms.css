@@ -10,9 +10,9 @@
 
 .field__label,
 .form-label {
-    font-size: var(--type-label-size);
-    font-weight: var(--type-label-weight);
-    line-height: var(--type-label-lh);
+    font-size: var(--type-caption-size);
+    font-weight: var(--type-caption-weight);
+    line-height: var(--type-caption-lh);
     color: var(--color-ink);
 }
 
@@ -52,9 +52,9 @@
     width: 100%;
     min-height: var(--touch-target);
     padding: 10px 16px;
-    background: var(--color-surface-card);
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: var(--rounded-md);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--rounded-sm);
     color: var(--color-ink);
     font-size: var(--type-body-md-size);
     line-height: 1.4;
@@ -85,8 +85,8 @@ select.form-input {
 /* En foco: borde de 2px primario (1px de borde + 1px de sombra para no mover el layout). */
 .form-input:focus {
     outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 1px var(--color-primary);
+    border-color: var(--color-navy);
+    box-shadow: 0 0 0 1px var(--color-navy);
 }
 
 .field--error .form-input,
@@ -99,7 +99,7 @@ select.form-input {
 .checkbox {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: var(--space-md);
     min-height: var(--touch-target);
     color: var(--color-ink);
     cursor: pointer;
@@ -108,7 +108,7 @@ select.form-input {
 .checkbox input {
     width: 20px;
     height: 20px;
-    accent-color: var(--color-primary);
+    accent-color: var(--color-navy);
     flex-shrink: 0;
 }
 
@@ -116,7 +116,7 @@ select.form-input {
 .field-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-md);
+    gap: var(--space-lg);
 }
 
 @media (min-width: 768px) {
@@ -135,7 +135,7 @@ select.form-input {
     margin-bottom: var(--space-lg);
     padding: var(--space-base) var(--space-lg);
     background: var(--color-error-bg);
-    border-radius: var(--rounded-lg);
+    border-radius: var(--rounded-md);
     color: var(--color-error);
 }
 
@@ -147,10 +147,10 @@ select.form-input {
 .error-summary__title {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
-    margin-bottom: var(--space-xs);
-    font-size: var(--type-title-sm-size);
-    font-weight: var(--type-title-sm-weight);
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    font-size: var(--type-title-md-size);
+    font-weight: var(--type-title-md-weight);
     color: var(--color-error);
 }
 
@@ -167,7 +167,7 @@ select.form-input {
 .form-actions {
     display: flex;
     justify-content: flex-end;
-    gap: var(--space-sm);
+    gap: var(--space-md);
     margin-top: var(--space-xl);
 }
 

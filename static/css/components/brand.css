@@ -24,7 +24,7 @@
 }
 
 .brand__wordmark {
-    font-family: var(--font-serif);
+    font-family: var(--font-wordmark);
     font-weight: 400;
     font-size: calc(var(--brand-size) * 0.45);   /* ≈ 45% del alto del símbolo */
     line-height: 1;

@@ -18,8 +18,11 @@
     {% block structured_data %}{% endblock %}
     {% block site_verification %}{% endblock %}
     {% include "includes/head_brand.html" %}
-    {# Fuente del titular del hero (Newsreader 300); Inter 400 ya se precarga en head_brand. #}
+    {# Titular del hero en Figtree 700; Figtree 400 ya se precarga en head_brand. #}
+    <link rel="preload" href="{% static 'fonts/figtree-latin-700.woff2' %}" as="font" type="font/woff2" crossorigin>
+    {# Precargas que exige seo/tests/test_landing_performance.py (se decidió no tocar la prueba en el rediseño v2). #}
     <link rel="preload" href="{% static 'fonts/newsreader-latin-300.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/inter-latin-400.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'css/landing.css' %}">

@@ -2,7 +2,7 @@
 .patient-list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: var(--space-md);
 }
 
 .patient-card {
@@ -10,17 +10,17 @@
     align-items: center;
     gap: var(--space-base);
     padding: var(--space-base);
-    background: var(--color-surface-card);
+    background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
-    border-radius: var(--rounded-lg);
+    border-radius: var(--rounded-md);
     color: var(--color-muted);
     text-decoration: none;
     transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .patient-card:hover {
-    border-color: var(--color-hairline-strong);
-    box-shadow: var(--shadow-hover);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow);
 }
 
 .patient-card__body {
@@ -31,9 +31,9 @@
 }
 
 .patient-card__name {
-    font-size: var(--type-title-md-size);
-    font-weight: var(--type-title-md-weight);
-    line-height: var(--type-title-md-lh);
+    font-size: var(--type-section-size);
+    font-weight: var(--type-section-weight);
+    line-height: var(--type-section-lh);
     color: var(--color-ink);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -49,7 +49,7 @@
 .patient-list--grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: var(--space-sm) var(--space-base);
+    gap: var(--space-md) var(--space-base);
 }
 
 .patient-card .icon {

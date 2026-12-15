@@ -20,7 +20,7 @@
     width: 560px;
     height: 560px;
     border-radius: 50%;
-    background: radial-gradient(circle, var(--color-mist-teal) 0%, transparent 70%);
+    background: radial-gradient(circle, var(--color-primary-soft) 0%, transparent 70%);
     filter: blur(60px);
     opacity: 0.7;
 }
@@ -30,26 +30,26 @@
     width: 100%;
     max-width: 520px;
     padding: var(--space-xxl) var(--space-xl);
-    background: var(--color-surface-card);
+    background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
-    border-radius: var(--rounded-xl);
+    border-radius: var(--rounded-md);
 }
 
 .error-card__code {
     margin-top: var(--space-xl);
-    font-size: var(--type-caption-upper-size);
-    font-weight: var(--type-caption-upper-weight);
-    letter-spacing: var(--type-caption-upper-ls);
+    font-size: var(--type-badge-size);
+    font-weight: var(--type-badge-weight);
+    letter-spacing: 0;
     text-transform: uppercase;
     color: var(--color-muted);
 }
 
 .error-card__title {
-    margin-top: var(--space-xs);
-    font-family: var(--font-serif);
-    font-size: var(--type-display-md-size);
-    font-weight: var(--type-display-md-weight);
-    line-height: var(--type-display-md-lh);
+    margin-top: var(--space-sm);
+    font-family: var(--font-sans);
+    font-size: var(--type-page-title-size);
+    font-weight: var(--type-page-title-weight);
+    line-height: var(--type-page-title-lh);
     color: var(--color-ink);
 }
 
@@ -60,13 +60,13 @@
 }
 
 .error-card__text p + p {
-    margin-top: var(--space-sm);
+    margin-top: var(--space-md);
 }
 
 .error-card__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-sm);
+    gap: var(--space-md);
     margin-top: var(--space-xl);
 }
 

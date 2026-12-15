@@ -4,8 +4,8 @@
     max-width: 480px;
     padding: var(--space-xl);
     border: none;
-    border-radius: var(--rounded-xl);
-    background: var(--color-surface-card);
+    border-radius: var(--rounded-md);
+    background: var(--color-canvas);
     color: var(--color-body);
     box-shadow: 0 24px 48px rgba(26, 53, 96, 0.18);
 }
@@ -21,7 +21,7 @@ dialog.confirm-dialog {
 }
 
 .confirm-dialog p + p {
-    margin-top: var(--space-sm);
+    margin-top: var(--space-md);
 }
 
 .confirm-dialog--page {
@@ -30,11 +30,11 @@ dialog.confirm-dialog {
 }
 
 .confirm-dialog__title {
-    margin-bottom: var(--space-sm);
-    font-family: var(--font-serif);
-    font-size: var(--type-display-sm-size);
-    font-weight: 300;
-    line-height: var(--type-display-sm-lh);
+    margin-bottom: var(--space-md);
+    font-family: var(--font-sans);
+    font-size: var(--type-patient-name-size);
+    font-weight: 600;
+    line-height: var(--type-patient-name-lh);
     color: var(--color-ink);
 }
 
@@ -42,7 +42,7 @@ dialog.confirm-dialog {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: var(--space-sm);
+    gap: var(--space-md);
     margin-top: var(--space-lg);
 }
 

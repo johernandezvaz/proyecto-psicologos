@@ -1,17 +1,40 @@
 /*
- * SigmundFiles — tokens de diseño.
+ * SigmundFiles — tokens de diseño (v2).
  * Fuente de verdad: design/DESIGN.md. Si cambias un valor aquí, cámbialo también allí.
  * Uso: var(--color-primary), var(--space-lg), etc. Nunca hex sueltos en plantillas.
  */
 
-/* ---------- Fuentes (servidas localmente, sin CDNs) ---------- */
+/* ---------- Fuentes (autoalojadas, sin CDNs) ---------- */
+/* Figtree (OFL, ver fonts/OFL-Figtree.txt): toda la interfaz. */
 @font-face {
-    font-family: 'Newsreader';
+    font-family: 'Figtree';
     font-style: normal;
-    font-weight: 300;
+    font-weight: 400;
     font-display: swap;
-    src: url('../fonts/newsreader-latin-300.woff2') format('woff2');
+    src: url('../fonts/figtree-latin-400.woff2') format('woff2');
 }
+@font-face {
+    font-family: 'Figtree';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/figtree-latin-500.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Figtree';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/figtree-latin-600.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Figtree';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/figtree-latin-700.woff2') format('woff2');
+}
+/* Newsreader 400 (OFL): solo el wordmark del logo. */
 @font-face {
     font-family: 'Newsreader';
     font-style: normal;
@@ -19,99 +42,87 @@
     font-display: swap;
     src: url('../fonts/newsreader-latin-400.woff2') format('woff2');
 }
-@font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('../fonts/inter-latin-400.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url('../fonts/inter-latin-500.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-    src: url('../fonts/inter-latin-600.woff2') format('woff2');
-}
 
 :root {
-    /* ---------- Colors · Brand & Accent ---------- */
-    --color-primary: #1A3560;
-    --color-primary-active: #12264A;
-    --color-primary-soft: #E8ECF3;
-    --color-accent: #2AACC4;        /* Solo decorativo. Nunca texto ni fondo de botón. */
-    --color-accent-ink: #13697A;    /* Turquesa permitido en texto / iconos con significado. */
-    --color-accent-soft: #E3F4F7;
+    /* ---------- Colors · Acción y marca ---------- */
+    --color-primary: #0E6F82;          /* Único color de acción. Blanco encima: 5.8:1 */
+    --color-primary-active: #0F5F70;   /* Hover y press del CTA */
+    --color-primary-soft: #E3F2F5;     /* Seleccionado, chip activo, fila resaltada */
+    --color-primary-disabled: #B9DCE3;
+    --color-navy: #1A3560;             /* Marca: logo, enlaces, banda oscura */
+    --color-navy-soft: #E8ECF3;
 
-    /* ---------- Colors · Surface ---------- */
-    --color-canvas: #F7F6F3;
-    --color-canvas-soft: #FBFAF8;
-    --color-surface-card: #FFFFFF;
-    --color-surface-strong: #EFEDE8;
+    /* ---------- Colors · Acentos cálidos (solo decorativos) ---------- */
+    --color-accent: #2AACC4;           /* Nunca texto ni fondo de botón */
+    --color-clay: #E9A07A;             /* Nunca texto */
+    --color-clay-ink: #A64B14;         /* Única arcilla permitida como texto (5.4:1) */
+    --color-sand: #F6EEDC;
+
+    /* ---------- Colors · Superficies ---------- */
+    --color-canvas: #FFFFFF;
+    --color-surface-soft: #F7F7F5;
+    --color-surface-strong: #F0EFEC;
     --color-surface-dark: #1A3560;
 
-    /* ---------- Colors · Hairlines ---------- */
-    --color-hairline: #E6E3DD;
-    --color-hairline-soft: #EFEDE8;
-    --color-hairline-strong: #D3CFC7;
+    /* ---------- Colors · Líneas ---------- */
+    --color-hairline: #E4E2DE;
+    --color-hairline-soft: #EEECE9;
+    --color-border-strong: #C9C6C0;
 
-    /* ---------- Colors · Text ---------- */
-    --color-ink: #0F1D33;
-    --color-body: #44505F;
-    --color-muted: #5F6874;
-    --color-muted-soft: #8A929C;    /* Solo deshabilitado y placeholders. */
+    /* ---------- Colors · Texto ---------- */
+    --color-ink: #1C2230;
+    --color-body: #4A4F57;
+    --color-muted: #5E636B;
+    --color-muted-soft: #8B9097;       /* Solo placeholders y deshabilitado */
     --color-on-primary: #FFFFFF;
 
-    /* ---------- Colors · Atmospheric (solo landing) ---------- */
-    --color-mist-teal: #CFEFF4;
-    --color-mist-navy: #D9E1EE;
-    --color-mist-paper: #F1E9DC;
-
-    /* ---------- Colors · Semantic (texto / fondo) ---------- */
+    /* ---------- Colors · Semánticos (texto / fondo) ---------- */
     --color-success: #1A7046;
     --color-success-bg: #E8F5EE;
-    --color-warning: #9A5B00;
+    --color-warning: #8A5300;
     --color-warning-bg: #FFF4E0;
-    --color-error: #B42318;
+    --color-error: #B3261E;
     --color-error-bg: #FDECEC;
     --color-info: #1A3560;
     --color-info-bg: #E8ECF3;
 
-    /* ---------- Typography · Families ---------- */
-    --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-    --font-sans: 'Inter', system-ui, sans-serif;
+    /* ---------- Colors · Avatares (fondo / texto), por hash del id ---------- */
+    --avatar-1-bg: #E3F2F5; --avatar-1-ink: #0F5F70;   /* Turquesa */
+    --avatar-2-bg: #E8ECF3; --avatar-2-ink: #1A3560;   /* Marino */
+    --avatar-3-bg: #FBEDE4; --avatar-3-ink: #8A3F14;   /* Arcilla */
+    --avatar-4-bg: #E8F2EC; --avatar-4-ink: #1A7046;   /* Salvia */
+    --avatar-5-bg: #F6EEDC; --avatar-5-ink: #6B4A00;   /* Arena */
 
-    /* ---------- Typography · Scale (size / weight / line-height / tracking) ---------- */
-    --type-display-xl-size: 56px;  --type-display-xl-weight: 300; --type-display-xl-lh: 1.06; --type-display-xl-ls: -1.4px;
-    --type-display-lg-size: 40px;  --type-display-lg-weight: 300; --type-display-lg-lh: 1.12; --type-display-lg-ls: -0.6px;
-    --type-display-md-size: 30px;  --type-display-md-weight: 300; --type-display-md-lh: 1.2;  --type-display-md-ls: -0.3px;
-    --type-display-sm-size: 24px;  --type-display-sm-weight: 400; --type-display-sm-lh: 1.25; --type-display-sm-ls: 0;
-    --type-title-md-size: 18px;    --type-title-md-weight: 600;   --type-title-md-lh: 1.4;    --type-title-md-ls: 0;
-    --type-title-sm-size: 16px;    --type-title-sm-weight: 600;   --type-title-sm-lh: 1.45;   --type-title-sm-ls: 0.1px;
-    --type-body-md-size: 16px;     --type-body-md-weight: 400;    --type-body-md-lh: 1.6;     --type-body-md-ls: 0.15px;
-    --type-body-note-size: 17px;   --type-body-note-weight: 400;  --type-body-note-lh: 1.7;   --type-body-note-ls: 0.1px;
-    --type-body-sm-size: 14px;     --type-body-sm-weight: 400;    --type-body-sm-lh: 1.5;     --type-body-sm-ls: 0.1px;
-    --type-caption-upper-size: 12px; --type-caption-upper-weight: 600; --type-caption-upper-lh: 1.4; --type-caption-upper-ls: 0.8px;
-    --type-button-size: 15px;      --type-button-weight: 500;     --type-button-lh: 1.0;      --type-button-ls: 0;
-    --type-label-size: 14px;       --type-label-weight: 500;      --type-label-lh: 1.4;       --type-label-ls: 0;
+    /* ---------- Typography · Familias ---------- */
+    --font-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-wordmark: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+    /* ---------- Typography · Jerarquía (tamaño / peso / line-height / tracking) ---------- */
+    --type-display-xl-size: 44px;   --type-display-xl-weight: 700;   --type-display-xl-lh: 1.15;  --type-display-xl-ls: -0.5px;
+    --type-display-lg-size: 32px;   --type-display-lg-weight: 700;   --type-display-lg-lh: 1.2;   --type-display-lg-ls: -0.3px;
+    --type-stat-size: 48px;         --type-stat-weight: 700;         --type-stat-lh: 1.05;        --type-stat-ls: -0.5px;
+    --type-page-title-size: 26px;   --type-page-title-weight: 600;   --type-page-title-lh: 1.25;  --type-page-title-ls: -0.2px;
+    --type-patient-name-size: 22px; --type-patient-name-weight: 600; --type-patient-name-lh: 1.25; --type-patient-name-ls: -0.1px;
+    --type-section-size: 20px;      --type-section-weight: 600;      --type-section-lh: 1.3;
+    --type-title-md-size: 16px;     --type-title-md-weight: 600;     --type-title-md-lh: 1.35;
+    --type-body-md-size: 16px;      --type-body-md-weight: 400;      --type-body-md-lh: 1.5;
+    --type-body-note-size: 17px;    --type-body-note-weight: 400;    --type-body-note-lh: 1.65;
+    --type-body-sm-size: 14px;      --type-body-sm-weight: 400;      --type-body-sm-lh: 1.45;
+    --type-caption-size: 13px;      --type-caption-weight: 500;      --type-caption-lh: 1.35;
+    --type-badge-size: 12px;        --type-badge-weight: 600;        --type-badge-lh: 1.2;
+    --type-button-size: 16px;       --type-button-weight: 600;       --type-button-lh: 1.25;
+    --type-nav-size: 15px;          --type-nav-weight: 500;          --type-nav-lh: 1.3;
 
     /* ---------- Spacing (base 4px) ---------- */
-    --space-xxs: 4px;
-    --space-xs: 8px;
-    --space-sm: 12px;
+    --space-xxs: 2px;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
     --space-base: 16px;
-    --space-md: 20px;
     --space-lg: 24px;
     --space-xl: 32px;
     --space-xxl: 48px;
-    --space-section: 96px;
+    --space-section: 64px;
 
     /* ---------- Layout ---------- */
     --layout-landing-max: 1200px;
@@ -119,24 +130,26 @@
     --layout-sidebar-collapsed: 72px;
     --layout-content-max: 1120px;
     --layout-form-max: 640px;
-    --layout-aside-width: 320px;
-    --layout-note-measure: 72ch;
+    --layout-search-max: 720px;
+    --layout-rail-width: 340px;
+    --layout-note-measure: 70ch;
+    --layout-bottom-nav: 64px;
 
-    /* ---------- Elevation ---------- */
-    --shadow-hover: 0 4px 16px rgba(15, 29, 51, 0.06);
-    --shadow-overlay: 0 12px 32px rgba(15, 29, 51, 0.16);
-    --scrim: rgba(15, 29, 51, 0.4);
+    /* ---------- Elevation: una sola sombra ---------- */
+    --shadow: 0 0 0 1px rgba(28, 34, 48, 0.04), 0 2px 6px rgba(28, 34, 48, 0.06), 0 6px 16px rgba(28, 34, 48, 0.08);
+    --scrim: rgba(28, 34, 48, 0.5);
 
     /* ---------- Shapes ---------- */
-    --rounded-xs: 4px;
-    --rounded-md: 8px;
-    --rounded-lg: 12px;
-    --rounded-xl: 16px;
-    --rounded-pill: 9999px;
-    --rounded-full: 9999px;
+    --rounded-xs: 4px;      /* Tags inline, celdas del mapa de calor */
+    --rounded-sm: 8px;      /* Botones, inputs, selects */
+    --rounded-md: 14px;     /* Tarjetas, fotos, editor de notas */
+    --rounded-lg: 20px;     /* Modales, paneles grandes */
+    --rounded-full: 9999px; /* Buscador, chips, badges, avatares, botones-icono */
 
-    /* ---------- Components ---------- */
+    /* ---------- Componentes ---------- */
     --icon-stroke: 1.75px;
-    --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-primary);
+    --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-ink);
     --touch-target: 44px;
+    --control-height: 48px;
+    --input-height: 52px;
 }

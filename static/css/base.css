@@ -7,13 +7,13 @@
  * Las pantallas aún no rediseñadas usan estos nombres. Así heredan la paleta
  * nueva sin tocarlas una por una. No los uses en CSS nuevo: usa los tokens. */
 :root {
-    --primary-blue: var(--color-primary);
-    --primary-dark: var(--color-primary-active);
-    --white: var(--color-surface-card);
+    --primary-blue: var(--color-navy);
+    --primary-dark: var(--color-navy);
+    --white: var(--color-canvas);
     --text-dark: var(--color-ink);
     --text-light: var(--color-muted);
     --error: var(--color-error);
-    --gradient: var(--color-primary);
+    --gradient: var(--color-navy);
     --sidebar-width: var(--layout-sidebar-width);
 }
 
@@ -35,7 +35,7 @@ body {
     font-size: var(--type-body-md-size);
     font-weight: var(--type-body-md-weight);
     line-height: var(--type-body-md-lh);
-    letter-spacing: var(--type-body-md-ls);
+    letter-spacing: 0;
     color: var(--color-body);
     background-color: var(--color-canvas);
     min-height: 100vh;
@@ -63,7 +63,7 @@ ol[class] {
 }
 
 a {
-    color: var(--color-primary);
+    color: var(--color-navy);
 }
 
 h1, h2, h3, h4 {
@@ -95,10 +95,10 @@ h1, h2, h3, h4 {
     left: var(--space-base);
     top: -100px;
     z-index: 100;
-    padding: var(--space-xs) var(--space-base);
-    background: var(--color-primary);
+    padding: var(--space-sm) var(--space-base);
+    background: var(--color-navy);
     color: var(--color-on-primary);
-    border-radius: var(--rounded-pill);
+    border-radius: var(--rounded-full);
     text-decoration: none;
 }
 
@@ -122,25 +122,25 @@ h1, h2, h3, h4 {
 
 /* ---------- Tipografía de la app ---------- */
 .page-title {
-    font-family: var(--font-serif);
-    font-size: var(--type-display-md-size);
-    font-weight: var(--type-display-md-weight);
-    line-height: var(--type-display-md-lh);
-    letter-spacing: var(--type-display-md-ls);
+    font-family: var(--font-sans);
+    font-size: var(--type-page-title-size);
+    font-weight: var(--type-page-title-weight);
+    line-height: var(--type-page-title-lh);
+    letter-spacing: var(--type-page-title-ls);
     color: var(--color-ink);
 }
 
 .page-subtitle {
-    margin-top: var(--space-xxs);
+    margin-top: var(--space-xs);
     font-size: var(--type-body-sm-size);
     line-height: var(--type-body-sm-lh);
     color: var(--color-muted);
 }
 
 .section-title {
-    font-size: var(--type-title-md-size);
-    font-weight: var(--type-title-md-weight);
-    line-height: var(--type-title-md-lh);
+    font-size: var(--type-section-size);
+    font-weight: var(--type-section-weight);
+    line-height: var(--type-section-lh);
     color: var(--color-ink);
 }
 
@@ -178,9 +178,9 @@ h1, h2, h3, h4 {
 }
 
 .card {
-    background: var(--color-surface-card);
+    background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
-    border-radius: var(--rounded-xl);
+    border-radius: var(--rounded-md);
     padding: var(--space-lg);
 }
 
@@ -215,7 +215,7 @@ h1, h2, h3, h4 {
     width: var(--touch-target);
     height: var(--touch-target);
     border: none;
-    border-radius: var(--rounded-pill);
+    border-radius: var(--rounded-full);
     background: transparent;
     color: var(--color-ink);
     cursor: pointer;

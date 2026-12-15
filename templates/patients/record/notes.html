@@ -26,21 +26,24 @@
 {% endif %}
 
 {% if notes %}
+{# note-list-item (DESIGN.md › Notas de sesión): como una reseña, separadas por hairline y sin tarjeta. #}
 <ul class="note-list">
     {% for note in notes %}
-    <li class="note-item card{% if note.is_archived %} note-item--archived{% endif %}">
-        <div class="note-item__head">
-            <h2 class="note-item__date tabular">{{ note.session_date|date:"l j \d\e F Y"|lower|capfirst }}</h2>
-            <span class="note-item__flags">
-                {% if note.duration_minutes %}<span class="badge-pill tabular">{{ note.duration_minutes }} min</span>{% endif %}
-                {% if note.image %}<span class="badge-pill">{% include "includes/icon.html" with name="paperclip" %}Imagen</span>{% endif %}
-                {% if note.was_edited %}<span class="badge-pill">Editada</span>{% endif %}
-                {% if note.is_archived %}<span class="badge-pill">Archivada</span>{% endif %}
+    <li class="note-list-item{% if note.is_archived %} note-list-item--archived{% endif %}">
+        <div class="note-list-item__head">
+            <h2 class="note-list-item__date tabular">{{ note.session_date|date:"l j \d\e F Y"|lower|capfirst }}</h2>
+            {% if note.duration_minutes %}<span class="note-list-item__meta tabular">{{ note.duration_minutes }} min</span>{% endif %}
+            {% if note.image or note.was_edited or note.is_archived %}
+            <span class="note-list-item__flags">
+                {% if note.image %}<span class="badge">{% include "includes/icon.html" with name="paperclip" %}Imagen</span>{% endif %}
+                {% if note.was_edited %}<span class="badge">Editada</span>{% endif %}
+                {% if note.is_archived %}<span class="badge badge--warning">{% include "includes/icon.html" with name="archive" %}Archivada</span>{% endif %}
             </span>
+            {% endif %}
         </div>
-        <p class="note-item__excerpt">{{ note.content|truncatechars:600 }}</p>
-        <div class="note-item__actions">
-            <a href="{% url 'note_detail' note.pk %}" class="btn btn-text">Abrir nota<span class="visually-hidden"> del {{ note.session_date|date:"j \d\e F Y"|lower }}</span></a>
+        <p class="note-list-item__excerpt">{{ note.content|truncatechars:600 }}</p>
+        <div class="note-list-item__actions">
+            <a href="{% url 'note_detail' note.pk %}" class="btn btn-text">Leer nota<span class="visually-hidden"> del {{ note.session_date|date:"j \d\e F Y"|lower }}</span></a>
             {% if note.is_archived and not patient.is_archived %}
             <form method="post" action="{% url 'note_restore' note.pk %}">
                 {% csrf_token %}
@@ -72,19 +75,20 @@
 {% endif %}
 {% endif %}
 {% elif filtering %}
-<section class="card empty-state empty-state--inline">
+<section class="empty-state empty-state--inline">
     <h2 class="empty-state__title">Ninguna nota coincide</h2>
     <p class="empty-state__text">Prueba con otras palabras o con otro rango de fechas.</p>
 </section>
 {% elif show_archived %}
-<section class="card empty-state empty-state--inline">
-    <h2 class="empty-state__title">Sin notas archivadas</h2>
+<section class="empty-state empty-state--inline">
+    <h2 class="empty-state__title">No hay notas archivadas</h2>
 </section>
 {% else %}
-<section class="card empty-state empty-state--inline">
-    <h2 class="empty-state__title">Sin notas de sesión</h2>
+<section class="empty-state empty-state--inline">
+    {% load static %}<img src="{% static 'img/illustrations/notes-empty.svg' %}" alt="" class="empty-state__art" width="160" height="160">
+    <h2 class="empty-state__title">Todavía no hay notas</h2>
     {% if not patient.is_archived %}
-    <p class="empty-state__text">Escribe o dicta la nota de la primera sesión.</p>
+    <p class="empty-state__text">Escribe o dicta la nota de la primera sesión. Se guarda un borrador mientras escribes.</p>
     <a href="{% url 'note_create' patient.pk %}" class="btn btn-outline">Escribir nota</a>
     {% endif %}
 </section>

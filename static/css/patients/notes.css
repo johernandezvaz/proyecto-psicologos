@@ -52,13 +52,12 @@
     padding: var(--space-base) var(--space-lg);
     font-size: var(--type-body-note-size);
     line-height: var(--type-body-note-lh);
-    letter-spacing: 0.1px;
     border-radius: var(--rounded-md);
 }
 
 .note-editor__text.is-dictating {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
 }
 
 .draft-status {
@@ -98,8 +97,8 @@
 /* ---------- dictation-toggle ---------- */
 .dictation-toggle[aria-pressed="true"] {
     background: var(--color-primary-soft);
-    border-color: var(--color-accent);
-    color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-active);
 }
 
 .dictation-toggle[aria-pressed="true"] .icon {
@@ -117,7 +116,8 @@
 }
 
 .dictation-toggle:disabled {
-    opacity: 0.55;
+    border-color: var(--color-hairline);
+    color: var(--color-muted);
     cursor: not-allowed;
 }
 
@@ -163,9 +163,9 @@
     opacity: 0;
 }
 
-.attachment__controls .btn:focus-within,
-.attachment input[type="file"]:focus-visible + * {
-    box-shadow: var(--focus-ring);
+.attachment__controls .btn:focus-within {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
 }
 
 .note-editor__actions {
@@ -188,11 +188,9 @@
     margin-top: var(--space-lg);
 }
 
-.note-item--archived {
-    background: var(--color-surface-soft);
-}
 
-@media (max-width: 639px) {
+
+@media (max-width: 743px) {
     .note-editor {
         padding: var(--space-base);
     }
@@ -220,22 +218,36 @@
     align-items: center;
     gap: var(--space-md);
     margin-bottom: var(--space-lg);
-    border-color: var(--color-warning);
-    color: var(--color-body);
+    padding: var(--space-md) var(--space-base);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--rounded-md);
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+    font-size: var(--type-body-sm-size);
 }
 
+/* note-reader: columna de 70ch; barra superior con fecha, duración y "Editada". */
 .note-reader {
-    padding: var(--space-xl);
-    border-radius: var(--rounded-md);
-    margin-bottom: var(--space-lg);
+    max-width: var(--layout-note-measure);
+    margin-bottom: var(--space-xl);
 }
 
 .note-reader__head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm) var(--space-base);
+    align-items: baseline;
+    gap: var(--space-sm) var(--space-md);
+    padding-bottom: var(--space-sm);
+}
+
+.note-reader__duration {
+    color: var(--color-muted);
+    font-size: var(--type-body-sm-size);
+}
+
+.note-reader__back {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-hairline);
 }
 
 .note-reader__date {
@@ -250,9 +262,12 @@
     margin-top: var(--space-lg);
     font-size: var(--type-body-note-size);
     line-height: var(--type-body-note-lh);
-    letter-spacing: 0.1px;
     color: var(--color-ink);
     overflow-wrap: anywhere;
+}
+
+.note-reader__content p + p {
+    margin-top: 1em;
 }
 
 .note-reader__image {

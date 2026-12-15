@@ -1,15 +1,19 @@
-/* Inicio (dashboard): stat, note-feed. patient-card y empty-state viven en components/. */
+/* Inicio: saludo, cifra grande, pacientes recientes y últimas notas. */
 
-/* ---------- Resumen ---------- */
+/* ---------- Resumen: la cifra grande es solo el número de pacientes ---------- */
 .stat-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-lg);
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: var(--space-base);
     margin-bottom: var(--space-xxl);
 }
 
 .stat {
-    padding: var(--space-lg) var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+    padding: var(--space-lg);
 }
 
 .stat__label {
@@ -18,21 +22,15 @@
 }
 
 .stat__value {
-    margin-top: var(--space-xs);
-    font-family: var(--font-sans);
-    font-size: var(--type-page-title-size);
+    font-size: var(--type-section-size);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: var(--type-section-lh);
     color: var(--color-ink);
-}
-
-.stat__value--text {
-    font-size: var(--type-patient-name-size);
-    line-height: 1.5;  /* alinea con el número de las otras tarjetas */
 }
 
 .stat__value--empty {
     color: var(--color-muted);
+    font-weight: 500;
 }
 
 /* ---------- Secciones ---------- */
@@ -45,17 +43,18 @@
 
 .section-header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-base);
-    margin-bottom: var(--space-base);
+    margin-bottom: var(--space-md);
+}
+
+.dashboard .patient-list,
+.note-feed {
+    padding: var(--space-xs) 0;
 }
 
 /* ---------- Últimas notas ---------- */
-.note-feed {
-    padding: var(--space-sm) 0;
-}
-
 .note-feed li + li {
     border-top: 1px solid var(--color-hairline-soft);
 }
@@ -64,7 +63,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    padding: var(--space-md) var(--space-lg);
+    padding: var(--space-md) var(--space-base);
     color: var(--color-muted);
     text-decoration: none;
 }
@@ -80,7 +79,7 @@
 }
 
 .note-feed__patient {
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-ink);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -92,34 +91,38 @@
 }
 
 .note-feed--empty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-base);
     font-size: var(--type-body-sm-size);
     color: var(--color-body);
 }
 
+.note-feed__art {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+}
+
 /* ---------- Responsive ---------- */
-@media (max-width: 1023px) {
+@media (max-width: 1127px) {
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 743px) {
     .stat-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-md);
         margin-bottom: var(--space-xl);
     }
 
-    .stat {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        padding: var(--space-md) var(--space-base);
+    .stat--main {
+        grid-column: 1 / -1;
     }
 
-    .stat__value,
-    .stat__value--text {
-        margin-top: 0;
-        font-size: var(--type-patient-name-size);
+    .stat {
+        padding: var(--space-base);
     }
 }

@@ -5,6 +5,10 @@
 }
 
 .form-header {
+    margin: var(--space-base) 0 var(--space-xl);
+}
+
+.page--form .record-tabs {
     margin-bottom: var(--space-lg);
 }
 
@@ -106,9 +110,9 @@
     opacity: 0;
 }
 
-.photo-field input[type="file"]:focus-visible + .photo-field__upload,
 .photo-field__upload:focus-within {
-    box-shadow: var(--focus-ring);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
 }
 
 .photo-field__remove {
@@ -142,8 +146,8 @@
 .segmented {
     display: inline-flex;
     flex-shrink: 0;
-    padding: 3px;
-    gap: 2px;
+    padding: var(--space-xs);
+    gap: var(--space-xs);
     border-radius: var(--rounded-full);
     background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
@@ -154,8 +158,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 84px;
-    height: 34px;
+    gap: 6px;
+    min-width: 92px;
+    height: 40px;
     padding: 0 var(--space-md);
     border-radius: var(--rounded-full);
     color: var(--color-body);
@@ -169,7 +174,23 @@
 .segment::after {
     content: "";
     position: absolute;
-    inset: -5px 0;
+    inset: -2px 0;
+}
+
+.segment .icon {
+    width: 15px;
+    height: 15px;
+}
+
+/* El reloj y el punto solo aparecen en la opción elegida, como en la escala del expediente. */
+.segment .icon,
+.segment .scale-badge__dot {
+    display: none;
+}
+
+.segment:has(input:checked) .icon,
+.segment:has(input:checked) .scale-badge__dot {
+    display: inline-block;
 }
 
 .segment input {
@@ -179,27 +200,28 @@
 }
 
 .segment:hover {
-    background: var(--color-canvas);
+    background: var(--color-surface-soft);
     color: var(--color-ink);
 }
 
 .segment:has(input:focus-visible) {
-    box-shadow: var(--focus-ring);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
 }
 
 .segment--N:has(input:checked) {
     background: var(--color-surface-strong);
-    color: var(--color-ink);
+    color: var(--color-body);
 }
 
 .segment--P:has(input:checked) {
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
+    background: var(--color-sand);
+    color: var(--color-clay-ink);
 }
 
 .segment--A:has(input:checked) {
     background: var(--color-primary-soft);
-    color: var(--color-primary);
+    color: var(--color-primary-active);
 }
 
 /* La opción elegida también se distingue sin color: va en negrita con borde. */
@@ -285,11 +307,12 @@
     bottom: 0;
     margin-top: var(--space-lg);
     padding: var(--space-base) 0;
-    background: linear-gradient(to bottom, transparent, var(--color-canvas) 30%);
+    background: var(--color-canvas);
+    border-top: 1px solid var(--color-hairline);
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 639px) {
+@media (max-width: 743px) {
     .scale-row {
         flex-direction: column;
         align-items: stretch;

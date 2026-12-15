@@ -31,7 +31,7 @@
 <body class="landing">
     <a href="#contenido" class="skip-link">Saltar al contenido</a>
 
-    {# top-nav (DESIGN.md): logo a la izquierda, secciones al centro, acciones a la derecha #}
+    {# top-nav (DESIGN.md): logo a la izquierda, secciones al centro, acciones a la derecha. Sin "Precios": aún no hay página. #}
     <header class="top-nav">
         <nav class="top-nav__inner" aria-label="Principal">
             {% url 'landing' as landing_url %}{% include "includes/brand.html" with href=landing_url %}
@@ -57,7 +57,7 @@
     <footer class="site-footer">
         <div class="site-footer__inner">
             <div class="site-footer__brand">
-                {% include "includes/brand.html" with on_dark=True size="sm" lazy=True %}
+                {% include "includes/brand.html" with size="sm" lazy=True %}
                 <p>Expediente clínico para psicólogos.</p>
             </div>
             <nav class="site-footer__col" aria-labelledby="footer-product">

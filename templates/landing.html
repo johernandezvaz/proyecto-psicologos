@@ -1,4 +1,5 @@
 {% extends "base_landing.html" %}
+{% load static %}
 
 {% block title %}SigmundFiles · Expediente clínico para psicólogos{% endblock %}
 {% block description %}Datos, historial médico, familia y notas de cada sesión en un solo lugar. Escribe o dicta la nota entre una consulta y otra, sin papeles.{% endblock %}
@@ -7,105 +8,85 @@
 {% block site_verification %}{% load seo %}{% site_verification %}{% endblock %}
 
 {% block content %}
-{# Regla de esta página (DESIGN.md › feature-card): solo se promete lo que ya existe en la app. #}
+{# Regla de esta página: solo se promete lo que ya existe en la app. El análisis de patrones aún no se anuncia. #}
 
-{# hero-band: canvas con orbes mist-teal y mist-navy detrás del titular #}
-<section class="hero-band" aria-labelledby="hero-title">
-    <div class="hero-band__orbs" aria-hidden="true">
-        <span class="orb orb--teal"></span>
-        <span class="orb orb--navy"></span>
-        <span class="orb orb--paper"></span>
-    </div>
-    <div class="landing-container hero-band__inner">
-        <div class="hero-band__copy">
-            <p class="eyebrow">Para psicólogos en consulta privada</p>
-            <h1 class="hero-band__title" id="hero-title">El expediente de tus pacientes, en orden y a salvo.</h1>
-            <p class="hero-band__subtitle">Datos, historial médico, familia y notas de cada sesión en un solo lugar. Escribe o dicta la nota entre una consulta y otra, sin papeles.</p>
-            <div class="hero-band__actions">
+{# hero: alineado a la izquierda, sin orbes; a la derecha una captura del expediente con datos ficticios #}
+<section class="hero" aria-labelledby="hero-title">
+    <div class="landing-container hero__inner">
+        <div class="hero__copy">
+            <h1 class="hero__title" id="hero-title">El expediente de tus pacientes, en orden y a salvo.</h1>
+            <p class="hero__subtitle">Datos, historial médico, familia y notas de cada sesión en un solo lugar. Escribe o dicta la nota entre una consulta y otra, sin papeles.</p>
+            <div class="hero__actions">
                 {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Ir a mi consultorio</a>
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Ir a mi consultorio</a>
                 {% else %}
-                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Crear cuenta</a>
-                <a href="#como-funciona" class="btn btn-outline btn-lg">Ver cómo funciona</a>
+                <a href="{% url 'register' %}" class="btn btn-primary">Crear cuenta</a>
+                <a href="#como-funciona" class="btn btn-outline">Ver cómo funciona</a>
                 {% endif %}
             </div>
+            <p class="hero__note">Para psicólogos en consulta privada en México.</p>
         </div>
-
-        {# Vista ilustrativa del expediente, con datos ficticios #}
-        <figure class="product-preview" role="img" aria-label="Ejemplo de expediente con la última nota de sesión y los antecedentes médicos">
-            <div class="product-preview__card" aria-hidden="true">
-                <div class="product-preview__header">
-                    <span class="product-preview__avatar">PE</span>
-                    <div>
-                        <p class="product-preview__name">Paciente de ejemplo</p>
-                        <p class="product-preview__meta">11 años · Paciente desde marzo</p>
-                    </div>
-                    <span class="product-preview__badge">{% include "includes/icon.html" with name="lock" %}Confidencial</span>
-                </div>
-                <div class="product-preview__tabs">
-                    <span class="is-active">Resumen</span><span>Historial</span><span>Familia</span><span>Notas</span>
-                </div>
-                <div class="product-preview__note">
-                    <p class="product-preview__label">Última nota · jueves</p>
-                    <p class="product-preview__text">Refiere que duerme mejor. Se trabaja respiración diafragmática y se acuerda llevar registro de sueño.</p>
-                </div>
-                <ul class="product-preview__scale">
-                    <li><span>Asma o alergias</span><span class="scale scale--A"><span class="scale__dot"></span>Presente</span></li>
-                    <li><span>Catarros frecuentes</span><span class="scale scale--P">{% include "includes/icon.html" with name="clock" %}Pasado</span></li>
-                    <li><span>Convulsiones</span><span class="scale scale--N">Nunca</span></li>
-                </ul>
-            </div>
+        <figure class="product-shot hero__shot">
+            <img src="{% static 'img/landing/expediente.webp' %}" width="640" height="480" fetchpriority="high"
+                 alt="Expediente de una paciente ficticia: la última nota de sesión, un antecedente presente y el resumen con 12 notas y el expediente 75% completo.">
         </figure>
     </div>
 </section>
 
-{# feature-card: 3 por fila #}
+{# feature-row: filas alternas de texto + captura o ilustración, una por función real #}
 <section class="landing-section" id="funciones" aria-labelledby="features-title">
     <div class="landing-container">
-        <header class="section-header">
-            <h2 class="section-header__title" id="features-title">Todo el expediente, sin perder tiempo entre sesiones</h2>
-            <p class="section-header__text">Cada pantalla responde una sola pregunta: quién es, qué pasó la última vez y qué escribir hoy.</p>
-        </header>
-        <ul class="feature-grid">
-            <li class="feature-card">
-                <span class="feature-card__icon">{% include "includes/icon.html" with name="clipboard" %}</span>
-                <h3 class="feature-card__title">Expediente completo</h3>
-                <p>Datos personales, historial médico y familia: padres o tutores, hermanos y quienes viven en el hogar.</p>
-            </li>
-            <li class="feature-card">
-                <span class="feature-card__icon">{% include "includes/icon.html" with name="note" %}</span>
-                <h3 class="feature-card__title">Notas de sesión</h3>
-                <p>Escribe o dicta la nota. Se guarda un borrador mientras escribes y puedes adjuntar una imagen, como un dibujo de la sesión.</p>
-            </li>
-            <li class="feature-card">
-                <span class="feature-card__icon">{% include "includes/icon.html" with name="history" %}</span>
-                <h3 class="feature-card__title">Nada se pierde</h3>
-                <p>Las notas no se borran: se archivan y se pueden restaurar. Cada cambio en el expediente queda registrado.</p>
-            </li>
-            <li class="feature-card">
-                <span class="feature-card__icon">{% include "includes/icon.html" with name="user" %}</span>
-                <h3 class="feature-card__title">Alta en un minuto</h3>
-                <p>Para la primera cita basta con nombre, fecha de nacimiento y género. El resto lo completas después.</p>
-            </li>
-            <li class="feature-card">
-                <span class="feature-card__icon">{% include "includes/icon.html" with name="search" %}</span>
-                <h3 class="feature-card__title">Encuentra a cualquier paciente</h3>
-                <p>Busca por nombre o apellido; no importan los acentos ni las mayúsculas.</p>
-            </li>
-            <li class="feature-card">
-                <span class="feature-card__icon">{% include "includes/icon.html" with name="smartphone" %}</span>
-                <h3 class="feature-card__title">En la compu o en el celular</h3>
-                <p>Funciona en el navegador de tu computadora, tableta o teléfono. No hay nada que instalar.</p>
-            </li>
-        </ul>
+        <h2 class="visually-hidden" id="features-title">Funciones</h2>
+
+        <article class="feature-row">
+            <div class="feature-row__copy">
+                <h3 class="feature-row__title">Todo el expediente, a la mano</h3>
+                <p>Datos personales, historial médico y familia: padres o tutores, hermanos y quienes viven en el hogar. Para la primera cita bastan nombre, fecha de nacimiento y género; el resto lo completas después.</p>
+                <ul class="feature-row__list">
+                    <li>{% include "includes/icon.html" with name="check" %}Encuentra a cualquier paciente por nombre, sin importar acentos.</li>
+                    <li>{% include "includes/icon.html" with name="check" %}Ve de un vistazo qué falta en cada expediente.</li>
+                </ul>
+            </div>
+            <figure class="product-shot feature-row__media">
+                <img src="{% static 'img/landing/pacientes.webp' %}" width="560" height="420" loading="lazy" decoding="async"
+                     alt="Lista de pacientes ficticios en tarjetas, con buscador y filtros de activos y archivados.">
+            </figure>
+        </article>
+
+        <article class="feature-row feature-row--reverse">
+            <div class="feature-row__copy">
+                <h3 class="feature-row__title">Notas de sesión, escritas o dictadas</h3>
+                <p>Escribe la nota entre una consulta y otra o díctala desde el navegador. Mientras escribes se guarda un borrador, y puedes adjuntar una imagen, como un dibujo de la sesión.</p>
+                <ul class="feature-row__list">
+                    <li>{% include "includes/icon.html" with name="check" %}El dictado está apagado hasta que tú lo actives.</li>
+                    <li>{% include "includes/icon.html" with name="check" %}Las notas no se borran: se archivan y se pueden restaurar.</li>
+                </ul>
+            </div>
+            <figure class="product-shot feature-row__media">
+                <img src="{% static 'img/landing/nota.webp' %}" width="560" height="420" loading="lazy" decoding="async"
+                     alt="Editor de una nota de sesión ficticia con el dictado encendido y el borrador guardado.">
+            </figure>
+        </article>
+
+        <article class="feature-row">
+            <div class="feature-row__copy">
+                <h3 class="feature-row__title">Solo tú ves a tus pacientes</h3>
+                <p>Cada expediente pertenece a quien lo creó; ninguna otra cuenta puede abrirlo, ni cambiando la dirección de la página. Los nombres no aparecen en las pestañas del navegador, en las direcciones ni en los avisos.</p>
+                <ul class="feature-row__list">
+                    <li>{% include "includes/icon.html" with name="check" %}Cada cambio y cada consulta del expediente quedan registrados.</li>
+                    <li>{% include "includes/icon.html" with name="check" %}Exporta el expediente completo a PDF cuando lo necesites.</li>
+                </ul>
+            </div>
+            <figure class="feature-row__media feature-row__art">
+                <img src="{% static 'img/illustrations/patients-empty.svg' %}" width="240" height="240" loading="lazy" decoding="async" alt="">
+            </figure>
+        </article>
     </div>
 </section>
 
 <section class="landing-section landing-section--soft" id="como-funciona" aria-labelledby="steps-title">
     <div class="landing-container">
-        <header class="section-header">
-            <h2 class="section-header__title" id="steps-title">Cómo funciona</h2>
-        </header>
+        <h2 class="landing-title" id="steps-title">Cómo funciona</h2>
         <ol class="steps">
             <li class="step">
                 <span class="step__number">1</span>
@@ -126,43 +107,47 @@
     </div>
 </section>
 
-{# security-band: surface-dark, en lenguaje llano y sin prometer de más #}
+{# security-band: azul marino, en lenguaje llano y sin prometer de más #}
 <section class="security-band" id="seguridad" aria-labelledby="security-title">
-    <div class="landing-container">
-        <header class="section-header section-header--on-dark">
-            <span class="security-band__icon">{% include "includes/icon.html" with name="shield" %}</span>
-            <h2 class="section-header__title" id="security-title">La confidencialidad no es un extra</h2>
-            <p class="section-header__text">Lo que hace hoy SigmundFiles para proteger a tus pacientes:</p>
-        </header>
-        <ul class="security-list">
-            <li>
-                <h3>Solo tú ves a tus pacientes</h3>
-                <p>Cada expediente pertenece a quien lo creó. Ninguna otra cuenta puede abrirlo, ni cambiando la dirección de la página.</p>
-            </li>
-            <li>
-                <h3>Conexión cifrada</h3>
-                <p>Toda la información viaja por HTTPS entre tu navegador y el servidor.</p>
-            </li>
-            <li>
-                <h3>Sin nombres a la vista</h3>
-                <p>Los nombres de tus pacientes no aparecen en las pestañas del navegador, en las direcciones ni en los avisos.</p>
-            </li>
-            <li>
-                <h3>Tú decides sobre el dictado</h3>
-                <p>Está apagado por defecto. Antes de activarlo te explicamos a qué servicio se envía el audio para transcribirlo.</p>
-            </li>
-        </ul>
+    <div class="landing-container security-band__inner">
+        <div class="security-band__copy">
+            <h2 class="landing-title" id="security-title">La confidencialidad no es un extra</h2>
+            <p class="security-band__lead">Así protege SigmundFiles hoy la información de tus pacientes.</p>
+            <ul class="security-list">
+                <li>
+                    <h3>Verificación en dos pasos</h3>
+                    <p>Además de tu contraseña, al entrar te pedimos un código de tu teléfono. Si alguien obtiene tu contraseña, no podrá abrir los expedientes.</p>
+                </li>
+                <li>
+                    <h3>Imágenes privadas</h3>
+                    <p>Las fotos y los dibujos adjuntos no tienen una dirección pública: cada vez que los abres se genera un enlace que caduca en minutos.</p>
+                </li>
+                <li>
+                    <h3>Aviso de privacidad claro</h3>
+                    <p>Explica qué datos guardamos, para qué y cuánto tiempo. <a href="{% url 'privacy' %}">Léelo aquí</a>.</p>
+                </li>
+                <li>
+                    <h3>Conexión cifrada</h3>
+                    <p>Toda la información viaja por HTTPS entre tu navegador y el servidor.</p>
+                </li>
+            </ul>
+        </div>
+        <div class="security-band__art" aria-hidden="true">
+            <img src="{% static 'img/illustrations/welcome.svg' %}" width="240" height="240" loading="lazy" decoding="async" alt="">
+        </div>
     </div>
 </section>
 
 <section class="landing-section cta-section" aria-labelledby="cta-title">
     <div class="landing-container cta-section__inner">
-        <h2 class="section-header__title" id="cta-title">Empieza con tu próximo paciente</h2>
-        <p class="section-header__text">Crea tu cuenta y registra a tu primer paciente en menos de un minuto.</p>
+        <div>
+            <h2 class="landing-title" id="cta-title">Empieza con tu próximo paciente</h2>
+            <p class="cta-section__text">Crea tu cuenta y registra a tu primer paciente en menos de un minuto.</p>
+        </div>
         {% if user.is_authenticated %}
-        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Ir a mi consultorio</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary">Ir a mi consultorio</a>
         {% else %}
-        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Crear cuenta</a>
+        <a href="{% url 'register' %}" class="btn btn-primary">Crear cuenta</a>
         {% endif %}
     </div>
 </section>

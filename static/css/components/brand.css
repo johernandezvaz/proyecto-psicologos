@@ -41,5 +41,6 @@
 a.brand:focus-visible {
     outline: none;
     border-radius: var(--rounded-xs);
-    box-shadow: var(--focus-ring);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
 }

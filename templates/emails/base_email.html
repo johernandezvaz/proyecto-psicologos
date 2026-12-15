@@ -1,5 +1,5 @@
 {% comment %}
-Correo con la marca de DESIGN.md. Los estilos van en línea porque los clientes de correo
+Correo con la marca de DESIGN.md (v2: Figtree con respaldo del sistema; Newsreader solo en el wordmark). Los estilos van en línea porque los clientes de correo
 ignoran las hojas externas (la CSP del sitio no aplica a los correos). Sin imágenes remotas
 (revelarían la IP de quien abre el correo) y SIN datos clínicos.
 {% endcomment %}<!DOCTYPE html>
@@ -9,17 +9,17 @@ ignoran las hojas externas (la CSP del sitio no aplica a los correos). Sin imág
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ brand }}</title>
 </head>
-<body style="margin:0;padding:0;background:#F7F6F3;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F7F6F3;">
+<body style="margin:0;padding:0;background:#F7F7F5;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F7F7F5;">
 <tr><td align="center" style="padding:32px 16px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E6E3DD;border-radius:16px;">
-  <tr><td style="padding:32px;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.6;color:#44505F;">
-    <p style="margin:0 0 24px;font-family:Newsreader,Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:-0.01em;color:#0F1D33;">{{ brand }}</p>
-    <h1 style="margin:0 0 16px;font-family:Newsreader,Georgia,'Times New Roman',serif;font-size:26px;font-weight:300;line-height:1.2;color:#0F1D33;">{% block heading %}{% endblock %}</h1>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E4E2DE;border-radius:14px;">
+  <tr><td style="padding:32px;font-family:Figtree,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.6;color:#4A4F57;">
+    <p style="margin:0 0 24px;font-family:Newsreader,Georgia,'Times New Roman',serif;font-size:22px;color:#1C2230;">{{ brand }}</p>
+    <h1 style="margin:0 0 16px;font-family:Figtree,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:24px;font-weight:700;line-height:1.25;color:#1C2230;">{% block heading %}{% endblock %}</h1>
     {% block content %}{% endblock %}
   </td></tr>
   </table>
-  <p style="max-width:560px;margin:16px auto 0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:1.5;color:#5F6874;">{% block footer %}Este correo no contiene información de tus pacientes. Lo envía automáticamente {{ brand }}; no respondas a esta dirección.{% endblock %}</p>
+  <p style="max-width:560px;margin:16px auto 0;font-family:Figtree,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:1.5;color:#5E636B;">{% block footer %}Este correo no contiene información de tus pacientes. Lo envía automáticamente {{ brand }}; no respondas a esta dirección.{% endblock %}</p>
 </td></tr>
 </table>
 </body>

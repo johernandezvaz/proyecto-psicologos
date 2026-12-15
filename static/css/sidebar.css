@@ -1,6 +1,7 @@
 /*
- * Sidebar de la app (DESIGN.md › Navegación › sidebar).
- * ≥1024px: completo (248px) · 768–1023px: solo iconos (72px) · <768px: drawer + barra superior.
+ * Navegación de la app (DESIGN.md › Navegación).
+ * ≥1128px: sidebar completo (248px) · 744–1127px: solo iconos (72px)
+ * <744px: barra superior con el logo, barra inferior fija y drawer para "Más".
  */
 
 .sidebar {
@@ -39,9 +40,8 @@
     list-style: none;
 }
 
-/* Ítem de navegación */
+/* Ítem: icono 20px + texto nav, muted, 44px, radio 8px. */
 .nav-item {
-    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-md);
@@ -51,9 +51,10 @@
     border: none;
     border-radius: var(--rounded-sm);
     background: transparent;
-    color: var(--color-body);
-    font-size: 15px;
-    font-weight: 500;
+    color: var(--color-muted);
+    font-size: var(--type-nav-size);
+    font-weight: var(--type-nav-weight);
+    line-height: var(--type-nav-lh);
     text-decoration: none;
     text-align: left;
     cursor: pointer;
@@ -61,34 +62,33 @@
 }
 
 .nav-item:hover {
-    background: var(--color-canvas);
+    background: var(--color-surface-soft);
     color: var(--color-ink);
 }
 
+/* Activo: tinta 600 sobre surface-soft; el icono toma un pequeño relleno turquesa. */
 .nav-item.is-active {
-    background: var(--color-navy-soft);
-    color: var(--color-navy);
+    background: var(--color-surface-soft);
+    color: var(--color-ink);
+    font-weight: 600;
 }
 
-/* Barra de 3px turquesa a la izquierda del ítem activo (decorativa). */
-.nav-item.is-active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 10px;
-    bottom: 10px;
-    width: 3px;
-    border-radius: var(--rounded-full);
-    background: var(--color-accent);
+.icon .icon__fill {
+    fill: none;
 }
 
-/* Pie: usuario y cerrar sesión */
+.nav-item.is-active .icon__fill,
+.bottom-nav__item.is-active .icon__fill {
+    fill: var(--color-accent);
+}
+
+/* Pie: psicólogo y cerrar sesión */
 .sidebar-footer {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
     padding-top: var(--space-base);
-    border-top: 1px solid var(--color-hairline-soft);
+    border-top: 1px solid var(--color-hairline);
 }
 
 .user-info {
@@ -105,7 +105,7 @@
 
 .user-name {
     font-size: var(--type-body-sm-size);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.3;
     color: var(--color-ink);
     overflow: hidden;
@@ -114,20 +114,61 @@
 }
 
 .user-meta {
-    font-size: 12px;
+    font-size: var(--type-caption-size);
     line-height: 1.4;
     color: var(--color-muted);
     font-variant-numeric: tabular-nums;
 }
 
-/* Barra superior y velo: solo móvil */
+/* Barra superior, barra inferior y velo: solo móvil */
 .app-topbar,
+.bottom-nav,
 .sidebar-scrim {
     display: none;
 }
 
+/* ---------- breadcrumbs: botón circular "←" + ruta ---------- */
+.breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+
+.breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    list-style: none;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-lh);
+    color: var(--color-muted);
+}
+
+.breadcrumbs li + li::before {
+    content: "›";
+    margin-right: var(--space-sm);
+    color: var(--color-muted);
+}
+
+.breadcrumbs a:not(.icon-button) {
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.breadcrumbs a:not(.icon-button):hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+}
+
+.breadcrumbs [aria-current] {
+    color: var(--color-ink);
+    font-weight: 500;
+}
+
 /* ---------- Tablet: riel de iconos ---------- */
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 744px) and (max-width: 1127px) {
     .sidebar {
         width: var(--layout-sidebar-collapsed);
         padding: var(--space-lg) var(--space-md);
@@ -166,24 +207,61 @@
     }
 }
 
-/* ---------- Móvil: drawer ---------- */
-@media (max-width: 767px) {
+/* ---------- Móvil: barra superior + barra inferior + drawer ---------- */
+@media (max-width: 743px) {
     .app-topbar {
         position: sticky;
         top: 0;
         z-index: 40;
         display: flex;
         align-items: center;
-        justify-content: space-between;
         width: 100%;
         height: 56px;
-        padding: 0 var(--space-sm) 0 var(--space-base);
+        padding: 0 var(--space-base);
         background: var(--color-canvas);
         border-bottom: 1px solid var(--color-hairline);
     }
 
     .layout {
         flex-direction: column;
+    }
+
+    .bottom-nav {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        height: var(--layout-bottom-nav);
+        padding-bottom: env(safe-area-inset-bottom);
+        background: var(--color-canvas);
+        border-top: 1px solid var(--color-hairline);
+    }
+
+    .bottom-nav__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xs);
+        min-height: var(--touch-target);
+        border: none;
+        background: none;
+        color: var(--color-muted);
+        font-size: 12px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .bottom-nav__item.is-active {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .bottom-nav__item:focus-visible {
+        outline-offset: -4px;
+        border-radius: var(--rounded-sm);
     }
 
     .sidebar {

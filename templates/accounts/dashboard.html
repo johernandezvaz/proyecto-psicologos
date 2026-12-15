@@ -1,5 +1,5 @@
 {% extends "base_dashboard.html" %}
-{% load static %}
+{% load static patient_extras %}
 
 {% block title %}Inicio · SigmundFiles{% endblock %}
 
@@ -25,9 +25,9 @@
 
     {% if patient_count %}
     <section class="stat-row" aria-label="Resumen">
-        <div class="stat card">
-            <p class="stat__label">Pacientes</p>
-            <p class="stat__value tabular">{{ patient_count }}</p>
+        <div class="stat stat--main card">
+            <p class="stat-figure">{{ patient_count }}</p>
+            <p class="stat__label">paciente{{ patient_count|pluralize }} en tu consultorio</p>
         </div>
         <div class="stat card">
             <p class="stat__label">Notas en los últimos 7 días</p>
@@ -49,20 +49,20 @@
                 <h2 class="section-title" id="recent-patients-title">Pacientes recientes</h2>
                 <a href="{% url 'patient_list' %}" class="btn btn-text">Ver todos</a>
             </div>
-            <ul class="patient-list">
+            <ul class="patient-list card">
                 {% for patient in recent_patients %}
                 <li>
-                    <a href="{% url 'patient_detail' patient.pk %}" class="patient-card">
+                    <a href="{% url 'patient_detail' patient.pk %}" class="patient-row">
                         {% if patient.photo %}
-                        <img src="{{ patient.photo.url }}" alt="" class="avatar">
+                        <img src="{{ patient.photo.url }}" alt="" class="avatar" width="40" height="40">
                         {% else %}
-                        <span class="avatar" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
+                        <span class="avatar avatar--tint-{{ patient.pk|avatar_tint }}" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
                         {% endif %}
-                        <span class="patient-card__body">
-                            <span class="patient-card__name">{{ patient.first_name }} {{ patient.last_name }}</span>
-                            <span class="patient-card__meta tabular">
+                        <span class="patient-row__body">
+                            <span class="patient-row__name">{{ patient.first_name }} {{ patient.last_name }}</span>
+                            <span class="patient-row__meta tabular">
                                 {{ patient.age }} años ·
-                                {% if patient.last_note_at %}última nota {{ patient.last_note_at|date:"j M Y"|lower }}{% else %}sin notas{% endif %}
+                                {% if patient.last_note_at %}última sesión {{ patient.last_note_at|date:"j M Y"|lower }}{% else %}sin notas aún{% endif %}
                             </span>
                         </span>
                         {% include "includes/icon.html" with name="chevron-right" %}
@@ -92,18 +92,21 @@
             </ul>
             {% else %}
             <div class="card note-feed--empty">
-                <p>Aún no hay notas de sesión.</p>
-                <p class="text-muted">Abre el expediente de un paciente para escribir la primera.</p>
+                <img src="{% static 'img/illustrations/notes-empty.svg' %}" alt="" class="note-feed__art" width="96" height="96" loading="lazy">
+                <div>
+                    <p>Aquí aparecerán tus notas de sesión.</p>
+                    <p class="text-muted">Abre el expediente de un paciente para escribir la primera.</p>
+                </div>
             </div>
             {% endif %}
         </section>
     </div>
 
     {% else %}
-    <section class="empty-state card">
-        <img src="{% static 'img/empty/patients.svg' %}" alt="" class="empty-state__art" width="160" height="120">
-        <h2 class="empty-state__title">Aún no tienes pacientes</h2>
-        <p class="empty-state__text">Agrega el primero en menos de un minuto. Podrás completar el expediente después.</p>
+    <section class="empty-state welcome">
+        <img src="{% static 'img/illustrations/welcome.svg' %}" alt="" class="empty-state__art" width="160" height="160">
+        <h2 class="empty-state__title">Tu consultorio está listo</h2>
+        <p class="empty-state__text">Aquí verás a tus pacientes. Agrega el primero en menos de un minuto; el expediente lo completas después.</p>
         <a href="{% url 'patient_create' %}" class="btn btn-primary">
             {% include "includes/icon.html" with name="plus" %}Agregar paciente
         </a>

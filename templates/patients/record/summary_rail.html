@@ -1,0 +1,34 @@
+{% comment %}
+summary-rail (DESIGN.md › Pacientes): columna derecha del expediente, sticky en escritorio;
+en móvil sube arriba de las pestañas. Solo datos que la vista ya entrega en todas las pestañas.
+{% endcomment %}<aside class="summary-rail card" aria-labelledby="summary-rail-title">
+    <h2 class="visually-hidden" id="summary-rail-title">Resumen del expediente</h2>
+
+    <div class="summary-rail__stat">
+        <p class="stat-figure">{{ note_count }}</p>
+        <p class="summary-rail__stat-label">nota{{ note_count|pluralize }} de sesión</p>
+    </div>
+    <p class="summary-rail__last tabular">
+        {% if last_note %}Última sesión: <a href="{% url 'note_detail' last_note.pk %}">{{ last_note.session_date|date:"j \d\e F Y"|lower }}</a>{% else %}Aún no hay notas de sesión.{% endif %}
+    </p>
+
+    <section class="summary-rail__block completeness" aria-labelledby="completeness-title">
+        <h3 class="visually-hidden" id="completeness-title">Avance del expediente</h3>
+        <p class="completeness__label">Expediente <strong class="tabular">{{ completeness }}%</strong> completo</p>
+        <progress class="completeness__bar" max="100" value="{{ completeness }}" aria-labelledby="completeness-title">{{ completeness }}%</progress>
+        {% if missing %}
+        <p class="completeness__missing">Falta: {{ missing|join:", " }}.</p>
+        {% endif %}
+    </section>
+
+    <section class="summary-rail__block" aria-labelledby="facts-title">
+        <h3 class="summary-rail__title" id="facts-title">Datos clave</h3>
+        <dl class="fact-list">
+            <div><dt>Nacimiento</dt><dd class="tabular">{{ patient.birth_date|date:"j M Y"|lower }}</dd></div>
+            <div><dt>Escolaridad</dt><dd>{{ patient.education_level|default:"—" }}</dd></div>
+            <div><dt>Teléfono</dt><dd class="tabular">{{ patient.phone|default:"—" }}</dd></div>
+            <div><dt>Familiares registrados</dt><dd class="tabular">{{ family_count }}</dd></div>
+        </dl>
+        {% if tab != 'datos' %}<a href="?seccion=datos" class="btn btn-text">Todos los datos</a>{% endif %}
+    </section>
+</aside>

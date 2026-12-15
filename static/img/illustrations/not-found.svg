@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none" stroke="#1A3560" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <title>Un librero con un hueco vacío y un libro inclinado</title>
+  <!-- 404: falta algo en el librero. -->
+  <ellipse cx="80" cy="134" rx="58" ry="8" fill="#F6EEDC" stroke="none"/>
+  <!-- Librero -->
+  <path d="M30.4 24.6c33.4-1.4 66.6-1.2 99.8.2l-.6 104.6c-33 1.2-66 1.1-99 0z" fill="#FFFFFF"/>
+  <path d="M30.8 76.4c33.2-1.4 66.2-1.2 99.2.2"/>
+  <!-- Repisa de arriba: libros -->
+  <path d="M40.4 74.6l.6-36.4 10.2-.2.2 36.6" fill="#2AACC4"/>
+  <path d="M51.8 74.6l.4-30.6 9.6-.1.2 30.7" fill="#E9A07A"/>
+  <path d="M62.4 74.4l.2-40.2 9.8.2-.2 40" fill="#F6EEDC"/>
+  <!-- Hueco vacío con un libro inclinado -->
+  <path d="M96.2 75.2l18.4-29.4 8.4 5.2-15.6 24.4" fill="#2AACC4"/>
+  <path d="M80.6 52.4c2.6-4.4 8-4.6 10-.6 1.6 3.4-1.8 5.8-4.4 7.6-1.4 1-1.6 2.2-1.6 3.8" stroke-width="2.5"/>
+  <path d="M84.6 68.4v.1" stroke-width="3.5"/>
+  <!-- Repisa de abajo: planta y caja -->
+  <path d="M42.6 108.4l18.6-.2-2.6 19.6c-4.4.5-8.8.5-13.2 0z" fill="#E9A07A"/>
+  <path d="M51.8 108.2c-.6-8.4.4-15.6 3.2-22"/>
+  <path d="M55 86.2c4.6-4.4 10.4-5.4 14.6-3-2.8 5-8.8 7-14.6 3z" fill="#2AACC4"/>
+  <path d="M83.8 96.4c13.6-.8 27.2-.7 40.8.3l-.6 31.4c-13.4.6-26.8.6-40.2-.1z" fill="#F6EEDC"/>
+  <path d="M97.4 106.2c4.6-.4 9.2-.3 13.6.3" stroke-width="2.5"/>
+</svg>

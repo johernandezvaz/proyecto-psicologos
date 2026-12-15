@@ -289,6 +289,9 @@ Sin esquinas duras en nada interactivo.
 - **`feature-row`:** filas alternas de texto + captura o ilustración (no rejillas bento). Una por función real: expediente, notas y dictado, **análisis de patrones**, seguridad.
 - **`security-band`:** `{colors.surface-dark}` con texto blanco y una ilustración; explica en lenguaje llano la verificación en dos pasos, las imágenes privadas y el aviso de privacidad.
 - **`footer`:** blanco, 3–4 columnas de enlaces, línea legal en `{typography.body-sm}` `{colors.muted}`.
+- **Capturas:** las genera `scripts/build_landing_capture.py` (Pillow + Figtree, datos ficticios) en `static/img/landing/*.webp` al doble de su tamaño en pantalla. Si cambia una pantalla, regenera y actualiza `width`/`height` en `landing.html`. La del hero no lleva `loading="lazy"`; las demás sí.
+- **Imagen para compartir:** `scripts/build_og_image.py` arma `og-image.png` (1200×630, < 300 KB) con el titular real y la captura del hero; córrelo después del script de capturas.
+- La fila de **análisis de patrones** se agrega cuando la función se anuncie; mientras tanto la landing no la menciona.
 
 ## Privacidad en la interfaz (obligatorio, sin cambios)
 

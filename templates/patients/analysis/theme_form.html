@@ -16,6 +16,7 @@
 {% block content %}
 <div class="page page--form">
     <nav class="breadcrumbs" aria-label="Ruta">
+        <a href="{% url 'analysis_settings' %}" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a análisis">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
             <li><a href="{% url 'profile' %}">Perfil</a></li>
             <li><a href="{% url 'analysis_settings' %}">Análisis</a></li>

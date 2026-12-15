@@ -36,7 +36,7 @@
     gap: var(--space-lg);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 744px) {
     .analysis-controls__fields {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: end;
@@ -122,9 +122,11 @@
     font-weight: 600;
 }
 
-.legend-swatch--up { color: var(--color-warning); background: var(--color-warning-bg); }
-.legend-swatch--down { color: var(--color-primary); background: var(--color-primary-soft); }
-.legend-swatch--stable { color: var(--color-muted); background: var(--color-surface-soft); }
+/* Tendencia (DESIGN.md › Análisis de patrones): ni buena ni mala, así que sin verde/rojo.
+   En aumento = turquesa profundo · A la baja = arcilla oscura · Estable = gris. */
+.legend-swatch--up { color: var(--color-primary); background: var(--color-primary-soft); }
+.legend-swatch--down { color: var(--color-clay-ink); background: var(--color-sand); }
+.legend-swatch--stable { color: var(--color-muted); background: var(--color-surface-strong); }
 
 .analysis-bubbles svg {
     display: block;
@@ -136,17 +138,18 @@
 .bubble { cursor: pointer; }
 .bubble:focus { outline: none; }
 
+/* Relleno al 85% del color de tendencia, texto blanco 600. */
 .bubble__circle {
-    stroke-width: 2;
+    fill-opacity: 0.85;
+    stroke-width: 0;
 }
 
-.bubble--up .bubble__circle { fill: var(--color-warning-bg); stroke: var(--color-warning); }
-.bubble--down .bubble__circle { fill: var(--color-primary-soft); stroke: var(--color-primary); }
-.bubble--stable .bubble__circle { fill: var(--color-surface-soft); stroke: var(--color-muted); }
+.bubble--up .bubble__circle { fill: var(--color-primary); }
+.bubble--down .bubble__circle { fill: var(--color-clay-ink); }
+.bubble--stable .bubble__circle { fill: var(--color-muted); }
 
-.bubble:hover .bubble__circle,
-.bubble.is-selected .bubble__circle {
-    stroke-width: 3;
+.bubble:hover .bubble__circle {
+    fill-opacity: 1;
 }
 
 .bubble:focus-visible .bubble__ring,
@@ -157,21 +160,20 @@
 .bubble__ring {
     visibility: hidden;
     fill: none;
-    stroke: var(--color-navy);
-    stroke-width: 2;
-    stroke-dasharray: 4 3;
+    stroke: var(--color-ink);
+    stroke-width: 3;
 }
 
 .bubble__label {
-    fill: var(--color-ink);
+    fill: var(--color-on-primary);
     font-family: var(--font-sans);
-    font-weight: 500;
+    font-weight: 600;
     text-anchor: middle;
     pointer-events: none;
 }
 
 .bubble__count {
-    fill: var(--color-body);
+    fill: var(--color-on-primary);
     font-family: var(--font-sans);
     text-anchor: middle;
     pointer-events: none;
@@ -194,8 +196,8 @@
 }
 
 .heatmap-scroll:focus-visible {
-    box-shadow: var(--focus-ring);
-    outline: none;
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
 }
 
 .heatmap {
@@ -241,10 +243,11 @@
 }
 
 .heat-0 { background: var(--color-surface-soft); box-shadow: inset 0 0 0 1px var(--color-hairline-soft); }
-.heat-1 { background: var(--color-navy-soft); color: var(--color-ink); }
-.heat-2 { background: color-mix(in srgb, var(--color-navy) 35%, var(--color-canvas)); color: var(--color-ink); }
-.heat-3 { background: color-mix(in srgb, var(--color-navy) 65%, var(--color-canvas)); color: var(--color-on-primary); }
-.heat-4 { background: var(--color-navy); color: var(--color-on-primary); }
+/* Escala de primary-soft a primary. */
+.heat-1 { background: var(--color-primary-soft); color: var(--color-ink); }
+.heat-2 { background: color-mix(in srgb, var(--color-primary) 35%, var(--color-primary-soft)); color: var(--color-ink); }
+.heat-3 { background: color-mix(in srgb, var(--color-primary) 70%, var(--color-primary-soft)); color: var(--color-on-primary); }
+.heat-4 { background: var(--color-primary); color: var(--color-on-primary); }
 
 tr.is-selected .heatmap__label a {
     font-weight: 600;
@@ -265,7 +268,8 @@ tr.is-selected .heatmap__label a {
 }
 
 .analysis-detail:focus { outline: none; }
-.analysis-detail:focus-visible { box-shadow: var(--focus-ring); }
+.analysis-detail:focus-visible { outline: 2px solid var(--color-ink);
+    outline-offset: 2px; }
 
 .analysis-detail__head {
     display: flex;
@@ -280,7 +284,7 @@ tr.is-selected .heatmap__label a {
     gap: var(--space-sm);
     font-family: var(--font-sans);
     font-size: var(--type-section-size);
-    font-weight: 400;
+    font-weight: 600;
     color: var(--color-ink);
 }
 
@@ -290,9 +294,9 @@ tr.is-selected .heatmap__label a {
 }
 
 .trend-badge { gap: var(--space-xs); }
-.trend-badge--up { color: var(--color-warning); background: var(--color-warning-bg); }
-.trend-badge--down { color: var(--color-primary); background: var(--color-primary-soft); }
-.trend-badge--stable { color: var(--color-muted); background: var(--color-surface-soft); }
+.trend-badge--up { color: var(--color-primary-active); background: var(--color-primary-soft); }
+.trend-badge--down { color: var(--color-clay-ink); background: var(--color-sand); }
+.trend-badge--stable { color: var(--color-muted); background: var(--color-surface-strong); }
 
 .snippets {
     margin: 0;

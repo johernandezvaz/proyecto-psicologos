@@ -4,11 +4,13 @@ Uso (desde la raíz del repo, con el venv activo):
     python scripts/build_og_image.py
 
 Reproducible y sin red: solo usa los archivos del repo.
-- Fuentes: static/fonts/*.woff2 (Inter y Newsreader). Se convierten a TTF en memoria con fontTools,
-  que ya viene con WeasyPrint (fonttools[woff] incluye brotli).
+- Fuentes: static/fonts/*.woff2 (Figtree; Newsreader solo para el wordmark). Se convierten a TTF en
+  memoria con fontTools, que ya viene con WeasyPrint (fonttools[woff] incluye brotli).
 - Logo: static/img/brand/logo.svg. Se dibuja con un intérprete mínimo de trazos SVG (M L H V C S A Z),
   suficiente para el logo; si el logo cambia de forma, revisa el resultado.
-- Colores: tokens de design/DESIGN.md (canvas, ink, muted, mist-teal).
+- Captura: static/img/landing/expediente.webp (datos ficticios), la misma del hero de la landing.
+  Si no existe, corre antes scripts/build_landing_capture.py.
+- Colores: tokens de design/DESIGN.md v2 (canvas, ink, muted, sand, sombra única).
 
 Se dibuja al doble de tamaño y se reduce al final, para que trazos y letras queden suavizados.
 """
@@ -20,7 +22,7 @@ import xml.etree.ElementTree as ET
 from itertools import pairwise
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 try:
     from fontTools.ttLib import TTFont
@@ -30,16 +32,17 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / 'static' / 'fonts'
 LOGO = ROOT / 'static' / 'img' / 'brand' / 'logo.svg'
+CAPTURE = ROOT / 'static' / 'img' / 'landing' / 'expediente.webp'
 OUTPUT = ROOT / 'static' / 'img' / 'brand' / 'og-image.png'
 
 WIDTH, HEIGHT = 1200, 630
 SCALE = 2  # supermuestreo
 
-# Tokens de DESIGN.md
-CANVAS = '#F7F6F3'
-INK = '#0F1D33'
-MUTED = '#5F6874'
-MIST_TEAL = '#CFEFF4'
+# Tokens de DESIGN.md (v2)
+CANVAS = '#FFFFFF'
+INK = '#1C2230'
+MUTED = '#5E636B'
+SAND = '#F6EEDC'
 ACCENT = '#2AACC4'
 
 WORDMARK = 'SigmundFiles'
@@ -237,44 +240,51 @@ def wrap(text, font, max_width):
 
 
 def build():
+    if not CAPTURE.exists():
+        sys.exit(f'Falta {CAPTURE.relative_to(ROOT)}: corre antes scripts/build_landing_capture.py.')
     image = Image.new('RGB', (s(WIDTH), s(HEIGHT)), CANVAS)
 
-    # Orbe mist-teal, muy difuminado, detrás del texto (DESIGN.md › hero-band).
-    orb = Image.new('L', image.size, 0)
-    ImageDraw.Draw(orb).ellipse((s(760), s(-260), s(1380), s(360)), fill=255)
-    orb = orb.filter(ImageFilter.GaussianBlur(s(110)))
-    image.paste(Image.new('RGB', image.size, MIST_TEAL), mask=orb.point(lambda v: v * 0.85))
+    # Derecha: panel arena con la captura del expediente, que sale por abajo y por la derecha.
+    panel_left = 640
+    ImageDraw.Draw(image).rectangle((s(panel_left), 0, s(WIDTH), s(HEIGHT)), fill=SAND)
+    shot = Image.open(CAPTURE).convert('RGB')
+    shot_w = 640
+    shot = shot.resize((s(shot_w), round(shot.height * s(shot_w) / shot.width)), Image.LANCZOS)
+    shot_x, shot_y = s(panel_left + 56), s(72)
+    radius = s(20)
+    mask = Image.new('L', shot.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, shot.width - 1, shot.height - 1), radius=radius, fill=255)
+    # Sombra única del sistema (suave y corta), no un resplandor.
+    shadow = Image.new('L', image.size, 0)
+    shadow.paste(mask, (shot_x, shot_y + s(6)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(s(14))).point(lambda v: v * 0.22)
+    image = Image.composite(Image.new('RGB', image.size, INK), image, shadow)
+    image.paste(shot, (shot_x, shot_y), mask)
+    border = Image.new('L', shot.size, 0)
+    ImageDraw.Draw(border).rounded_rectangle((0, 0, shot.width - 1, shot.height - 1), radius=radius,
+                                             outline=255, width=s(1))
+    image.paste(Image.new('RGB', shot.size, '#ECEBE8'), (shot_x, shot_y), ImageChops.multiply(border, mask))
 
     draw = ImageDraw.Draw(image)
 
-    # Logo a la izquierda, centrado en vertical.
-    logo_size = 300
-    draw_logo(image, s(64), s((HEIGHT - logo_size) / 2), s(logo_size))
+    # Izquierda: logo + wordmark arriba, titular (el H1 real) y bajada.
+    left = s(72)
+    max_width = s(panel_left - 72 - 56)
+    logo_size = 56
+    draw_logo(image, left, s(64), s(logo_size))
+    wordmark = load_font('newsreader-latin-400', 34)
+    draw_text(draw, (left + s(logo_size + 16), s(64 + 8)), WORDMARK, wordmark, INK, tracking=-0.3)
 
-    # Columna de texto.
-    left = s(410)
-    max_width = s(WIDTH - 410 - 72)
-    wordmark = load_font('newsreader-latin-400', 40)
-    headline = load_font('newsreader-latin-300', 58)
-    tagline = load_font('inter-latin-400', 26)
-
+    headline = load_font('figtree-latin-700', 54)
+    tagline = load_font('figtree-latin-400', 26)
     lines = wrap(HEADLINE, headline, max_width)
-    headline_leading = s(58 * 1.14)
-    gap_after_wordmark, gap_after_headline = s(30), s(34)
-    block = (s(40 * 1.2) + gap_after_wordmark + headline_leading * len(lines)
-             + gap_after_headline + s(26 * 1.4))
-    y = (s(HEIGHT) - block) / 2
-
-    draw_text(draw, (left, y), WORDMARK, wordmark, INK, tracking=-0.4)
-    y += s(40 * 1.2) + gap_after_wordmark
+    leading = s(54 * 1.12)
+    y = s(HEIGHT - 72) - leading * len(lines) - s(26 * 1.4) - s(28)
     for line in lines:
-        draw_text(draw, (left, y), line, headline, INK, tracking=-0.9)
-        y += headline_leading
-    y += gap_after_headline - s(6)
-    # Filete turquesa corto: detalle gráfico del acento (nunca texto), como en el logo.
-    draw.rounded_rectangle((left, y, left + s(48), y + s(4)), radius=s(2), fill=ACCENT)
-    y += s(22)
-    draw_text(draw, (left, y), TAGLINE, tagline, MUTED, tracking=0.15)
+        draw_text(draw, (left, y), line, headline, INK, tracking=-1.0)
+        y += leading
+    y += s(28)
+    draw_text(draw, (left, y), TAGLINE, tagline, MUTED)
 
     image = image.resize((WIDTH, HEIGHT), Image.LANCZOS)
     buffer = io.BytesIO()

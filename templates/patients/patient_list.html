@@ -1,5 +1,5 @@
 {% extends "base_dashboard.html" %}
-{% load static %}
+{% load static patient_extras %}
 
 {% block title %}Pacientes · SigmundFiles{% endblock %}
 
@@ -28,45 +28,45 @@
     </header>
 
     {% if has_patients %}
-    <form method="get" class="search-form" role="search">
+    {# search-pill (DESIGN.md › Búsqueda): mismo GET y mismo parámetro q que antes. #}
+    <form method="get" class="search-pill" role="search">
+        <span class="search-pill__icon">{% include "includes/icon.html" with name="search" %}</span>
         <label for="patientSearch" class="visually-hidden">Buscar paciente por nombre</label>
-        <span class="search-form__icon">{% include "includes/icon.html" with name="search" %}</span>
         <input type="search" id="patientSearch" name="q" value="{{ search }}"
-               class="search-form__input" placeholder="Buscar por nombre o apellido"
+               class="search-pill__input" placeholder="Buscar por nombre"
                autocomplete="off" spellcheck="false">
         {% if show_archived %}<input type="hidden" name="archivados" value="1">{% endif %}
         {% if search %}
-        <a href="{% url 'patient_list' %}{% if show_archived %}?archivados=1{% endif %}" class="btn btn-text search-form__clear">Limpiar</a>
+        <a href="{% url 'patient_list' %}{% if show_archived %}?archivados=1{% endif %}" class="search-pill__clear">Limpiar</a>
         {% endif %}
+        <button type="submit" class="search-pill__submit" aria-label="Buscar">
+            {% include "includes/icon.html" with name="search" %}
+        </button>
     </form>
 
-    <div class="list-filter">
-        {% if show_archived %}
-        <a href="{% url 'patient_list' %}" class="btn btn-text">{% include "includes/icon.html" with name="chevron-left" %}Volver a los pacientes activos</a>
-        {% elif archived_count %}
-        <a href="?archivados=1" class="btn btn-text">{% include "includes/icon.html" with name="archive" %}Ver archivados ({{ archived_count }})</a>
-        {% endif %}
-    </div>
+    {# Chips de filtro: enlaces a las mismas URLs de siempre (activos y ?archivados=1). #}
+    {% if show_archived or archived_count %}
+    <nav class="chip-row list-filter" aria-label="Filtrar pacientes">
+        <a href="{% url 'patient_list' %}" class="chip{% if not show_archived %} is-active{% endif %}"{% if not show_archived %} aria-current="page"{% endif %}>Activos</a>
+        <a href="?archivados=1" class="chip{% if show_archived %} is-active{% endif %}"{% if show_archived %} aria-current="page"{% endif %}>{% include "includes/icon.html" with name="archive" %}Ver archivados ({{ archived_count }})</a>
+    </nav>
+    {% endif %}
 
     {% if patients %}
-    <ul class="patient-list patient-list--grid">
+    <ul class="patient-grid">
         {% for patient in patients %}
         <li>
             <a href="{% url 'patient_detail' patient.pk %}" class="patient-card">
                 {% if patient.photo %}
-                <img src="{{ patient.photo.url }}" alt="" class="avatar">
+                <img src="{{ patient.photo.url }}" alt="" class="avatar avatar--md" width="56" height="56">
                 {% else %}
-                <span class="avatar" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
+                <span class="avatar avatar--md avatar--tint-{{ patient.pk|avatar_tint }}" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
                 {% endif %}
-                <span class="patient-card__body">
-                    <span class="patient-card__name">{{ patient.first_name }} {{ patient.last_name }}</span>
-                    <span class="patient-card__meta tabular">
-                        {{ patient.age }} años ·
-                        {% if patient.is_archived %}<span class="patient-card__archived">baja {{ patient.archived_at|date:"j M Y"|lower }}</span>
-                        {% elif patient.last_note_at %}última nota {{ patient.last_note_at|date:"j M Y"|lower }}{% else %}sin notas{% endif %}
-                    </span>
+                <span class="patient-card__name">{{ patient.first_name }} {{ patient.last_name }}</span>
+                <span class="patient-card__meta tabular">
+                    {{ patient.age }} años<span class="patient-card__sep"> · </span>
+                    <span class="patient-card__when">{% if patient.is_archived %}<span class="patient-card__archived">Baja el {{ patient.archived_at|date:"j M Y"|lower }}</span>{% elif patient.last_note_at %}Última sesión: {{ patient.last_note_at|date:"j M Y"|lower }}{% else %}Sin notas aún{% endif %}</span>
                 </span>
-                {% include "includes/icon.html" with name="chevron-right" %}
             </a>
         </li>
         {% endfor %}
@@ -85,12 +85,12 @@
     {% endif %}
 
     {% else %}
-    <section class="empty-state card">
+    <section class="empty-state">
         {% if search %}
-        <h2 class="empty-state__title">Sin resultados</h2>
+        <h2 class="empty-state__title">No encontramos a nadie con ese nombre</h2>
         <p class="empty-state__text">Ningún paciente {% if show_archived %}archivado {% endif %}coincide con «{{ search }}». Revisa la ortografía o busca solo por un apellido.</p>
         {% elif show_archived %}
-        <h2 class="empty-state__title">Sin pacientes archivados</h2>
+        <h2 class="empty-state__title">No hay pacientes archivados</h2>
         <p class="empty-state__text">Cuando des de baja a un paciente, su expediente se conservará aquí.</p>
         {% else %}
         <h2 class="empty-state__title">Todos tus pacientes están archivados</h2>
@@ -101,10 +101,10 @@
     {% endif %}
 
     {% else %}
-    <section class="empty-state card">
-        <img src="{% static 'img/empty/patients.svg' %}" alt="" class="empty-state__art" width="160" height="120">
-        <h2 class="empty-state__title">Aún no tienes pacientes</h2>
-        <p class="empty-state__text">Agrega el primero en menos de un minuto. Podrás completar el expediente después.</p>
+    <section class="empty-state">
+        <img src="{% static 'img/illustrations/patients-empty.svg' %}" alt="" class="empty-state__art" width="160" height="160">
+        <h2 class="empty-state__title">Aquí verás a tus pacientes</h2>
+        <p class="empty-state__text">Agrega el primero en menos de un minuto. El expediente lo completas después, con calma.</p>
         <a href="{% url 'patient_create' %}" class="btn btn-primary">
             {% include "includes/icon.html" with name="plus" %}Agregar paciente
         </a>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none" stroke="#1A3560" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <title>Ventana con una planta y una taza en el alféizar</title>
+  <!-- Bienvenida: una ventana abierta con luz de mañana, una planta y una taza. -->
+  <path d="M30.5 22.5c19-1.2 60.8-1.6 99.4.4l.8 84.6c-33.4 1.1-67.6 1-100.6-.2z" fill="#F6EEDC"/>
+  <path d="M80.2 22.6c.6 27.8.3 56.3-.4 84.8"/>
+  <path d="M31.2 64.2c32.6-1.4 65.4-1.1 99.1.3"/>
+  <path d="M44 40.5c5.6-4.2 11.8-5.6 18.4-3.6" stroke-width="2.5"/>
+  <path d="M96.5 38.4c4.7-2.9 9.9-3.4 15.3-1.6" stroke-width="2.5"/>
+  <path d="M20.8 108.3c39.3-1.8 79-1.9 119.4.4l-1.4 9.4c-38.8 1.2-77.6 1.3-116.8-.6z" fill="#FFFFFF"/>
+  <!-- Maceta y planta -->
+  <path d="M42.3 86.2l22.4-.4-3.1 21.6c-5.4.6-10.6.6-15.8 0z" fill="#E9A07A"/>
+  <path d="M53.6 85.8c-.4-10.5 1.1-20.6 4.8-30.1"/>
+  <path d="M58.4 55.7c6.8-5.4 14.6-6.4 20.4-3-3.9 6.7-11.6 9.9-20.4 3z" fill="#2AACC4"/>
+  <path d="M55.2 70.4c-7.6-5.9-16.6-6.6-22.6-2.4 4.4 7 13.4 9.2 22.6 2.4z" fill="#2AACC4"/>
+  <path d="M54.3 79.1c4.9-3.6 11.2-4 15.8-1.1-3.1 4.8-9.4 6-15.8 1.1z" fill="#2AACC4"/>
+  <!-- Taza -->
+  <path d="M95.1 88.6c8.2-.7 16.6-.6 24.8.2-.2 8.6-2.6 15.9-6.1 19.1-4.4.6-8.6.5-12.7-.1-3.5-3.6-5.6-10.7-6-19.2z" fill="#FFFFFF"/>
+  <path d="M119.6 92.1c5.6-.5 7.9 2.2 6.9 5.5-1 3.2-4.3 4.6-8.4 3.9"/>
+  <path d="M103 81.3c-1.7-2.7.9-4.8-.4-7.6" stroke-width="2.5"/>
+  <path d="M110.9 81.7c-1.6-2.6.8-4.6-.6-7.3" stroke-width="2.5"/>
+</svg>

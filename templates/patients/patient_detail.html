@@ -1,5 +1,5 @@
 {% extends "base_dashboard.html" %}
-{% load static %}
+{% load static patient_extras %}
 
 {% block title %}Expediente · SigmundFiles{% endblock %}
 
@@ -17,6 +17,7 @@
 {% block content %}
 <div class="page record">
     <nav class="breadcrumbs" aria-label="Ruta">
+        <a href="{% url 'patient_list' %}{% if patient.is_archived %}?archivados=1{% endif %}" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a {% if patient.is_archived %}archivados{% else %}pacientes{% endif %}">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
             <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
             {% if patient.is_archived %}<li><a href="{% url 'patient_list' %}?archivados=1">Archivados</a></li>{% endif %}
@@ -24,33 +25,41 @@
         </ol>
     </nav>
 
+    {# patient-header (DESIGN.md › Pacientes) #}
     <header class="patient-header">
         <div class="patient-header__identity">
             {% if patient.photo %}
-            <img src="{{ patient.photo.url }}" alt="" class="avatar avatar--lg">
+            <img src="{{ patient.photo.url }}" alt="" class="avatar avatar--lg" width="72" height="72">
             {% else %}
-            <span class="avatar avatar--lg" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
+            <span class="avatar avatar--lg avatar--tint-{{ patient.pk|avatar_tint }}" aria-hidden="true">{{ patient.first_name|make_list|first|upper }}{{ patient.last_name|make_list|first|upper }}</span>
             {% endif %}
             <div>
                 <h1 class="patient-header__name">{{ patient.first_name }} {{ patient.last_name }}</h1>
                 <p class="patient-header__meta tabular">
-                    {{ patient.age }} años · {{ patient.get_gender_display }} · Paciente desde {{ patient.created_at|date:"F Y"|lower }}
+                    {{ patient.age }} años · {{ patient.get_gender_display }} · Paciente desde {{ patient.created_at|date:"M Y"|lower }}
                 </p>
                 <span class="badge-confidential">{% include "includes/icon.html" with name="lock" %}Confidencial</span>
             </div>
         </div>
         <div class="patient-header__actions">
-            <a href="{% url 'patient_export' patient.pk %}" class="btn btn-outline">
-                {% include "includes/icon.html" with name="clipboard" %}Exportar PDF
-            </a>
             {% if not patient.is_archived %}
-            <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">
-                {% include "includes/icon.html" with name="pencil" %}Editar datos
-            </a>
             <a href="{% url 'note_create' patient.pk %}" class="btn btn-primary">
                 {% include "includes/icon.html" with name="plus" %}Nueva nota
             </a>
+            <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-outline">
+                {% include "includes/icon.html" with name="pencil" %}Editar datos
+            </a>
             {% endif %}
+            {# Más opciones: <details> nativo, funciona sin JS. #}
+            <details class="menu">
+                <summary class="icon-button icon-button--circle menu__toggle" aria-label="Más opciones">{% include "includes/icon.html" with name="more" %}</summary>
+                <ul class="menu__list">
+                    <li><a href="{% url 'patient_export' patient.pk %}" class="menu__item">{% include "includes/icon.html" with name="clipboard" %}Exportar PDF</a></li>
+                    {% if not patient.is_archived %}
+                    <li><a href="{% url 'patient_archive' patient.pk %}" class="menu__item menu__item--danger">{% include "includes/icon.html" with name="archive" %}Dar de baja</a></li>
+                    {% endif %}
+                </ul>
+            </details>
         </div>
     </header>
 
@@ -68,44 +77,42 @@
     </section>
     {% endif %}
 
-    <nav class="record-tabs" aria-label="Secciones del expediente">
-        <ul>
-            {% for key, label in tabs %}
-            <li>
-                <a href="{% if key == 'resumen' %}{% url 'patient_detail' patient.pk %}{% else %}?seccion={{ key }}{% endif %}"
-                   class="record-tabs__tab{% if key == tab %} is-active{% endif %}"
-                   {% if key == tab %}aria-current="page"{% endif %}>
-                    {{ label }}{% if key == 'notas' and note_count %} <span class="record-tabs__count tabular">{{ note_count }}</span>{% endif %}
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-    </nav>
+    <div class="record-body{% if tab == 'analisis' or tab == 'cambios' or tab == 'accesos' %} record-body--wide{% endif %}">
+        {% if tab != 'analisis' and tab != 'cambios' and tab != 'accesos' %}{% include "patients/record/summary_rail.html" %}{% endif %}
 
-    <div class="record-panel">
-        {% if tab == 'datos' %}
-            {% include "patients/record/personal.html" %}
-        {% elif tab == 'historial' %}
-            {% include "patients/record/medical.html" %}
-        {% elif tab == 'familia' %}
-            {% include "patients/record/family.html" %}
-        {% elif tab == 'notas' %}
-            {% include "patients/record/notes.html" %}
-        {% elif tab == 'analisis' %}
-            {% include "patients/record/analysis.html" %}
-        {% elif tab == 'cambios' %}
-            {% include "patients/record/changes.html" %}
-        {% elif tab == 'accesos' %}
-            {% include "patients/record/access.html" %}
-        {% else %}
-            {% include "patients/record/summary.html" %}
-        {% endif %}
+        <nav class="record-tabs" aria-label="Secciones del expediente">
+            <ul>
+                {% for key, label in tabs %}
+                <li>
+                    <a href="{% if key == 'resumen' %}{% url 'patient_detail' patient.pk %}{% else %}?seccion={{ key }}{% endif %}"
+                       class="record-tabs__tab{% if key == tab %} is-active{% endif %}"
+                       {% if key == tab %}aria-current="page"{% endif %}>
+                        {{ label }}{% if key == 'notas' and note_count %} <span class="record-tabs__count tabular">{{ note_count }}</span>{% endif %}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        <div class="record-panel">
+            {% if tab == 'datos' %}
+                {% include "patients/record/personal.html" %}
+            {% elif tab == 'historial' %}
+                {% include "patients/record/medical.html" %}
+            {% elif tab == 'familia' %}
+                {% include "patients/record/family.html" %}
+            {% elif tab == 'notas' %}
+                {% include "patients/record/notes.html" %}
+            {% elif tab == 'analisis' %}
+                {% include "patients/record/analysis.html" %}
+            {% elif tab == 'cambios' %}
+                {% include "patients/record/changes.html" %}
+            {% elif tab == 'accesos' %}
+                {% include "patients/record/access.html" %}
+            {% else %}
+                {% include "patients/record/summary.html" %}
+            {% endif %}
+        </div>
     </div>
-
-    {% if not patient.is_archived %}
-    <p class="record-footer">
-        <a href="{% url 'patient_archive' patient.pk %}" class="btn btn-text btn-text--danger">{% include "includes/icon.html" with name="archive" %}Dar de baja</a>
-    </p>
-    {% endif %}
 </div>
 {% endblock %}

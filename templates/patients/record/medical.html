@@ -14,8 +14,8 @@
     </ul>
     {% else %}
     <div class="empty-state empty-state--inline">
-        <h3 class="empty-state__title">Historial médico sin capturar</h3>
-        <p class="empty-state__text">Son 9 preguntas con respuesta Nunca, Pasado o Presente.</p>
+        <h3 class="empty-state__title">Falta el historial médico</h3>
+        <p class="empty-state__text">Son 9 preguntas que se responden con Nunca, Pasado o Presente. Toma un par de minutos.</p>
         {% if not patient.is_archived %}<a href="{% url 'patient_edit' patient.pk %}?seccion=historial" class="btn btn-outline">Capturar historial</a>{% endif %}
     </div>
     {% endif %}

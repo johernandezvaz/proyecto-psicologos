@@ -10,6 +10,7 @@
 {% block content %}
 <div class="page record">
     <nav class="breadcrumbs" aria-label="Ruta">
+        <a href="{% url 'patient_detail' patient.pk %}?seccion=cambios" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a historial de cambios">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
             <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
             <li><a href="{% url 'patient_detail' patient.pk %}">Expediente</a></li>

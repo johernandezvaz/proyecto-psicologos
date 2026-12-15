@@ -46,7 +46,6 @@
 }
 
 .auth-title {
-    font-family: var(--font-sans);
     font-size: var(--type-page-title-size);
     font-weight: var(--type-page-title-weight);
     line-height: var(--type-page-title-lh);
@@ -67,7 +66,6 @@
 
 .btn--full {
     width: 100%;
-    min-height: var(--touch-target);
     margin-top: var(--space-sm);
 }
 
@@ -78,8 +76,8 @@
 }
 
 .auth-forgot a {
-    color: var(--color-navy);
-    font-weight: 500;
+    color: var(--color-ink);
+    font-weight: 600;
 }
 
 .auth-notice {
@@ -98,8 +96,8 @@
 }
 
 .auth-switch a {
-    color: var(--color-navy);
-    font-weight: 500;
+    color: var(--color-ink);
+    font-weight: 600;
 }
 
 /* Nombre y apellidos en dos columnas incluso en el formulario angosto. */
@@ -139,15 +137,13 @@
     color: var(--color-on-primary);
 }
 
-.auth-panel__orb {
-    position: absolute;
-    top: -160px;
-    right: -160px;
-    width: 520px;
-    height: 520px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(42, 172, 196, 0.35) 0%, transparent 70%);
-    filter: blur(40px);
+/* Ilustración enmarcada en arena: la calidez viene del dibujo, no de efectos. */
+.auth-panel__art {
+    width: 200px;
+    height: 200px;
+    padding: var(--space-base);
+    border-radius: var(--rounded-lg);
+    background: var(--color-sand);
 }
 
 .auth-panel__content {
@@ -157,8 +153,8 @@
 
 .auth-panel__quote {
     margin: var(--space-xl) 0;
-    font-family: var(--font-sans);
-    font-size: var(--type-page-title-size);
+    font-size: var(--type-display-lg-size);
+    letter-spacing: var(--type-display-lg-ls);
     font-weight: 600;
     line-height: var(--type-page-title-lh);
 }
@@ -168,7 +164,7 @@
     flex-direction: column;
     gap: var(--space-md);
     list-style: none;
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--color-on-primary);
 }
 
 .auth-panel__points li {
@@ -178,11 +174,11 @@
 }
 
 .auth-panel__points .icon {
-    color: var(--color-primary-soft);
+    color: var(--color-accent);
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1023px) {
+@media (max-width: 1127px) {
     .auth-layout {
         grid-template-columns: 1fr;
     }
@@ -192,7 +188,7 @@
     }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 743px) {
     .auth-main {
         padding: var(--space-lg) var(--space-base);
     }

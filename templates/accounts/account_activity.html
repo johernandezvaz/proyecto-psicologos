@@ -11,6 +11,7 @@
 {% block content %}
 <div class="page page--profile">
     <nav class="breadcrumbs" aria-label="Ruta">
+        <a href="{% url 'profile' %}" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a perfil">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
             <li><a href="{% url 'profile' %}">Perfil</a></li>
             <li aria-current="page">Actividad de la cuenta</li>

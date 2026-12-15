@@ -13,18 +13,6 @@
     padding: var(--space-lg) var(--space-base);
 }
 
-.error-page__orb {
-    position: absolute;
-    top: -200px;
-    right: -160px;
-    width: 560px;
-    height: 560px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--color-primary-soft) 0%, transparent 70%);
-    filter: blur(60px);
-    opacity: 0.7;
-}
-
 .error-card {
     position: relative;
     width: 100%;
@@ -32,21 +20,25 @@
     padding: var(--space-xxl) var(--space-xl);
     background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
-    border-radius: var(--rounded-md);
+    border-radius: var(--rounded-lg);
+}
+
+.error-card__art {
+    width: 160px;
+    height: 160px;
+    margin-top: var(--space-xl);
 }
 
 .error-card__code {
     margin-top: var(--space-xl);
-    font-size: var(--type-badge-size);
-    font-weight: var(--type-badge-weight);
-    letter-spacing: 0;
-    text-transform: uppercase;
+    font-size: var(--type-body-sm-size);
+    font-weight: 600;
     color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
 }
 
 .error-card__title {
     margin-top: var(--space-sm);
-    font-family: var(--font-sans);
     font-size: var(--type-page-title-size);
     font-weight: var(--type-page-title-weight);
     line-height: var(--type-page-title-lh);
@@ -70,7 +62,7 @@
     margin-top: var(--space-xl);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 743px) {
     .error-card {
         padding: var(--space-xl) var(--space-lg);
     }

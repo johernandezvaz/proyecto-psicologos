@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none" stroke="#1A3560" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <title>Una libreta abierta con un lápiz y una taza</title>
+  <!-- Notas vacío: libreta en blanco lista para la primera sesión. -->
+  <ellipse cx="80" cy="122" rx="64" ry="10" fill="#F6EEDC" stroke="none"/>
+  <!-- Libreta abierta -->
+  <path d="M18.8 58.4c14.6-4.2 30.2-3.8 46.2 2.6l1.6 57.2c-15.6-5.4-31.2-5.8-46.6-1.8z" fill="#FFFFFF"/>
+  <path d="M65 61c15.4-6.6 31.4-7.2 47.2-2.8l-1 58.2c-15.2-4.4-30-4-44.6 1.8z" fill="#FFFFFF"/>
+  <path d="M28.6 72.4c8.8-1.6 17.6-1.2 26.6 1.4" stroke-width="2.5"/>
+  <path d="M28.4 84.6c8.6-1.4 17.2-1 25.8 1.2" stroke-width="2.5"/>
+  <path d="M75.6 74.2c8.4-2.6 17-3 25.6-1.4" stroke-width="2.5"/>
+  <!-- Lápiz -->
+  <path d="M84.6 104.2l27.8-27.4 6.8 6.6-27.6 27.6-9.2 2.6z" fill="#E9A07A"/>
+  <path d="M107.6 81.6l6.8 6.6"/>
+  <!-- Taza -->
+  <path d="M122.4 92.4c7.2-.6 14.4-.5 21.6.3-.2 9.4-2.2 17.4-5.4 21.2-3.8.6-7.6.6-11.2 0-3.2-3.8-4.8-11.8-5-21.5z" fill="#2AACC4"/>
+  <path d="M143.6 96.6c4.8-.3 6.8 2.2 6 5.2-.8 2.8-3.6 4-7.2 3.4"/>
+  <path d="M129.6 85c-1.4-2.4.8-4.2-.4-6.6" stroke-width="2.5"/>
+  <path d="M136.4 85.4c-1.4-2.3.7-4-.5-6.4" stroke-width="2.5"/>
+</svg>

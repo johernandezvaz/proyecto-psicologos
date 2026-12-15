@@ -30,7 +30,7 @@
     <div class="auth-layout">
         <main class="auth-main" id="contenido">
             <div class="auth-main__inner">
-                <a href="{% url 'landing' %}" class="auth-back">{% include "includes/icon.html" with name="chevron-left" %}Volver al inicio</a>
+                <a href="{% url 'landing' %}" class="auth-back">{% include "includes/icon.html" with name="arrow-left" %}Volver al inicio</a>
                 <div class="auth-brand">
                     {% url 'landing' as landing_url %}{% include "includes/brand.html" with href=landing_url %}
                 </div>
@@ -41,9 +41,8 @@
 
         {# Panel de marca: navy con el logo claro. Solo en pantallas anchas. #}
         <aside class="auth-panel" aria-hidden="true">
-            <div class="auth-panel__orb"></div>
             <div class="auth-panel__content">
-                {% include "includes/brand.html" with on_dark=True %}
+                <img src="{% static 'img/illustrations/welcome.svg' %}" alt="" class="auth-panel__art" width="200" height="200">
                 <p class="auth-panel__quote">El expediente de tus pacientes, en orden y a salvo.</p>
                 <ul class="auth-panel__points">
                     <li>{% include "includes/icon.html" with name="lock" %}Solo tú ves a tus pacientes</li>

@@ -1,63 +1,106 @@
-/* Lista de pacientes: búsqueda y paginación. Las tarjetas están en components/patient-card.css. */
+/*
+ * Lista de pacientes: search-pill (firma visual) y chips de filtro.
+ * Las tarjetas están en components/patient-card.css.
+ */
 
-.search-form {
-    position: relative;
+/* search-pill: hasta 720px, 56px de alto, píldora blanca con hairline y la sombra del sistema. */
+.search-pill {
     display: flex;
     align-items: center;
-    gap: var(--space-base);
-    max-width: var(--layout-form-max);
-    margin-bottom: var(--space-lg);
+    gap: var(--space-sm);
+    max-width: var(--layout-search-max);
+    height: 56px;
+    margin-bottom: var(--space-base);
+    padding: 0 var(--space-sm) 0 var(--space-lg);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-full);
+    box-shadow: var(--shadow);
+    transition: background-color 0.15s ease;
 }
 
-.search-form__icon {
-    position: absolute;
-    left: 14px;
+.search-pill:focus-within {
+    border-color: var(--color-ink);
+}
+
+.search-pill__icon {
     color: var(--color-muted);
-    pointer-events: none;
 }
 
-.search-form__input {
+.search-pill__input {
     flex: 1;
     min-width: 0;
-    height: var(--touch-target);
-    padding: 0 var(--space-base) 0 44px;
-    background: var(--color-canvas);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--rounded-full);
+    height: 100%;
+    border: none;
+    background: transparent;
     color: var(--color-ink);
+    font-size: var(--type-body-md-size);
 }
 
-.search-form__input::placeholder {
+.search-pill__input::placeholder {
     color: var(--color-muted-soft);
 }
 
-.search-form__input:focus {
+.search-pill__input:focus,
+.search-pill__input:focus-visible {
     outline: none;
-    border-color: var(--color-navy);
-    box-shadow: 0 0 0 1px var(--color-navy);
 }
 
-.pagination {
-    display: flex;
+/* Quita la "x" nativa: "Limpiar" ya cumple esa función. */
+.search-pill__input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.search-pill__clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-sm);
+    color: var(--color-ink);
+    font-size: var(--type-body-sm-size);
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+/* El "orbe" de búsqueda: círculo de 40px en turquesa profundo con lupa blanca. */
+.search-pill__submit {
+    position: relative;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-base);
-    margin-top: var(--space-xl);
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: var(--rounded-full);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    cursor: pointer;
 }
 
-.pagination__status {
-    font-size: var(--type-body-sm-size);
-    color: var(--color-muted);
+.search-pill__submit::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+}
+
+.search-pill__submit:hover {
+    background: var(--color-primary-active);
+}
+
+.search-pill__submit .icon {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.25;
 }
 
 .list-filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-md) var(--space-base);
-    margin: calc(-1 * var(--space-md)) 0 var(--space-lg);
+    margin-bottom: var(--space-lg);
 }
 
-.patient-card__archived {
-    color: var(--color-warning);
+@media (max-width: 743px) {
+    .search-pill {
+        max-width: none;
+        padding-left: var(--space-base);
+    }
 }

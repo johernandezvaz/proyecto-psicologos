@@ -15,6 +15,7 @@
 {% block content %}
 <div class="page page--note">
     <nav class="breadcrumbs" aria-label="Ruta">
+        <a href="{% url 'patient_detail' patient.pk %}?seccion=notas" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a notas">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
             <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
             <li><a href="{% url 'patient_detail' patient.pk %}">Expediente</a></li>
@@ -51,8 +52,8 @@
         <div class="draft-banner" data-draft-banner hidden role="status">
             <p>{% include "includes/icon.html" with name="info" %}<span>Hay un borrador sin guardar (<strong data-draft-time></strong>).</span></p>
             <div class="draft-banner__actions">
-                <button type="button" class="btn btn-outline" data-draft-discard>Descartar</button>
-                <button type="button" class="btn btn-primary" data-draft-restore>Recuperar borrador</button>
+                <button type="button" class="btn btn-text btn--sm" data-draft-discard>Descartar</button>
+                <button type="button" class="btn btn-outline btn--sm" data-draft-restore>Recuperar borrador</button>
             </div>
         </div>
 

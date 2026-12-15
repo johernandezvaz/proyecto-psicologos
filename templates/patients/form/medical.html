@@ -1,6 +1,6 @@
 <section class="card form-card" aria-labelledby="medical-form-title">
     <h2 class="section-title" id="medical-form-title">Historial médico</h2>
-    <p class="form-card__intro">Marca cada antecedente. Puedes dejar preguntas sin responder y completarlas después.</p>
+    <p class="form-card__intro">Marca cada antecedente. Si alguna pregunta queda sin responder, la completas después.</p>
 
     <div class="scale-legend" aria-hidden="true">
         <span class="scale-badge scale-badge--N">Nunca</span>
@@ -15,7 +15,7 @@
         <div class="segmented">
             {% for radio in field %}
             <label class="segment segment--{{ radio.data.value }}" for="{{ radio.id_for_label }}">
-                {{ radio.tag }}<span>{{ radio.choice_label }}</span>
+                {{ radio.tag }}{% if radio.data.value == "P" %}{% include "includes/icon.html" with name="clock" %}{% elif radio.data.value == "A" %}<span class="scale-badge__dot" aria-hidden="true"></span>{% endif %}<span>{{ radio.choice_label }}</span>
             </label>
             {% endfor %}
         </div>

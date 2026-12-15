@@ -22,13 +22,10 @@
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
     <div class="layout has-sidebar">
-        <!-- Barra superior: solo en móvil -->
+        {# Barra superior: solo en móvil (el menú vive en la barra inferior). #}
+        {% url 'dashboard' as dashboard_url %}
         <header class="app-topbar">
-            {% url 'dashboard' as dashboard_url %}{% include "includes/brand.html" with href=dashboard_url size="sm" %}
-            <button type="button" class="icon-button" id="navToggle"
-                    aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú">
-                {% include "includes/icon.html" with name="menu" %}
-            </button>
+            {% include "includes/brand.html" with href=dashboard_url size="sm" %}
         </header>
         <div class="sidebar-scrim" id="sidebarScrim" hidden></div>
 
@@ -65,7 +62,7 @@
 
             <div class="sidebar-footer">
                 <div class="user-info">
-                    <span class="avatar avatar--sm" aria-hidden="true">{{ user.first_name|make_list|first|upper }}{{ user.last_name|make_list|first|upper }}</span>
+                    <span class="avatar avatar--sm avatar--tint-2" aria-hidden="true">{{ user.first_name|make_list|first|upper }}{{ user.last_name|make_list|first|upper }}</span>
                     <div class="user-details">
                         <p class="user-name">{{ user.first_name }} {{ user.last_name }}</p>
                         <p class="user-meta">Céd. {{ user.professional_license }}</p>
@@ -79,6 +76,26 @@
                 </form>
             </div>
         </aside>
+
+        {# Barra inferior fija en móvil (DESIGN.md › sidebar): 4 destinos con icono y etiqueta. #}
+        <nav class="bottom-nav" aria-label="Navegación principal (móvil)">
+            <a href="{{ dashboard_url }}" class="bottom-nav__item{% if nav_section == 'home' %} is-active{% endif %}"
+               {% if nav_section == 'home' %}aria-current="page"{% endif %}>
+                {% include "includes/icon.html" with name="home" %}<span>Inicio</span>
+            </a>
+            <a href="{% url 'patient_list' %}" class="bottom-nav__item{% if nav_section == 'patients' %} is-active{% endif %}"
+               {% if nav_section == 'patients' %}aria-current="page"{% endif %}>
+                {% include "includes/icon.html" with name="users" %}<span>Pacientes</span>
+            </a>
+            <a href="{% url 'profile' %}" class="bottom-nav__item{% if nav_section == 'profile' %} is-active{% endif %}"
+               {% if nav_section == 'profile' %}aria-current="page"{% endif %}>
+                {% include "includes/icon.html" with name="user" %}<span>Perfil</span>
+            </a>
+            <button type="button" class="bottom-nav__item" id="navToggle"
+                    aria-controls="sidebar" aria-expanded="false">
+                {% include "includes/icon.html" with name="more" %}<span>Más</span>
+            </button>
+        </nav>
 
         <main class="main-content" id="contenido" tabindex="-1">
             {% include "includes/messages.html" %}

@@ -11,6 +11,7 @@
 {% block content %}
 <div class="page page--note">
     <nav class="breadcrumbs" aria-label="Ruta">
+        <a href="{{ back_url }}" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a notas">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
             <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
             <li><a href="{% url 'patient_detail' patient.pk %}">Expediente</a></li>
@@ -38,19 +39,17 @@
     </header>
 
     {% if patient.is_archived %}
-    <p class="note-readonly-banner card">{% include "includes/icon.html" with name="archive" %}<span>El paciente está dado de baja: la nota es de solo lectura.</span></p>
+    <p class="note-readonly-banner">{% include "includes/icon.html" with name="archive" %}<span>El paciente está dado de baja: la nota es de solo lectura.</span></p>
     {% elif note.is_archived %}
-    <p class="note-readonly-banner card">{% include "includes/icon.html" with name="archive" %}<span>Nota archivada el {{ note.archived_at|date:"j \d\e F \d\e Y"|lower }}. Restáurala para editarla.</span></p>
+    <p class="note-readonly-banner">{% include "includes/icon.html" with name="archive" %}<span>Nota archivada el {{ note.archived_at|date:"j \d\e F \d\e Y"|lower }}. Restáurala para editarla.</span></p>
     {% endif %}
 
-    <article class="note-reader card" aria-labelledby="note-date">
+    <article class="note-reader" aria-labelledby="note-date">
         <div class="note-reader__head">
             <h2 class="note-reader__date tabular" id="note-date">{{ note.session_date|date:"l j \d\e F Y"|lower|capfirst }}</h2>
-            <span class="note-item__flags">
-                {% if note.duration_minutes %}<span class="badge-pill tabular">{{ note.duration_minutes }} min</span>{% endif %}
-                {% if note.was_edited %}<span class="badge-pill">Editada</span>{% endif %}
-                {% if note.is_archived %}<span class="badge-pill">Archivada</span>{% endif %}
-            </span>
+            {% if note.duration_minutes %}<span class="note-reader__duration tabular">{{ note.duration_minutes }} min</span>{% endif %}
+            {% if note.was_edited %}<span class="badge">Editada</span>{% endif %}
+            {% if note.is_archived %}<span class="badge badge--warning">{% include "includes/icon.html" with name="archive" %}Archivada</span>{% endif %}
         </div>
         <p class="note-header__meta">
             Escrita el {{ note.created_at|date:"j M Y · H:i"|lower }}{% if note.was_edited %} · editada el {{ note.updated_at|date:"j M Y · H:i"|lower }}{% endif %}
@@ -64,6 +63,6 @@
         {% endif %}
     </article>
 
-    <p><a href="{{ back_url }}" class="btn btn-text">{% include "includes/icon.html" with name="chevron-left" %}Volver a las notas</a></p>
+    <p class="note-reader__back"><a href="{{ back_url }}" class="btn btn-text">Volver a las notas</a></p>
 </div>
 {% endblock %}

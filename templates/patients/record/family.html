@@ -63,8 +63,8 @@
 </div>
 {% else %}
 <section class="card empty-state empty-state--inline">
-    <h2 class="empty-state__title">Sin familiares registrados</h2>
-    <p class="empty-state__text">Registra padres o tutores, hermanos y quienes viven en el hogar.</p>
+    <h2 class="empty-state__title">Aún no hay familiares</h2>
+    <p class="empty-state__text">Agrega a padres o tutores, hermanos y a quienes viven en el hogar, uno por uno.</p>
     {% if not patient.is_archived %}<a href="{% url 'patient_edit' patient.pk %}?seccion=familia" class="btn btn-outline">Agregar familiares</a>{% endif %}
 </section>
 {% endif %}

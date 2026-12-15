@@ -95,3 +95,7 @@
 .flash-stack:not(:has(.flash)) {
     display: none;
 }
+
+/* Aviso informativo o de éxito dentro de la página (no flotante), p. ej. en el inicio de sesión. */
+.flash--info:not(.flash--toast)    { background: var(--color-info-bg);    color: var(--color-info); margin-bottom: var(--space-lg); }
+.flash--success:not(.flash--toast) { background: var(--color-success-bg); color: var(--color-success); margin-bottom: var(--space-lg); }

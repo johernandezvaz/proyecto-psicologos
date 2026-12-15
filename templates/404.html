@@ -1,5 +1,7 @@
 {% extends "base_error.html" %}
+{% load static %}
 {% block title %}Página no encontrada{% endblock %}
+{% block illustration %}<img src="{% static 'img/illustrations/not-found.svg' %}" alt="" class="error-card__art" width="160" height="160">{% endblock %}
 {% block code %}Error 404{% endblock %}
 {% block heading %}No encontramos esta página{% endblock %}
 {% block text %}

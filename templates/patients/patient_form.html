@@ -15,6 +15,7 @@
 {% block content %}
 <div class="page page--form">
     <nav class="breadcrumbs" aria-label="Ruta">
+        <a href="{% if mode == 'create' %}{% url 'patient_list' %}{% else %}{% url 'patient_detail' patient.pk %}{% endif %}" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a {% if mode == 'create' %}pacientes{% else %}expediente{% endif %}">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
             <li><a href="{% url 'patient_list' %}">Pacientes</a></li>
             {% if mode == 'create' %}

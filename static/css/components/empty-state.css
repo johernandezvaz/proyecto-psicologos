@@ -1,4 +1,4 @@
-/* empty-state (DESIGN.md › Feedback) */
+/* empty-state (DESIGN.md › Feedback): ilustración de 160px, título de sección, una frase y un CTA. */
 .empty-state {
     display: flex;
     flex-direction: column;
@@ -14,10 +14,9 @@
 }
 
 .empty-state__title {
-    font-family: var(--font-sans);
-    font-size: var(--type-page-title-size);
-    font-weight: 600;
-    line-height: var(--type-page-title-lh);
+    font-size: var(--type-section-size);
+    font-weight: var(--type-section-weight);
+    line-height: var(--type-section-lh);
     color: var(--color-ink);
 }
 
@@ -25,4 +24,9 @@
     max-width: 44ch;
     margin: var(--space-sm) 0 var(--space-lg);
     color: var(--color-body);
+}
+
+/* Dentro de una tarjeta del expediente. */
+.empty-state--inline {
+    padding: var(--space-xl) var(--space-lg);
 }

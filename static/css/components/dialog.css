@@ -4,10 +4,10 @@
     max-width: 480px;
     padding: var(--space-xl);
     border: none;
-    border-radius: var(--rounded-md);
+    border-radius: var(--rounded-lg);
     background: var(--color-canvas);
     color: var(--color-body);
-    box-shadow: 0 24px 48px rgba(26, 53, 96, 0.18);
+    box-shadow: var(--shadow);
 }
 
 /* El reset global quita el margin:auto con que el navegador centra los <dialog>. */
@@ -17,24 +17,25 @@ dialog.confirm-dialog {
 }
 
 .confirm-dialog::backdrop {
-    background: rgba(17, 24, 39, 0.45);
+    background: var(--scrim);
 }
 
 .confirm-dialog p + p {
     margin-top: var(--space-md);
 }
 
+/* Variante de página completa (sin JS): misma tarjeta, sin flotar. */
 .confirm-dialog--page {
     margin: var(--space-xl) 0;
+    border: 1px solid var(--color-hairline);
     box-shadow: none;
 }
 
 .confirm-dialog__title {
     margin-bottom: var(--space-md);
-    font-family: var(--font-sans);
-    font-size: var(--type-patient-name-size);
-    font-weight: 600;
-    line-height: var(--type-patient-name-lh);
+    font-size: var(--type-section-size);
+    font-weight: var(--type-section-weight);
+    line-height: var(--type-section-lh);
     color: var(--color-ink);
 }
 
@@ -52,12 +53,17 @@ dialog.confirm-dialog {
     color: var(--color-ink);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 743px) {
+    .confirm-dialog {
+        padding: var(--space-lg);
+    }
+
     .confirm-dialog__actions {
         flex-direction: column-reverse;
     }
 
-    .confirm-dialog__actions .btn {
+    .confirm-dialog__actions .btn,
+    .confirm-dialog__actions form {
         width: 100%;
     }
 }

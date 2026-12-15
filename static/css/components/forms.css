@@ -1,17 +1,17 @@
-/* Formularios (DESIGN.md › Forms): text-input, field, field-error, checkbox, resumen de errores. */
+/* Formularios (DESIGN.md › Formularios): text-input, field, field-error, checkbox, resumen de errores. */
 
 /* ---------- Campo ---------- */
 .field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-sm);
     min-width: 0;
 }
 
 .field__label,
 .form-label {
     font-size: var(--type-caption-size);
-    font-weight: var(--type-caption-weight);
+    font-weight: 600;
     line-height: var(--type-caption-lh);
     color: var(--color-ink);
 }
@@ -47,11 +47,11 @@
     margin-top: 2px;
 }
 
-/* ---------- text-input ---------- */
+/* ---------- text-input: 52px, borde 1px border-strong, radio 8px ---------- */
 .form-input {
     width: 100%;
-    min-height: var(--touch-target);
-    padding: 10px 16px;
+    min-height: var(--input-height);
+    padding: 14px var(--space-md);
     background: var(--color-canvas);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--rounded-sm);
@@ -62,7 +62,7 @@
 }
 
 textarea.form-input {
-    min-height: 88px;
+    min-height: 104px;
     resize: vertical;
 }
 
@@ -71,7 +71,22 @@ select.form-input {
     padding-right: 40px;
     background-image: url("../../img/icons/chevron-down.svg");
     background-repeat: no-repeat;
-    background-position: right 12px center;
+    background-position: right 14px center;
+}
+
+/* El input de fecha nativo es la base del date-picker: funciona sin JS y envía el mismo formato. */
+input[type="date"].form-input {
+    font-variant-numeric: tabular-nums;
+}
+
+input[type="date"].form-input::-webkit-calendar-picker-indicator {
+    padding: var(--space-xs);
+    border-radius: var(--rounded-full);
+    cursor: pointer;
+}
+
+input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
+    background-color: var(--color-surface-strong);
 }
 
 .form-input::placeholder {
@@ -79,14 +94,21 @@ select.form-input {
 }
 
 .form-input:hover {
-    border-color: var(--color-muted-soft);
+    border-color: var(--color-ink);
 }
 
-/* En foco: borde de 2px primario (1px de borde + 1px de sombra para no mover el layout). */
-.form-input:focus {
+/* En foco: borde de 2px en tinta (1px de borde + 1px de sombra, sin mover el layout), sin halo de color. */
+.form-input:focus,
+.form-input:focus-visible {
     outline: none;
-    border-color: var(--color-navy);
-    box-shadow: 0 0 0 1px var(--color-navy);
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 1px var(--color-ink);
+}
+
+.form-input:disabled {
+    background: var(--color-surface-soft);
+    border-color: var(--color-hairline);
+    color: var(--color-muted-soft);
 }
 
 .field--error .form-input,
@@ -108,18 +130,18 @@ select.form-input {
 .checkbox input {
     width: 20px;
     height: 20px;
-    accent-color: var(--color-navy);
+    accent-color: var(--color-ink);
     flex-shrink: 0;
 }
 
-/* ---------- Rejilla de campos: 1 columna, 2 a partir de 768px ---------- */
+/* ---------- Rejilla de campos: 1 columna, 2 a partir de 744px ---------- */
 .field-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-lg);
+    gap: var(--space-lg) var(--space-base);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 744px) {
     .field-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -130,18 +152,19 @@ select.form-input {
     }
 }
 
-/* ---------- Resumen de errores ---------- */
+/* ---------- Resumen de errores (banner persistente) ---------- */
 .error-summary {
     margin-bottom: var(--space-lg);
     padding: var(--space-base) var(--space-lg);
     background: var(--color-error-bg);
+    border: 1px solid var(--color-error);
     border-radius: var(--rounded-md);
     color: var(--color-error);
 }
 
 .error-summary:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-error);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
 }
 
 .error-summary__title {
@@ -171,7 +194,7 @@ select.form-input {
     margin-top: var(--space-xl);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 743px) {
     .form-actions {
         flex-direction: column-reverse;
     }

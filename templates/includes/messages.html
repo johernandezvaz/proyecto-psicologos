@@ -1,24 +1,28 @@
 {% comment %}
-flash-banner (DESIGN.md › Feedback). Éxito e info: role="status" y se cierran solos a los 6 s.
-Advertencias y errores: role="alert" y no se cierran solos. Nunca datos clínicos en el texto.
+Feedback (DESIGN.md › Feedback). Nunca datos clínicos en el texto.
+  Advertencias y errores: banner persistente arriba del contenido, role="alert", no se cierran solos.
+  Éxito e info: toast abajo al centro, role="status", se cierran solos a los 6 s (app-shell.js).
 {% endcomment %}{% if messages %}
 <div class="flash-stack">
-    {% for message in messages %}
-    {% if message.level_tag == 'error' or message.level_tag == 'warning' %}
+    {% for message in messages %}{% if message.level_tag == 'error' or message.level_tag == 'warning' %}
     <div class="flash flash--{{ message.level_tag }}" role="alert">
         {% include "includes/icon.html" with name="alert" %}
-    {% elif message.level_tag == 'success' %}
-    <div class="flash flash--success" role="status" data-autodismiss>
-        {% include "includes/icon.html" with name="check" %}
-    {% else %}
-    <div class="flash flash--info" role="status" data-autodismiss>
-        {% include "includes/icon.html" with name="info" %}
-    {% endif %}
         <p class="flash__text">{{ message }}</p>
         <button type="button" class="icon-button flash__close" aria-label="Cerrar aviso" data-dismiss>
             {% include "includes/icon.html" with name="x" %}
         </button>
     </div>
-    {% endfor %}
+    {% endif %}{% endfor %}
+</div>
+<div class="toast-stack">
+    {% for message in messages %}{% if message.level_tag != 'error' and message.level_tag != 'warning' %}
+    <div class="flash flash--toast flash--{% if message.level_tag == 'success' %}success{% else %}info{% endif %}" role="status" data-autodismiss>
+        {% if message.level_tag == 'success' %}{% include "includes/icon.html" with name="check" %}{% else %}{% include "includes/icon.html" with name="info" %}{% endif %}
+        <p class="flash__text">{{ message }}</p>
+        <button type="button" class="icon-button flash__close" aria-label="Cerrar aviso" data-dismiss>
+            {% include "includes/icon.html" with name="x" %}
+        </button>
+    </div>
+    {% endif %}{% endfor %}
 </div>
 {% endif %}

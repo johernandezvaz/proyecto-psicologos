@@ -1,4 +1,11 @@
-/* flash-banner (DESIGN.md › Feedback) */
+/*
+ * Feedback (DESIGN.md › Feedback).
+ *   Éxito e info → toast: abajo al centro, tinta con texto blanco; se cierra a los 6 s.
+ *   Advertencia y error → banner persistente arriba del contenido, con colores semánticos.
+ * Siempre con icono y texto: el estado nunca se comunica solo con color.
+ */
+
+/* ---------- Banners (arriba del contenido) ---------- */
 .flash-stack {
     display: flex;
     flex-direction: column;
@@ -11,10 +18,12 @@
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-base);
+    padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-base);
+    border: 1px solid currentColor;
     border-radius: var(--rounded-md);
     font-size: var(--type-body-sm-size);
-    transition: opacity 0.3s ease;
+    line-height: var(--type-body-sm-lh);
+    transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .flash.is-leaving {
@@ -23,13 +32,66 @@
 
 .flash__text {
     flex: 1;
+    padding: var(--space-sm) 0;
 }
 
 .flash__close {
     color: inherit;
 }
 
-.flash--success { background: var(--color-success-bg); color: var(--color-success); }
 .flash--warning { background: var(--color-warning-bg); color: var(--color-warning); }
 .flash--error   { background: var(--color-error-bg);   color: var(--color-error); }
-.flash--info    { background: var(--color-info-bg);    color: var(--color-info); }
+
+/* ---------- Toasts (abajo al centro) ---------- */
+.toast-stack {
+    position: fixed;
+    left: 50%;
+    bottom: var(--space-lg);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    width: min(560px, calc(100% - 2 * var(--space-base)));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.flash--toast {
+    width: 100%;
+    pointer-events: auto;
+    border: none;
+    border-radius: var(--rounded-sm);
+    background: var(--color-ink);
+    color: var(--color-on-primary);
+    box-shadow: var(--shadow);
+    animation: toast-in 0.2s ease-out;
+}
+
+.flash--toast.is-leaving {
+    transform: translateY(8px);
+}
+
+.flash--toast .flash__close:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.flash--toast .flash__close:focus-visible {
+    outline-color: var(--color-on-primary);
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+/* En móvil el toast queda por encima de la barra de navegación inferior. */
+@media (max-width: 743px) {
+    .app .toast-stack {
+        bottom: calc(var(--layout-bottom-nav) + var(--space-md));
+    }
+}
+
+/* Sin banners, la pila no ocupa espacio. */
+.flash-stack:not(:has(.flash)) {
+    display: none;
+}

@@ -1,13 +1,20 @@
-/* Botones (DESIGN.md › Buttons). Un solo .btn-primary por pantalla. */
+/*
+ * Botones (DESIGN.md › Botones). 48px de alto, radio de 8px.
+ * Un solo .btn-primary (turquesa profundo) por pantalla.
+ *   .btn-primary   CTA principal
+ *   .btn-outline   button-secondary: blanco con borde en tinta
+ *   .btn-text      button-text: tinta 600 subrayado
+ *   .btn-danger    secundario en rojo; siempre abre confirmación
+ */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
-    min-height: 40px;
-    padding: 10px 20px;
+    min-height: var(--control-height);
+    padding: 13px var(--space-lg);
     border: 1px solid transparent;
-    border-radius: var(--rounded-full);
+    border-radius: var(--rounded-sm);
     font-family: var(--font-sans);
     font-size: var(--type-button-size);
     font-weight: var(--type-button-weight);
@@ -24,51 +31,75 @@
     height: 18px;
 }
 
-.btn:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-}
-
 .btn:disabled,
 .btn[aria-disabled="true"] {
-    opacity: 0.55;
     cursor: not-allowed;
 }
 
+/* ---------- Primario ---------- */
 .btn-primary {
-    background: var(--color-navy);
+    background: var(--color-primary);
     color: var(--color-on-primary);
 }
 
 .btn-primary:hover,
 .btn-primary:active {
-    background: var(--color-navy);
+    background: var(--color-primary-active);
 }
 
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+    background: var(--color-primary-disabled);
+    color: var(--color-on-primary);
+}
+
+/* ---------- Secundario ---------- */
 .btn-outline {
-    background: transparent;
-    border-color: var(--color-border-strong);
+    background: var(--color-canvas);
+    border-color: var(--color-ink);
     color: var(--color-ink);
 }
 
 .btn-outline:hover {
-    background: var(--color-canvas);
-    border-color: var(--color-ink);
+    background: var(--color-surface-soft);
 }
 
+.btn-outline:active {
+    background: var(--color-surface-strong);
+}
+
+.btn-outline:disabled,
+.btn-outline[aria-disabled="true"] {
+    border-color: var(--color-hairline);
+    color: var(--color-muted-soft);
+    background: var(--color-canvas);
+}
+
+/* ---------- Texto ---------- */
 .btn-text {
-    min-height: auto;
+    min-height: var(--touch-target);
     padding: 0;
+    border: none;
     background: none;
-    color: var(--color-navy);
+    color: var(--color-ink);
+    font-size: var(--type-body-md-size);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
 }
 
 .btn-text:hover {
-    text-decoration: underline;
+    text-decoration-thickness: 2px;
 }
 
+/* Acción destructiva discreta (p. ej. "Dar de baja" al pie del expediente). */
+.btn-text--danger {
+    color: var(--color-error);
+}
+
+/* ---------- Peligro ---------- */
 .btn-danger {
-    background: transparent;
+    background: var(--color-canvas);
     border-color: var(--color-error);
     color: var(--color-error);
 }
@@ -77,13 +108,34 @@
     background: var(--color-error-bg);
 }
 
-@media (max-width: 639px) {
+/* Variante compacta para barras de herramientas densas (40px). */
+.btn--sm {
+    min-height: 40px;
+    padding: 9px var(--space-base);
+    font-size: 15px;
+}
+
+/* ---------- Cargando: spinner + texto, deshabilitado para evitar doble envío ---------- */
+.btn.is-loading {
+    pointer-events: none;
+}
+
+.btn.is-loading::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--rounded-full);
+    animation: btn-spin 0.8s linear infinite;
+}
+
+@keyframes btn-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 743px) {
     .btn-primary.btn--block-mobile {
         width: 100%;
     }
-}
-
-/* Acción destructiva discreta (p. ej. "Dar de baja" al pie del expediente). */
-.btn-text--danger {
-    color: var(--color-error);
 }

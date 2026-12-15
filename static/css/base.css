@@ -1,21 +1,7 @@
 /*
  * Base de SigmundFiles. Depende de tokens.css (cargado antes en head_brand.html).
- * Fuente de verdad del diseño: design/DESIGN.md.
+ * Fuente de verdad del diseño: design/DESIGN.md (v2).
  */
-
-/* ---------- Compatibilidad: variables antiguas mapeadas a tokens ----------
- * Las pantallas aún no rediseñadas usan estos nombres. Así heredan la paleta
- * nueva sin tocarlas una por una. No los uses en CSS nuevo: usa los tokens. */
-:root {
-    --primary-blue: var(--color-navy);
-    --primary-dark: var(--color-navy);
-    --white: var(--color-canvas);
-    --text-dark: var(--color-ink);
-    --text-light: var(--color-muted);
-    --error: var(--color-error);
-    --gradient: var(--color-navy);
-    --sidebar-width: var(--layout-sidebar-width);
-}
 
 /* ---------- Reset ---------- */
 *,
@@ -35,7 +21,6 @@ body {
     font-size: var(--type-body-md-size);
     font-weight: var(--type-body-md-weight);
     line-height: var(--type-body-md-lh);
-    letter-spacing: 0;
     color: var(--color-body);
     background-color: var(--color-canvas);
     min-height: 100vh;
@@ -64,15 +49,22 @@ ol[class] {
 
 a {
     color: var(--color-navy);
+    text-underline-offset: 2px;
 }
 
 h1, h2, h3, h4 {
     color: var(--color-ink);
+    font-weight: 600;
 }
 
+strong {
+    font-weight: 600;
+}
+
+/* Focus visible (DESIGN.md › Botones): anillo de 2px en tinta con 2px de separación. */
 :focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
 }
 
 /* ---------- Utilidades ---------- */
@@ -96,9 +88,10 @@ h1, h2, h3, h4 {
     top: -100px;
     z-index: 100;
     padding: var(--space-sm) var(--space-base);
-    background: var(--color-navy);
+    background: var(--color-ink);
     color: var(--color-on-primary);
-    border-radius: var(--rounded-full);
+    border-radius: var(--rounded-sm);
+    font-weight: 600;
     text-decoration: none;
 }
 
@@ -122,7 +115,6 @@ h1, h2, h3, h4 {
 
 /* ---------- Tipografía de la app ---------- */
 .page-title {
-    font-family: var(--font-sans);
     font-size: var(--type-page-title-size);
     font-weight: var(--type-page-title-weight);
     line-height: var(--type-page-title-lh);
@@ -144,6 +136,16 @@ h1, h2, h3, h4 {
     color: var(--color-ink);
 }
 
+/* Cifra grande (DESIGN.md › typography.stat): solo el dato más importante de cada pantalla. */
+.stat-figure {
+    font-size: var(--type-stat-size);
+    font-weight: var(--type-stat-weight);
+    line-height: var(--type-stat-lh);
+    letter-spacing: var(--type-stat-ls);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Layout ---------- */
 .layout {
     min-height: 100vh;
@@ -154,7 +156,7 @@ h1, h2, h3, h4 {
     flex: 1;
     min-width: 0;
     margin-left: var(--layout-sidebar-width);
-    padding: var(--space-xl);
+    padding: var(--space-xl) var(--space-lg) var(--space-xxl);
     min-height: 100vh;
 }
 
@@ -168,15 +170,17 @@ h1, h2, h3, h4 {
     margin: 0 auto;
 }
 
+/* "Encabezado abierto, contenido denso": aire arriba de cada página. */
 .page-header {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-base);
-    margin-bottom: var(--space-xl);
+    margin: var(--space-base) 0 var(--space-xl);
 }
 
+/* Tarjeta en reposo: plana con hairline. La sombra solo al hover o si flota. */
 .card {
     background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
@@ -197,7 +201,6 @@ h1, h2, h3, h4 {
     color: var(--color-ink);
     font-size: var(--type-body-sm-size);
     font-weight: 600;
-    letter-spacing: 0.02em;
     object-fit: cover;
 }
 
@@ -207,7 +210,32 @@ h1, h2, h3, h4 {
     font-size: 12px;
 }
 
-/* ---------- Botón de icono ---------- */
+.avatar--md {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+}
+
+.avatar--lg {
+    width: 72px;
+    height: 72px;
+    font-size: 22px;
+}
+
+.avatar--xl {
+    width: 96px;
+    height: 96px;
+    font-size: 28px;
+}
+
+/* Tinte estable por hash del id del paciente (templatetag avatar_tint), nunca por su nombre. */
+.avatar--tint-1 { background: var(--avatar-1-bg); color: var(--avatar-1-ink); }
+.avatar--tint-2 { background: var(--avatar-2-bg); color: var(--avatar-2-ink); }
+.avatar--tint-3 { background: var(--avatar-3-bg); color: var(--avatar-3-ink); }
+.avatar--tint-4 { background: var(--avatar-4-bg); color: var(--avatar-4-ink); }
+.avatar--tint-5 { background: var(--avatar-5-bg); color: var(--avatar-5-ink); }
+
+/* ---------- Botones de icono ---------- */
 .icon-button {
     display: inline-flex;
     align-items: center;
@@ -219,24 +247,182 @@ h1, h2, h3, h4 {
     background: transparent;
     color: var(--color-ink);
     cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
 .icon-button:hover {
     background: var(--color-surface-strong);
 }
 
+/* icon-button-circle (DESIGN.md): 36px visibles en surface-strong; el área táctil sigue siendo de 44px. */
+.icon-button--circle {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    background: var(--color-surface-strong);
+    color: var(--color-ink);
+    text-decoration: none;
+}
+
+.icon-button--circle::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+}
+
+.icon-button--circle:hover {
+    background: var(--color-hairline);
+}
+
+.icon-button--circle .icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* ---------- Badges y chips ---------- */
+.badge,
+.badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) 10px;
+    border-radius: var(--rounded-full);
+    background: var(--color-surface-strong);
+    color: var(--color-body);
+    font-size: var(--type-badge-size);
+    font-weight: var(--type-badge-weight);
+    line-height: var(--type-badge-lh);
+    white-space: nowrap;
+}
+
+.badge .icon,
+.badge-pill .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.badge--success { background: var(--color-success-bg); color: var(--color-success); }
+.badge--warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.badge--error   { background: var(--color-error-bg);   color: var(--color-error); }
+.badge--info    { background: var(--color-info-bg);    color: var(--color-info); }
+
+/* badge-confidential: candado + "Confidencial" en navy-soft / navy. */
+.badge-confidential {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) 10px;
+    border-radius: var(--rounded-full);
+    background: var(--color-navy-soft);
+    color: var(--color-navy);
+    font-size: var(--type-badge-size);
+    font-weight: var(--type-badge-weight);
+    line-height: var(--type-badge-lh);
+    white-space: nowrap;
+}
+
+.badge-confidential .icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* chip: 32px visibles, píldora con hairline; activo con borde en tinta. */
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 32px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-full);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: var(--type-caption-size);
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Área táctil de 44px sin agrandar el chip. */
+.chip::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+}
+
+.chip:hover {
+    border-color: var(--color-ink);
+}
+
+.chip.is-active,
+.chip[aria-current] {
+    border-color: var(--color-ink);
+    background: var(--color-surface-soft);
+}
+
+.chip .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.chip__count {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- skeleton ---------- */
+.skeleton {
+    display: block;
+    border-radius: var(--rounded-xs);
+    background: var(--color-surface-strong);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+    50% { opacity: 0.55; }
+}
+
+/* ---------- Paginación ---------- */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-base);
+    margin-top: var(--space-xl);
+}
+
+.pagination__status {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
 /* ---------- Responsive ---------- */
-@media (max-width: 1023px) {
+@media (max-width: 1127px) {
     .main-content {
         margin-left: var(--layout-sidebar-collapsed);
         padding: var(--space-lg);
     }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 743px) {
     .main-content {
         margin-left: 0;
-        padding: var(--space-base);
+        padding: var(--space-base) var(--space-base) calc(var(--layout-bottom-nav) + var(--space-xl));
+    }
+
+    .page-header {
+        margin-top: var(--space-sm);
     }
 }
 
@@ -246,5 +432,6 @@ h1, h2, h3, h4 {
     *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }

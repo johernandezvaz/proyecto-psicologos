@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Imagen de producción de SigmundFiles (Django + Gunicorn + WhiteNoise).
+# Imagen de producción de FreudNote (Django + Gunicorn + WhiteNoise).
 # Probada para Render.com, pero funciona en cualquier host que ejecute contenedores.
 
 FROM python:3.12-slim

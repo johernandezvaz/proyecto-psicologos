@@ -37,6 +37,31 @@ class SecurityHeadersTests(TestCase):
         self.assert_headers(self.client.get(reverse('dashboard')))
 
 
+class OcrWorkerCSPTests(SimpleTestCase):
+    """WebAssembly se permite solo en la respuesta del worker del OCR, nunca en una página ni en otro estático."""
+
+    def csp(self, path):
+        from csp.middleware import CSPMiddleware
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+
+        from sigmundfiles.middleware import OcrWorkerCSPMiddleware
+        chain = CSPMiddleware(OcrWorkerCSPMiddleware(lambda request: HttpResponse()))
+        return chain(RequestFactory().get(path))['Content-Security-Policy']
+
+    def test_only_the_worker_allows_wasm(self):
+        base = settings.STATIC_URL + 'vendor/tesseract-7.0.0/'
+        self.assertIn("'wasm-unsafe-eval'", self.csp(base + 'worker.min.js'))
+        for path in ('/patients/1/notes/create/', base + 'tesseract.min.js', '/patients/worker.min.js'):
+            self.assertNotIn('wasm', self.csp(path))
+
+    def test_ocr_files_exist(self):
+        base = BASE_DIR / 'static' / 'vendor' / 'tesseract-7.0.0'
+        for name in ('tesseract.min.js', 'worker.min.js', 'tesseract-core-simd-lstm.wasm.js',
+                     'lang/spa.traineddata.gz'):
+            self.assertTrue((base / name).is_file(), name)
+
+
 class NoInlineCodeTests(SimpleTestCase):
     """La CSP no permite JS ni CSS en línea: ninguna plantilla puede volver a usarlos."""
     PATTERNS = {
@@ -73,5 +98,7 @@ class NoDataUrisTests(SimpleTestCase):
 
     def test_css_and_js_have_no_data_uris(self):
         for path in [*BASE_DIR.joinpath('static').rglob('*.css'), *BASE_DIR.joinpath('static').rglob('*.js')]:
+            if 'vendor' in path.parts:
+                continue  # el OCR no pone imágenes data: en la página
             with self.subTest(file=str(path.relative_to(BASE_DIR))):
                 self.assertNotIn('data:', path.read_text(encoding='utf-8'))

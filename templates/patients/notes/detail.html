@@ -1,7 +1,7 @@
 {% extends "base_dashboard.html" %}
 {% load static %}
 
-{% block title %}Nota de sesión · SigmundFiles{% endblock %}
+{% block title %}Nota de sesión · FreudNote{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="page page--note">
+<div class="page page--note{% if note.image and note.content %} page--note-wide{% endif %}">
     <nav class="breadcrumbs" aria-label="Ruta">
         <a href="{{ back_url }}" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a notas">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
@@ -54,13 +54,16 @@
         <p class="note-header__meta">
             Escrita el {{ note.created_at|date:"j M Y · H:i"|lower }}{% if note.was_edited %} · editada el {{ note.updated_at|date:"j M Y · H:i"|lower }}{% endif %}
         </p>
-        <div class="note-reader__content">{{ note.content|linebreaks }}</div>
-        {% if note.image %}
-        <figure class="note-reader__image">
-            <img src="{{ note.image.url }}" alt="Imagen adjunta a la nota">
-            <figcaption>Imagen adjunta</figcaption>
-        </figure>
-        {% endif %}
+        {# image-transcription: la imagen y la nota, una junto a la otra (apiladas en móvil) #}
+        <div{% if note.image %} class="image-transcription{% if note.content %} image-transcription--paired{% endif %}"{% endif %}>
+            {% if note.image %}
+            <figure class="note-reader__image">
+                <img src="{{ note.image.url }}" alt="Imagen adjunta a la nota">
+                <figcaption>Imagen adjunta</figcaption>
+            </figure>
+            {% endif %}
+            {% if note.content %}<div class="note-reader__content">{{ note.content|linebreaks }}</div>{% endif %}
+        </div>
     </article>
 
     <p class="note-reader__back"><a href="{{ back_url }}" class="btn btn-text">Volver a las notas</a></p>

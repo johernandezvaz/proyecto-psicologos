@@ -34,7 +34,7 @@ class NotesTabTests(TestCase):
         Note.objects.create(patient=self.patient, content='Trabajamos la respiración.')
         response = self.client.post(self.url, {'q': 'ansiedad ESCUELA'})
         self.assertEqual([n.content for n in response.context['notes']], ['Habló de su ANSIEDAD en la escuela.'])
-        self.assertContains(response, '<title>Expediente · SigmundFiles</title>', html=False)
+        self.assertContains(response, '<title>Expediente · FreudNote</title>', html=False)
         self.assertNotIn('ansiedad', response.request['QUERY_STRING'].lower())
         response = self.client.post(self.url, {'q': 'respiracion'})
         self.assertEqual(len(response.context['notes']), 1)

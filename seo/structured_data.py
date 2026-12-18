@@ -19,7 +19,7 @@ def landing_graph(request=None):
         '@graph': [
             {
                 '@type': 'SoftwareApplication',
-                'name': 'SigmundFiles',
+                'name': 'FreudNote',
                 'applicationCategory': 'HealthApplication',
                 'operatingSystem': 'Web',
                 'url': home,
@@ -30,7 +30,7 @@ def landing_graph(request=None):
             {
                 '@type': 'Organization',
                 '@id': organization_id,
-                'name': 'SigmundFiles',
+                'name': 'FreudNote',
                 'url': home,
                 'logo': absolute_url(static('img/brand/logo-512.png'), request),
             },

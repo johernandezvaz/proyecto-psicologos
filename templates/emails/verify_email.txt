@@ -2,7 +2,7 @@
 {% block heading %}Confirma tu correo{% endblock %}
 {% block content %}Hola{% if first_name %}, {{ first_name }}{% endif %}:
 
-Gracias por crear tu cuenta en SigmundFiles. Para activarla, abre este enlace:
+Gracias por crear tu cuenta en FreudNote. Para activarla, abre este enlace:
 
 {{ verify_url }}
 

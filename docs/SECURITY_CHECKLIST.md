@@ -58,8 +58,8 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 - [ ] **Correo**: las seis variables `EMAIL_*` y `DEFAULT_FROM_EMAIL` ya están en `render.yaml` con `sync: false`. Si falta alguna, la app arranca igual, pero no envía correos (el log dice qué variable falta, nunca su valor). Comprueba el envío con `python manage.py send_test_email <tu correo>`, en local y en Render (Shell).
 - [ ] **Correo por Resend** (el plan gratis de Render bloquea los puertos SMTP 25, 465 y 587; por eso Gmail fallaba con `Network is unreachable`). En el panel de Render:
   - `EMAIL_HOST=smtp.resend.com`, `EMAIL_PORT=2587`, `EMAIL_USE_TLS=True`, `EMAIL_HOST_USER=resend`;
-  - `EMAIL_HOST_PASSWORD` = una API key creada en el panel de Resend con permiso **Sending access** limitado a `sigmundfiles.com` (se pega directo en Render, no en el repo ni en chats);
-  - `DEFAULT_FROM_EMAIL=SigmundFiles <no-reply@sigmundfiles.com>`.
+  - `EMAIL_HOST_PASSWORD` = una API key creada en el panel de Resend con permiso **Sending access** limitado a `freudnote.com` (se pega directo en Render, no en el repo ni en chats);
+  - `DEFAULT_FROM_EMAIL=FreudNote <no-reply@freudnote.com>`.
   - El dominio debe estar **Verified** en Resend (ver `docs/DOMINIO.md`). Los límites de 3 envíos por correo y 10 por IP cada hora siguen vigentes; el plan gratis de Resend permite 100 correos al día.
 - [ ] **Migraciones nuevas** (se aplican solas con `RUN_MIGRATIONS=true`):
   - `accounts.0003` (límite de recuperación) y `accounts.0004` (códigos de recuperación de 2 pasos).
@@ -74,13 +74,13 @@ Los commits de 2025 (`266681e` … `b026d79`) contienen en `sigmundfiles/setting
 
 ## D3. Despliegue de la fase 3 (SEO y vista previa al compartir)
 
-- [x] **`SITE_URL`**: ya fijada en `render.yaml` como `https://sigmundfiles.com`, junto con `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` (2026-12-14).
+- [x] **`SITE_URL`**: ya fijada en `render.yaml` como `https://freudnote.com`, junto con `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` (2026-12-18).
 - [ ] **Health check**: `render.yaml` pasa de `/` a `/healthz` (200 sin base de datos ni redirecciones).
   - Si el servicio se creó como Blueprint, se aplica al sincronizar.
   - Si no, cámbialo a mano en Settings › Health Check Path.
 - [ ] **Opcionales**: `GOOGLE_SITE_VERIFICATION` y `BING_SITE_VERIFICATION` (solo el valor de `content`). `CANONICAL_HOST_REDIRECT` queda en `False` hasta tener dominio propio.
-- [x] **Dominio `sigmundfiles.com`**: verificado en Render y `CANONICAL_HOST_REDIRECT=True` en `render.yaml` (2026-12-14).
-- [ ] **Variables en el panel de Render**: si el servicio no es Blueprint, `render.yaml` no se aplica. Pon a mano `SITE_URL=https://sigmundfiles.com` y `CANONICAL_HOST_REDIRECT=True`, y revisa `REQUIRE_2FA` y `CLOUDINARY_FOLDER` (`docs/DOMINIO.md`).
+- [x] **Dominio `freudnote.com`**: verificado en Render y `CANONICAL_HOST_REDIRECT=True` en `render.yaml` (2026-12-18).
+- [ ] **Variables en el panel de Render**: si el servicio no es Blueprint, `render.yaml` no se aplica. Pon a mano `SITE_URL=https://freudnote.com` y `CANONICAL_HOST_REDIRECT=True`, y revisa `REQUIRE_2FA` y `CLOUDINARY_FOLDER` (`docs/DOMINIO.md`).
 - [ ] **Buscadores y comprobaciones tras desplegar**: pasos 2 a 4 de `docs/DOMINIO.md` (redirecciones, Search Console y Bing).
 - [ ] **Privacidad**: robots.txt solo deja rastrear la landing, el login y el registro. Todo lo demás (sesión, recuperación con token, 2FA, errores) responde con `X-Robots-Tag: noindex, nofollow` y la meta `noindex`. Hay una prueba que recorre todas las rutas privadas.
 

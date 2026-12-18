@@ -1,5 +1,5 @@
 {% extends "emails/base_email.txt" %}
 {% block heading %}El envío de correos funciona{% endblock %}
-{% block content %}Si recibiste este mensaje, SigmundFiles puede enviar correos de recuperación de contraseña y avisos de seguridad.
+{% block content %}Si recibiste este mensaje, FreudNote puede enviar correos de recuperación de contraseña y avisos de seguridad.
 
 Enviado el {{ sent_at|date:"j \d\e F \d\e Y, H:i" }}.{% endblock %}

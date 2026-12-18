@@ -86,8 +86,12 @@ def trend_of(counts, threshold=None):
 
 
 def select_notes(patient, options):
-    """Notas del rango, de la más antigua a la más reciente."""
+    """Notas con texto del rango, de la más antigua a la más reciente.
+
+    Las que son solo una imagen no cuentan: serían sesiones en cero y falsearían las tendencias.
+    """
     notes = patient.notes.all() if options['archivadas'] else patient.notes.active()
+    notes = notes.exclude(content='')
     newest_first = notes.order_by('-session_date', '-created_at')
     rango = options['rango']
     if rango in ('5', '10'):

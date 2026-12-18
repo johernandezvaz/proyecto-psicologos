@@ -1,8 +1,8 @@
 {% extends "base_landing.html" %}
 {% load static seo %}
 
-{% block title %}Aviso de privacidad · SigmundFiles{% endblock %}
-{% block description %}Cómo trata SigmundFiles los datos de los psicólogos y de sus pacientes: finalidades, encargados, transferencias y derechos ARCO.{% endblock %}
+{% block title %}Aviso de privacidad · FreudNote{% endblock %}
+{% block description %}Cómo trata FreudNote los datos de los psicólogos y de sus pacientes: finalidades, encargados, transferencias y derechos ARCO.{% endblock %}
 {% block canonical %}{% url 'privacy' as page_path %}{% absolute_url page_path %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/legal.css' %}">{% endblock %}
 
@@ -12,8 +12,8 @@
     <p class="legal__meta">Versión {{ legal_version }}</p>
 
     <h2>1. Quién es responsable</h2>
-    <p>SigmundFiles es responsable del tratamiento de los datos de las cuentas de los psicólogos.</p>
-    <p>Los datos de cada paciente los captura y decide su psicólogo(a), que es el responsable frente a sus pacientes. SigmundFiles los guarda y procesa por cuenta del psicólogo(a), como encargado.</p>
+    <p>FreudNote es responsable del tratamiento de los datos de las cuentas de los psicólogos.</p>
+    <p>Los datos de cada paciente los captura y decide su psicólogo(a), que es el responsable frente a sus pacientes. FreudNote los guarda y procesa por cuenta del psicólogo(a), como encargado.</p>
 
     <h2>2. Qué datos tratamos</h2>
     <h3>De los psicólogos (cuentas)</h3>
@@ -26,7 +26,7 @@
     <h3>De los pacientes (expediente clínico) — datos personales sensibles</h3>
     <ul>
         <li>Identificación y contacto: nombre, fecha y lugar de nacimiento, género, estado civil, escolaridad, religión, teléfono, correo, dirección y foto (opcional).</li>
-        <li>Salud: respuestas al historial médico, notas de sesión y las imágenes que se adjunten.</li>
+        <li>Salud: respuestas al historial médico, notas de sesión, las imágenes que se adjunten y el texto que se lea de ellas.</li>
         <li>Familia: nombre, edad, escolaridad, ocupación y antecedentes de padres o tutores, hermanos y personas que viven en el hogar.</li>
     </ul>
 
@@ -36,10 +36,10 @@
         <li>Proteger las cuentas: verificación del correo, límite de intentos de inicio de sesión, verificación en dos pasos, bitácora de accesos y avisos de seguridad por correo.</li>
         <li>Conservar el expediente el tiempo que exige la NOM-004-SSA3-2012.</li>
     </ul>
-    <p>No usamos los datos para publicidad. Las páginas de la aplicación no cargan herramientas de analítica, publicidad ni recursos de terceros.</p>
+    <p>No usamos los datos para publicidad. Las páginas de la aplicación no cargan herramientas de analítica, publicidad ni recursos de terceros. La lectura de texto en las imágenes de las notas ocurre en el navegador del psicólogo(a): la imagen no se envía a otro servicio para leerla.</p>
 
     <h2>4. Encargados y transferencias</h2>
-    <p>Para funcionar, SigmundFiles usa estos proveedores. La aplicación corre en servidores de Render en Estados Unidos (región Oregón), y otros proveedores también pueden estar fuera de México, por lo que hay transferencias internacionales de datos.</p>
+    <p>Para funcionar, FreudNote usa estos proveedores. La aplicación corre en servidores de Render en Estados Unidos (región Oregón), y otros proveedores también pueden estar fuera de México, por lo que hay transferencias internacionales de datos.</p>
     <table class="legal-table">
         <thead><tr><th scope="col">Proveedor</th><th scope="col">Para qué</th></tr></thead>
         <tbody>

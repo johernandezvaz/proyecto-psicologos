@@ -73,7 +73,7 @@ class PublicMetaTests(TestCase):
             with self.subTest(name):
                 meta = self.head(name).meta
                 self.assertEqual(meta['og:type'], 'website')
-                self.assertEqual(meta['og:site_name'], 'SigmundFiles')
+                self.assertEqual(meta['og:site_name'], 'FreudNote')
                 self.assertEqual(meta['og:locale'], 'es_MX')
                 self.assertEqual(meta['og:image'], SITE + '/static/img/brand/og-image.png')
                 self.assertEqual((meta['og:image:width'], meta['og:image:height']), ('1200', '630'))

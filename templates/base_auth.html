@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static seo %}
     {# Bloques de SEO: cada página sobrescribe los que necesite; includes/seo.html los imprime. #}
-    {% capture as seo_title %}{% block title %}SigmundFiles · Expediente clínico para psicólogos{% endblock %}{% endcapture %}
+    {% capture as seo_title %}{% block title %}FreudNote · Expediente clínico para psicólogos{% endblock %}{% endcapture %}
     {% capture as seo_description %}{% block description %}Expediente clínico para psicólogos: datos, historial médico, familia y notas de sesión de cada paciente en un solo lugar.{% endblock %}{% endcapture %}
     {% capture as seo_canonical %}{% block canonical %}{% endblock %}{% endcapture %}
     {% capture as seo_og_type %}{% block og_type %}website{% endblock %}{% endcapture %}
     {% capture as seo_og_title %}{% block og_title %}{% endblock %}{% endcapture %}
     {% capture as seo_og_description %}{% block og_description %}{% endblock %}{% endcapture %}
     {% capture as seo_og_image %}{% block og_image %}{% absolute_static 'img/brand/og-image.png' %}{% endblock %}{% endcapture %}
-    {% capture as seo_og_image_alt %}{% block og_image_alt %}Logo de SigmundFiles con la frase «El expediente de tus pacientes, en orden y a salvo.»{% endblock %}{% endcapture %}
+    {% capture as seo_og_image_alt %}{% block og_image_alt %}Logo de FreudNote con la frase «El expediente de tus pacientes, en orden y a salvo.»{% endblock %}{% endcapture %}
     {% include "includes/seo.html" %}
     {% include "includes/robots_meta.html" %}
     {% include "includes/head_brand.html" %}

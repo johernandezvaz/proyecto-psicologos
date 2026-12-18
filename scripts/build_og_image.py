@@ -45,7 +45,7 @@ MUTED = '#5E636B'
 SAND = '#F6EEDC'
 ACCENT = '#2AACC4'
 
-WORDMARK = 'SigmundFiles'
+WORDMARK = 'FreudNote'
 HEADLINE = 'El expediente de tus pacientes, en orden y a salvo.'  # H1 real de la landing
 TAGLINE = 'Expediente clínico para psicólogos'
 

@@ -48,7 +48,7 @@ def send_mail_template(kind, to, context=None):
         return MailResult(False, 'Faltan variables: ' + ', '.join(settings.EMAIL_MISSING_SETTINGS))
 
     try:
-        context = {'brand': 'SigmundFiles', **(context or {})}
+        context = {'brand': 'FreudNote', **(context or {})}
         subject = ' '.join(render_to_string(f'emails/{kind}_subject.txt', context).split())
         message = EmailMultiAlternatives(
             subject=subject,

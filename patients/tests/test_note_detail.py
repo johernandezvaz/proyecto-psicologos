@@ -26,7 +26,7 @@ class NoteDetailTests(TestCase):
         self.assertContains(response, '50 min')
         self.assertContains(response, reverse('note_edit', args=[self.note.pk]))
         self.assertContains(response, reverse('note_archive', args=[self.note.pk]))
-        self.assertContains(response, '<title>Nota de sesión · SigmundFiles</title>', html=False)
+        self.assertContains(response, '<title>Nota de sesión · FreudNote</title>', html=False)
         log = AccessLog.objects.get()
         self.assertEqual((log.action, log.note), (AccessLog.NOTE_VIEW, self.note))
 

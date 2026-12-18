@@ -6,8 +6,8 @@ Parámetros opcionales:
   size     "sm" (32px) | "lg" (56px). Por defecto 40px.
   lazy     True si el lockup queda fuera del primer pantallazo (p. ej. el footer): loading="lazy".
 Ejemplo: {% include "includes/brand.html" with href=landing_url on_dark=True size="sm" %}
-El <img> lleva alt="" porque el wordmark ya dice "SigmundFiles".
+El <img> lleva alt="" porque el wordmark ya dice "FreudNote".
 {% endcomment %}<{% if href %}a href="{{ href }}"{% else %}span{% endif %} class="brand{% if on_dark %} brand--on-dark{% endif %}{% if size %} brand--{{ size }}{% endif %}">
     <img class="brand__mark" src="{% if on_dark %}{% static 'img/brand/logo-on-dark.svg' %}{% else %}{% static 'img/brand/logo.svg' %}{% endif %}" alt="" width="40" height="40"{% if lazy %} loading="lazy" decoding="async"{% endif %}>
-    <span class="brand__wordmark">SigmundFiles</span>
+    <span class="brand__wordmark">FreudNote</span>
 </{% if href %}a{% else %}span{% endif %}>

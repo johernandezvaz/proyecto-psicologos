@@ -48,7 +48,7 @@ class ImageHistoryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         version = Note.history.get(history_id=change.old_version)
         self.assertContains(response, version.image)  # la URL del storage lleva el nombre
-        self.assertContains(response, '<title>Expediente · SigmundFiles</title>', html=False)
+        self.assertContains(response, '<title>Expediente · FreudNote</title>', html=False)
         log = AccessLog.objects.get(action=AccessLog.NOTE_VIEW)
         self.assertEqual((log.patient_id, log.note_id), (self.patient.pk, self.note.pk))
 

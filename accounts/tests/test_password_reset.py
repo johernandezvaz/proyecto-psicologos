@@ -46,7 +46,7 @@ class PasswordResetFlowTests(TestCase):
         self.request(self.user.email)
         message = mail.outbox[0]
         self.assertIn('60 minutos', message.body)
-        self.assertIn('SigmundFiles', message.alternatives[0].content)
+        self.assertIn('FreudNote', message.alternatives[0].content)
         self.assertNotIn('Paciente', message.body)
 
     def test_full_flow_resets_password_and_link_is_single_use(self):

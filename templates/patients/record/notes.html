@@ -41,7 +41,7 @@
             </span>
             {% endif %}
         </div>
-        <p class="note-list-item__excerpt">{{ note.content|truncatechars:600 }}</p>
+        {% if note.content %}<p class="note-list-item__excerpt">{{ note.content|truncatechars:600 }}</p>{% else %}<p class="muted-text">Nota sin texto, solo imagen.</p>{% endif %}
         <div class="note-list-item__actions">
             <a href="{% url 'note_detail' note.pk %}" class="btn btn-text">Leer nota<span class="visually-hidden"> del {{ note.session_date|date:"j \d\e F Y"|lower }}</span></a>
             {% if note.is_archived and not patient.is_archived %}

@@ -5,6 +5,12 @@
     max-width: calc(var(--layout-note-measure) + 2 * var(--space-xl));
 }
 
+/* Con la imagen y la nota lado a lado la columna de lectura se queda corta. */
+.page--note-wide,
+.page--note-wide .note-reader {
+    max-width: var(--layout-content-max);
+}
+
 .note-header {
     display: flex;
     flex-wrap: wrap;
@@ -38,7 +44,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-md);
-    margin-bottom: calc(var(--space-md) * -1);
 }
 
 .note-editor__tools {
@@ -124,36 +129,19 @@
 /* ---------- Adjunto ---------- */
 .attachment {
     display: flex;
-    align-items: center;
-    gap: var(--space-base);
-    padding-top: var(--space-base);
-    border-top: 1px solid var(--color-hairline-soft);
-}
-
-.attachment__thumb {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 96px;
-    height: 96px;
-    flex-shrink: 0;
-    border-radius: var(--rounded-sm);
-    background: var(--color-surface-strong);
-    color: var(--color-muted);
-    overflow: hidden;
-}
-
-.attachment__thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.attachment__controls {
-    display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: var(--space-sm);
+}
+
+.attachment__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.note-editor [hidden] {
+    display: none;
 }
 
 .attachment input[type="file"] {
@@ -163,7 +151,7 @@
     opacity: 0;
 }
 
-.attachment__controls .btn:focus-within {
+.attachment__buttons:has(input[type="file"]:focus-visible) label.btn {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
 }
@@ -188,7 +176,68 @@
     margin-top: var(--space-lg);
 }
 
+/* ---------- image-transcription: la imagen y la nota, juntas (editor y lectura) ---------- */
+.image-transcription {
+    display: grid;
+    gap: var(--space-lg);
+}
 
+.image-transcription__preview {
+    margin: 0;
+}
+
+.image-transcription__preview img {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--rounded-md);
+    background: var(--color-surface-soft);
+}
+
+.image-transcription .note-reader__content > :first-child {
+    margin-top: 0;
+}
+
+.ocr-status {
+    font-size: var(--type-body-sm-size);
+    color: var(--color-muted);
+}
+
+.ocr-status:empty {
+    display: none;
+}
+
+.ocr-warning {
+    padding: var(--space-md) var(--space-base);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--rounded-sm);
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+    font-size: var(--type-body-sm-size);
+}
+
+.ocr-warning p {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+}
+
+.ocr-warning .icon {
+    flex-shrink: 0;
+}
+
+@media (min-width: 744px) {
+    .image-transcription--paired {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+    .image-transcription__preview[hidden] + .field {
+        grid-column: 1 / -1;
+    }
+}
 
 @media (max-width: 743px) {
     .note-editor {
@@ -286,4 +335,12 @@
     margin-top: var(--space-sm);
     font-size: var(--type-body-sm-size);
     color: var(--color-muted);
+}
+
+.note-reader .image-transcription {
+    margin-top: var(--space-lg);
+}
+
+.note-reader .image-transcription > * {
+    margin: 0;
 }

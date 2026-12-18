@@ -2,13 +2,13 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<title>Expediente clínico · SigmundFiles</title>
+<title>Expediente clínico · FreudNote</title>
 </head>
 <body>
 <p class="pdf-footer">Confidencial · Exportado el {{ exported_at|date:"j \d\e F \d\e Y"|lower }}, {{ exported_at|date:"H:i" }} por {{ psychologist.get_full_name|default:psychologist.email }}</p>
 
 <header class="pdf-header">
-    <span class="pdf-brand">SigmundFiles</span>
+    <span class="pdf-brand">FreudNote</span>
     <span class="badge-confidential">Confidencial</span>
 </header>
 
@@ -85,7 +85,7 @@ Psicólogo(a): {{ psychologist.get_full_name|default:psychologist.email }}{% if 
 {% for note in notes %}
 <div class="note{% if note.is_archived %} note--archived{% endif %}">
     <span class="note__date">{{ note.session_date|date:"l j \d\e F \d\e Y"|lower|capfirst }}</span>{% if note.duration_minutes %} <span class="muted">· {{ note.duration_minutes }} min</span>{% endif %}{% if note.is_archived %} <span class="note__flag">Archivada</span>{% endif %}{% if note.image and not include_images %} <span class="muted">· con imagen adjunta (no incluida)</span>{% endif %}
-    <p class="note__content">{{ note.content }}</p>
+    {% if note.content %}<p class="note__content">{{ note.content }}</p>{% else %}<p class="muted">Nota sin texto, solo imagen.</p>{% endif %}
     {% if note.image and include_images %}
     {% if note.image_uri %}<img src="{{ note.image_uri }}" alt="Imagen adjunta a la nota" class="note__image">{% else %}<p class="muted">Imagen adjunta no disponible en este momento.</p>{% endif %}
     {% endif %}

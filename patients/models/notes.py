@@ -16,7 +16,8 @@ class Note(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='notes')
     session_date = models.DateField('Fecha de la sesión', default=timezone.localdate)
     duration_minutes = models.PositiveSmallIntegerField('Duración (minutos)', null=True, blank=True)
-    content = models.TextField(verbose_name='Contenido de la nota')
+    # Puede ir vacío si la nota es solo una imagen; NoteForm exige al menos una de las dos cosas.
+    content = models.TextField(verbose_name='Contenido de la nota', blank=True)
     image = models.ImageField(upload_to='notes_images/', blank=True, null=True, verbose_name='Imagen de la nota')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

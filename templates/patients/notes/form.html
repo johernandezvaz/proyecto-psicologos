@@ -1,7 +1,7 @@
 {% extends "base_dashboard.html" %}
 {% load static %}
 
-{% block title %}{% if mode == 'create' %}Nueva nota{% else %}Nota de sesión{% endif %} · SigmundFiles{% endblock %}
+{% block title %}{% if mode == 'create' %}Nueva nota{% else %}Nota de sesión{% endif %} · FreudNote{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
@@ -13,7 +13,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="page page--note">
+<div class="page page--note{% if object.image %} page--note-wide{% endif %}">
     <nav class="breadcrumbs" aria-label="Ruta">
         <a href="{% url 'patient_detail' patient.pk %}?seccion=notas" class="icon-button icon-button--circle breadcrumbs__back" aria-label="Volver a notas">{% include "includes/icon.html" with name="arrow-left" %}</a>
         <ol>
@@ -57,40 +57,47 @@
             </div>
         </div>
 
-        <div class="note-editor__toolbar">
-            <label class="field__label" for="{{ form.content.id_for_label }}">Nota<span class="field__required" aria-hidden="true">*</span><span class="visually-hidden"> (obligatorio)</span></label>
-            <div class="note-editor__tools">
-                <span class="draft-status" data-draft-status aria-live="polite"></span>
-                {# dictation-toggle: oculto sin JavaScript; deshabilitado con explicación si el navegador no lo soporta #}
-                <button type="button" class="btn btn-outline dictation-toggle" data-dictation-toggle aria-pressed="false" hidden>
-                    {% include "includes/icon.html" with name="mic" %}<span data-dictation-label>Dictar</span>
-                </button>
-            </div>
-        </div>
-        <p class="field__help" data-dictation-help hidden></p>
-
-        <div class="field{% if form.content.errors %} field--error{% endif %}">
-            {{ form.content }}
-            {% if form.content.errors %}<p class="field__error" id="{{ form.content.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ form.content.errors|join:" " }}</span></p>{% endif %}
-        </div>
-
-        {# Adjunto como miniatura #}
-        <div class="attachment" data-attachment>
-            <div class="attachment__thumb" data-attachment-preview>
-                {% if object.image %}
-                <img src="{{ object.image.url }}" alt="Imagen adjunta a la nota">
-                {% else %}
-                {% include "includes/icon.html" with name="image" %}
-                {% endif %}
-            </div>
-            <div class="attachment__controls">
-                <label class="btn btn-outline" for="{{ form.image.id_for_label }}">{% if object.image %}Cambiar imagen{% else %}Adjuntar imagen{% endif %}</label>
+        {# Adjunto y lectura de su texto (DESIGN.md › image-transcription). El texto leído entra en «Nota». #}
+        <div class="attachment" data-ocr-base="{% static 'vendor/tesseract-7.0.0/' %}" data-attachment>
+            <div class="attachment__buttons">
+                <label class="btn btn-outline" for="{{ form.image.id_for_label }}">{% include "includes/icon.html" with name="image" %}<span data-attachment-label>{% if object.image %}Cambiar imagen{% else %}Adjuntar imagen{% endif %}</span></label>
                 {{ form.image }}
+                <button type="button" class="btn btn-outline" data-ocr-start aria-describedby="ocr-help" hidden>{% include "includes/icon.html" with name="scan-text" %}<span data-ocr-label>Leer texto de la imagen</span></button>
                 {% if object.image %}
                 <label class="checkbox" for="{{ form.remove_image.id_for_label }}">{{ form.remove_image }}<span>Quitar imagen</span></label>
                 {% endif %}
-                <p class="field__help">Opcional. Por ejemplo, un dibujo de la sesión. JPG, PNG o WebP de hasta 8 MB.</p>
-                {% if form.image.errors %}<p class="field__error" id="{{ form.image.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ form.image.errors|join:" " }}</span></p>{% endif %}
+            </div>
+            <p class="field__help">Una nota escrita a mano, un documento o un dibujo. JPG, PNG o WebP de hasta 8 MB.</p>
+            <p class="field__help" id="ocr-help" data-ocr-help hidden>El texto se lee en tu equipo y se agrega a la nota: la imagen no se envía a otro servicio para leerla.</p>
+            {% if form.image.errors %}<p class="field__error" id="{{ form.image.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ form.image.errors|join:" " }}</span></p>{% endif %}
+        </div>
+
+        {# Con imagen, la imagen y la nota van lado a lado para poder compararlas #}
+        <div class="image-transcription image-transcription--paired">
+            <figure class="image-transcription__preview" data-attachment-preview{% if not object.image %} hidden{% endif %}>
+                {% if object.image %}<img src="{{ object.image.url }}" alt="Imagen adjunta a la nota">{% endif %}
+            </figure>
+            <div class="field{% if form.content.errors %} field--error{% endif %}">
+                <div class="note-editor__toolbar">
+                    <label class="field__label" for="{{ form.content.id_for_label }}">Nota</label>
+                    <div class="note-editor__tools">
+                        <span class="draft-status" data-draft-status aria-live="polite"></span>
+                        {# dictation-toggle: oculto sin JavaScript; deshabilitado con explicación si el navegador no lo soporta #}
+                        <button type="button" class="btn btn-outline dictation-toggle" data-dictation-toggle aria-pressed="false" hidden>
+                            {% include "includes/icon.html" with name="mic" %}<span data-dictation-label>Dictar</span>
+                        </button>
+                    </div>
+                </div>
+                <p class="field__help" data-dictation-help hidden></p>
+                <p class="ocr-status" data-ocr-status role="status"></p>
+                <div class="ocr-warning" data-ocr-warning hidden>
+                    <p>{% include "includes/icon.html" with name="alert" %}<span><strong>Lee el texto antes de guardar.</strong> <span data-ocr-warning-detail></span></span></p>
+                </div>
+                {{ form.content }}
+                <p class="field__help" id="{{ form.content.auto_id }}_helptext">{{ form.content.help_text }}</p>
+                {% if form.content.errors %}<p class="field__error" id="{{ form.content.auto_id }}_error">{% include "includes/icon.html" with name="alert" %}<span>{{ form.content.errors|join:" " }}</span></p>{% endif %}
+                <label class="checkbox" data-ocr-review hidden><input type="checkbox" data-ocr-reviewed aria-describedby="ocr-review-error"><span>Ya leí el texto y lo comparé con la imagen</span></label>
+                <p class="field__error" id="ocr-review-error" data-ocr-error role="alert" hidden>{% include "includes/icon.html" with name="alert" %}<span data-ocr-error-text></span></p>
             </div>
         </div>
 
@@ -106,7 +113,7 @@
     {# Consentimiento del dictado (DESIGN.md › dictation-toggle) #}
     <dialog class="confirm-dialog" data-dictation-dialog aria-labelledby="dictation-dialog-title">
         <h2 class="confirm-dialog__title" id="dictation-dialog-title">¿Activar el dictado?</h2>
-        <p>El dictado usa el reconocimiento de voz de tu navegador. <strong>En Chrome y Edge el audio sale de tu equipo</strong> y lo transcriben los servidores de Google o Microsoft. SigmundFiles no guarda el audio, solo el texto que quede en la nota.</p>
+        <p>El dictado usa el reconocimiento de voz de tu navegador. <strong>En Chrome y Edge el audio sale de tu equipo</strong> y lo transcriben los servidores de Google o Microsoft. FreudNote no guarda el audio, solo el texto que quede en la nota.</p>
         <p>Evita dictar datos que identifiquen al paciente si no quieres que lleguen a ese servicio.</p>
         <form method="dialog" class="confirm-dialog__actions">
             <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancelar</button>

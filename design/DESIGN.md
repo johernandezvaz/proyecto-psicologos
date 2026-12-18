@@ -1,12 +1,12 @@
-# DESIGN.md — SigmundFiles (v2)
+# DESIGN.md — FreudNote (v2)
 
-> Sistema de diseño de SigmundFiles, el expediente clínico para psicólogos.
+> Sistema de diseño de FreudNote, el expediente clínico para psicólogos.
 > **v2 reemplaza a la v1.** Mantiene la marca (logo, azul marino y turquesa) y las reglas de privacidad y accesibilidad, pero cambia el carácter visual: de "editorial generado" a **cálido, humano y útil**, con la generosidad de un marketplace de consumo tipo Airbnb.
 > Regla de oro: **se siente como un consultorio amable, no como una plantilla.** Calma y confidencialidad siguen por encima de cualquier efecto.
 
 ## Overview
 
-SigmundFiles es una herramienta que un psicólogo abre diez veces al día entre sesiones. Tiene que sentirse **familiar y cercana**: lienzo blanco, mucho aire, tarjetas suaves, una sola familia tipográfica amigable y un solo color que invita a actuar.
+FreudNote es una herramienta que un psicólogo abre diez veces al día entre sesiones. Tiene que sentirse **familiar y cercana**: lienzo blanco, mucho aire, tarjetas suaves, una sola familia tipográfica amigable y un solo color que invita a actuar.
 
 - **Lienzo blanco** (`{colors.canvas}` #FFFFFF) con tinta casi negra con un toque azul (`{colors.ink}` #1C2230). Nunca negro puro.
 - **Turquesa profundo** (`{colors.primary}` #0E6F82) es el único color de acción: el CTA principal, el botón de búsqueda, el estado seleccionado. Viene del turquesa del logo, oscurecido para que el texto blanco encima sea legible (5.8:1).
@@ -38,12 +38,12 @@ Estos rasgos delatan una interfaz genérica generada. **Están prohibidos:**
 
 ## Marca y logo
 
-Sin cambios respecto a la v1: `logo.svg`, `logo-on-dark.svg`, `logo-mono.svg`, `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `logo-512.png`.
+El símbolo no cambia respecto a la v1; el nombre es FreudNote (antes SigmundFiles). Archivos: `logo.svg`, `logo-on-dark.svg`, `logo-mono.svg`, `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `logo-512.png`.
 
-- **Wordmark:** "SigmundFiles" en **Newsreader 400** (el único uso de serif en todo el sistema, como una firma), `{colors.navy}`, junto al símbolo. Alto del texto ≈ 45% del alto del símbolo.
+- **Wordmark:** "FreudNote" en **Newsreader 400** (el único uso de serif en todo el sistema, como una firma), `{colors.navy}`, junto al símbolo. Alto del texto ≈ 45% del alto del símbolo.
 - **Tamaño mínimo:** 24px de alto; por debajo de 48px, `favicon.svg`.
 - **Espacio libre:** ¼ del alto del símbolo.
-- `<img alt="SigmundFiles">`, o `alt=""` si va junto al wordmark.
+- `<img alt="FreudNote">`, o `alt=""` si va junto al wordmark.
 - **No:** rotar, deformar, recolorear fuera de las 3 variantes, poner sobre fotos o sobre `{colors.primary}`.
 
 ## Colors
@@ -265,6 +265,10 @@ Sin esquinas duras en nada interactivo.
 - **`note-list-item`:** como una reseña de Airbnb: fecha en `{typography.title-md}`, duración en `{colors.muted}`, tres líneas de vista previa en `{colors.body}` y "Leer nota" como `button-text`. Separadas por hairline, sin tarjeta.
 - **`note-reader`:** columna de 70ch, `{typography.body-note}`, imagen adjunta en `{rounded.md}`. Barra superior con fecha, duración, "Editada" y acciones.
 - **`note-editor`:** tarjeta `{rounded.md}`; fecha (date-picker) y duración arriba; textarea amplio en `{typography.body-note}`; estado "Borrador guardado · 10:42" en `{colors.muted}`; adjuntos como miniaturas `{rounded.sm}`.
+- **`image-transcription`:** la imagen y la nota como pareja: dos columnas iguales desde 744px (imagen a la izquierda), apiladas en móvil con la imagen arriba. Igual en `note-editor` y en `note-reader`; con imagen, la página usa el ancho completo de contenido. Imagen en `{rounded.md}` con hairline, sin recortar.
+  - "Leer texto de la imagen" es `button-secondary`; nunca se lee sin pedirlo. Mientras lee muestra el avance y se puede cancelar.
+  - **Un solo campo:** el texto leído se agrega al final de "Nota", sin borrar lo ya escrito.
+  - Siempre lleva el aviso de revisión (`{colors.warning}`) y no se guarda hasta marcar "Ya leí el texto y lo comparé con la imagen".
 - **`dictation-toggle`:** apagado por defecto, con consentimiento explícito la primera vez. Sin soporte: deshabilitado con la explicación visible.
 
 ### Análisis de patrones
@@ -295,7 +299,7 @@ Sin esquinas duras en nada interactivo.
 
 ## Privacidad en la interfaz (obligatorio, sin cambios)
 
-- `<title>` genérico ("Expediente · SigmundFiles"), nunca con el nombre del paciente.
+- `<title>` genérico ("Expediente · FreudNote"), nunca con el nombre del paciente.
 - Sin datos del paciente en URLs: solo identificadores opacos.
 - Sin datos clínicos en notificaciones, correos ni toasts: "Nota guardada", no "Nota de Juan Pérez guardada".
 - **`privacy-mode`:** botón y atajo que difuminan (blur de 6px) nombres, fotos, avatares y contenido de notas.

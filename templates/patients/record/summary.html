@@ -9,7 +9,7 @@
             <h3 class="note-list-item__date tabular">{{ last_note.session_date|date:"l j \d\e F Y"|lower|capfirst }}</h3>
             {% if last_note.duration_minutes %}<span class="note-list-item__meta tabular">{{ last_note.duration_minutes }} min</span>{% endif %}
         </div>
-        <p class="note-list-item__excerpt">{{ last_note.content|truncatewords:60 }}</p>
+        {% if last_note.content %}<p class="note-list-item__excerpt">{{ last_note.content|truncatewords:60 }}</p>{% else %}<p class="muted-text">Nota sin texto, solo imagen.</p>{% endif %}
         <a href="{% url 'note_detail' last_note.pk %}" class="btn btn-text">Leer nota</a>
     </article>
     {% else %}

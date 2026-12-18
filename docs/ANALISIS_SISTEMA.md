@@ -1,5 +1,7 @@
 # Análisis del sistema existente — SigmundFiles
 
+> **Marca:** desde el 2026-12-18 el producto se llama **FreudNote** (antes SigmundFiles). Los nombres internos no cambian: paquete `sigmundfiles/`, carpeta de Cloudinary y subdominio `sigmundfiles.onrender.com`.
+
 > Fecha: 2026-12-14 · Rama `main`, commit `ca3a587` ("Agregar SEO").
 > Alcance: análisis **solo lectura**, rehecho desde cero sobre el código actual. No se ejecutó el sistema, ni las pruebas, ni migraciones, ni instalaciones, ni se consultó ninguna base de datos o servicio externo.
 > Sustituye por completo a la versión anterior de este documento (basada en `d8cfb1a`). Desde entonces el repositorio sumó correo transaccional, recuperación de contraseña, verificación en dos pasos, baja de pacientes, exportación a PDF, historial de cambios visible, bitácora de accesos y una app de SEO.

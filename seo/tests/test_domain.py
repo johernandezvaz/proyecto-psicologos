@@ -1,4 +1,4 @@
-"""Dominio propio (sigmundfiles.com): redirección al host canónico y /healthz siempre en 200."""
+"""Dominio propio (freudnote.com): redirección al host canónico y /healthz siempre en 200."""
 from django.test import TestCase, override_settings
 
 from sigmundfiles.tests_settings import load_settings
@@ -63,29 +63,29 @@ class HealthCheckTests(TestCase):
         self.assertNotEqual(self.client.post('/healthz').status_code, 200)
 
 
-REAL_SITE = 'https://sigmundfiles.com'
-REAL_HOSTS = ['sigmundfiles.com', 'www.sigmundfiles.com', 'sigmundfiles.onrender.com']
+REAL_SITE = 'https://freudnote.com'
+REAL_HOSTS = ['freudnote.com', 'www.freudnote.com', 'sigmundfiles.onrender.com']
 
 
 @override_settings(SITE_URL=REAL_SITE, ALLOWED_HOSTS=REAL_HOSTS, CANONICAL_HOST_REDIRECT=True)
 class RealDomainTests(TestCase):
-    """sigmundfiles.com es el canónico (como en Render). www lo redirige Render en su borde, pero si una
+    """freudnote.com es el canónico (como en Render). www lo redirige Render en su borde, pero si una
     petición llegara a la app con www o con el host de Render, también se redirige: nunca hay bucle."""
 
     def test_www_is_served_and_others_redirect_to_it(self):
-        self.assertEqual(self.client.get('/', HTTP_HOST='sigmundfiles.com').status_code, 200)
-        for host in ('www.sigmundfiles.com', 'sigmundfiles.onrender.com'):
+        self.assertEqual(self.client.get('/', HTTP_HOST='freudnote.com').status_code, 200)
+        for host in ('www.freudnote.com', 'sigmundfiles.onrender.com'):
             with self.subTest(host):
                 response = self.client.get('/privacidad/?x=1', HTTP_HOST=host)
                 self.assertEqual(response.status_code, 301)
                 self.assertEqual(response['Location'], REAL_SITE + '/privacidad/?x=1')
 
     def test_seo_urls_use_the_domain(self):
-        landing = self.client.get('/', HTTP_HOST='sigmundfiles.com')
+        landing = self.client.get('/', HTTP_HOST='freudnote.com')
         self.assertContains(landing, f'<link rel="canonical" href="{REAL_SITE}/">', html=True)
-        robots = self.client.get('/robots.txt', HTTP_HOST='sigmundfiles.com').content.decode()
+        robots = self.client.get('/robots.txt', HTTP_HOST='freudnote.com').content.decode()
         self.assertIn(f'Sitemap: {REAL_SITE}/sitemap.xml', robots)
-        sitemap = self.client.get('/sitemap.xml', HTTP_HOST='sigmundfiles.com').content.decode()
+        sitemap = self.client.get('/sitemap.xml', HTTP_HOST='freudnote.com').content.decode()
         self.assertIn(f'<loc>{REAL_SITE}/privacidad/</loc>', sitemap)
 
 
@@ -104,7 +104,7 @@ class RenderBlueprintDomainTests(TestCase):
         values = self.env_values()
         self.assertEqual(values['SITE_URL'], REAL_SITE)
         hosts = values['ALLOWED_HOSTS'].split(',')
-        self.assertEqual(hosts, ['sigmundfiles.com', 'www.sigmundfiles.com'])
+        self.assertEqual(hosts, ['freudnote.com', 'www.freudnote.com'])
         self.assertEqual(values['CSRF_TRUSTED_ORIGINS'].split(','), [f'https://{h}' for h in hosts])
         self.assertIn(values['CANONICAL_HOST_REDIRECT'], ('True', 'False'))
 
@@ -113,21 +113,21 @@ class SiteUrlHostTests(TestCase):
     """Producción del 2026-12-14: Render no tenía ALLOWED_HOSTS ni SITE_URL y el dominio daba 500."""
 
     def test_site_url_host_is_allowed_without_allowed_hosts(self):
-        result = load_settings(BUILD_PHASE='1', SITE_URL='https://sigmundfiles.com', ALLOWED_HOSTS='',
+        result = load_settings(BUILD_PHASE='1', SITE_URL='https://freudnote.com', ALLOWED_HOSTS='',
                                CSRF_TRUSTED_ORIGINS='', RENDER_EXTERNAL_HOSTNAME='sigmundfiles.onrender.com',
                                CHECK_EXPR='(settings.ALLOWED_HOSTS, settings.CSRF_TRUSTED_ORIGINS)')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("['sigmundfiles.com', 'sigmundfiles.onrender.com']", result.stdout)
-        self.assertIn("['https://sigmundfiles.com', 'https://sigmundfiles.onrender.com']", result.stdout)
+        self.assertIn("['freudnote.com', 'sigmundfiles.onrender.com']", result.stdout)
+        self.assertIn("['https://freudnote.com', 'https://sigmundfiles.onrender.com']", result.stdout)
 
     def test_hosts_are_not_duplicated(self):
-        result = load_settings(BUILD_PHASE='1', SITE_URL='https://sigmundfiles.com',
-                               ALLOWED_HOSTS='sigmundfiles.com,www.sigmundfiles.com',
-                               CSRF_TRUSTED_ORIGINS='https://sigmundfiles.com',
+        result = load_settings(BUILD_PHASE='1', SITE_URL='https://freudnote.com',
+                               ALLOWED_HOSTS='freudnote.com,www.freudnote.com',
+                               CSRF_TRUSTED_ORIGINS='https://freudnote.com',
                                CHECK_EXPR='(settings.ALLOWED_HOSTS, settings.CSRF_TRUSTED_ORIGINS)')
-        self.assertIn("(['sigmundfiles.com', 'www.sigmundfiles.com'], ['https://sigmundfiles.com'])", result.stdout)
+        self.assertIn("(['freudnote.com', 'www.freudnote.com'], ['https://freudnote.com'])", result.stdout)
 
     @override_settings(SITE_URL='', ALLOWED_HOSTS=['sigmundfiles.onrender.com'], DEBUG=False)
     def test_disallowed_host_is_a_400_not_a_500(self):
-        response = self.client.get('/', HTTP_HOST='sigmundfiles.com')
+        response = self.client.get('/', HTTP_HOST='freudnote.com')
         self.assertEqual(response.status_code, 400)

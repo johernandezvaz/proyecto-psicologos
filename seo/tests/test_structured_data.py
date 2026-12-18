@@ -21,13 +21,13 @@ class StructuredDataTests(TestCase):
         _, (_, raw) = self.get_landing()
         graph = {node['@type']: node for node in json.loads(raw)['@graph']}
         app, org = graph['SoftwareApplication'], graph['Organization']
-        self.assertEqual(app['name'], 'SigmundFiles')
+        self.assertEqual(app['name'], 'FreudNote')
         self.assertEqual(app['applicationCategory'], 'HealthApplication')
         self.assertEqual(app['operatingSystem'], 'Web')
         self.assertEqual(app['inLanguage'], 'es-MX')
         self.assertEqual(app['url'], SITE + '/')
         self.assertTrue(app['description'])
-        self.assertEqual(org['name'], 'SigmundFiles')
+        self.assertEqual(org['name'], 'FreudNote')
         self.assertEqual(org['url'], SITE + '/')
         self.assertEqual(org['logo'], SITE + '/static/img/brand/logo-512.png')
 

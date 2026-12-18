@@ -1,4 +1,6 @@
-# SigmundFiles — contexto del proyecto
+# FreudNote — contexto del proyecto
+
+> Antes se llamaba SigmundFiles. Los nombres internos se quedan: paquete `sigmundfiles/`, carpeta de Cloudinary y `sigmundfiles.onrender.com`.
 
 Expediente clínico web (Django 5.2) para psicólogos en consulta privada en México.
 Análisis completo del sistema: `docs/ANALISIS_SISTEMA.md`. Sistema de diseño: `design/DESIGN.md`. Pasos manuales: `docs/SECURITY_CHECKLIST.md`. Datos legales que faltan: `docs/MISSING_COMPLIANCE.md`.
@@ -8,7 +10,7 @@ Análisis completo del sistema: `docs/ANALISIS_SISTEMA.md`. Sistema de diseño: 
 - El repositorio **nunca ha sido público**.
 - En producción (Render) **solo hay datos de prueba**. No hay datos de 2025 que migrar.
 - **Una cuenta = un psicólogo independiente.** No hay clínicas, roles ni pacientes compartidos todavía.
-- **Dominio**: `sigmundfiles.com` (canónico, sin www, igual que en Render). `www.sigmundfiles.com` lo redirige Render; `sigmundfiles.onrender.com`, la app (`docs/DOMINIO.md`).
+- **Dominio**: `freudnote.com` (canónico, sin www, igual que en Render). `www.freudnote.com` lo redirige Render; `sigmundfiles.onrender.com`, la app (`docs/DOMINIO.md`).
 
 ## Normativa
 

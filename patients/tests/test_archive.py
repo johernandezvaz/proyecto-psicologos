@@ -25,7 +25,7 @@ class ArchiveTests(TestCase):
         response = self.client.get(reverse('patient_archive', args=[self.gone['patient'].pk]))
         self.assertContains(response, 'confirm-dialog')
         self.assertContains(response, 'class="btn btn-outline" autofocus>Cancelar')
-        self.assertContains(response, '<title>Dar de baja · SigmundFiles</title>', html=False)
+        self.assertContains(response, '<title>Dar de baja · FreudNote</title>', html=False)
 
     def test_archive_keeps_everything_and_records_reason(self):
         patient = self.gone['patient']

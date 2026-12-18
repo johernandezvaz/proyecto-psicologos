@@ -2,11 +2,14 @@
 
 Cada prueba lleva la clave del hallazgo de docs/ANALISIS_SISTEMA.md (§12) que evita que vuelva.
 """
+import io
 import shutil
 import tempfile
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from patients.constants import MEDICAL_HISTORY_QUESTIONS
 from patients.models import Note, Patient
@@ -148,6 +151,55 @@ class NoteTests(LoggedInTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'La nota está vacía.')
         self.assertEqual(Note.objects.count(), 0)
+
+    def test_note_with_only_an_image_is_saved_and_shown(self):
+        response = self.client.post(reverse('note_create', args=[self.patient.pk]), {
+            'session_date': '2026-12-10', 'content': '', 'image': self.image(),
+        }, follow=True)
+        self.assertIn('Nota guardada.', self.messages_of(response))
+        note = Note.objects.get()
+        self.assertEqual(note.content, '')
+        self.assertTrue(note.image)
+        for url in (reverse('patient_detail', args=[self.patient.pk]),
+                    reverse('patient_detail', args=[self.patient.pk]) + '?seccion=notas'):
+            self.assertContains(self.client.get(url), 'Nota sin texto, solo imagen.')
+        self.assertContains(self.client.get(reverse('note_detail', args=[note.pk])), 'Imagen adjunta a la nota')
+
+        # Al editar cuenta la imagen ya guardada, pero no se puede dejar la nota sin nada.
+        edit = reverse('note_edit', args=[note.pk])
+        self.assertEqual(self.client.post(edit, {'session_date': '2026-12-11', 'content': ''}).status_code, 302)
+        response = self.client.post(edit, {'session_date': '2026-12-11', 'content': '', 'remove_image': 'on'})
+        self.assertContains(response, 'La nota está vacía.')
+        note.refresh_from_db()
+        self.assertTrue(note.image)
+
+    def test_image_and_text_are_shown_side_by_side(self):
+        """El texto leído de la imagen va en la misma nota; al leerla, imagen y texto quedan juntos."""
+        self.client.post(reverse('note_create', args=[self.patient.pk]), {
+            'session_date': '2026-12-10', 'content': 'Durmió mejor esta semana.', 'image': self.image()})
+        note = Note.objects.get()
+        detail = self.client.get(reverse('note_detail', args=[note.pk]))
+        self.assertContains(detail, 'image-transcription--paired')
+        self.assertContains(detail, 'Durmió mejor esta semana.')
+        # Sin imagen, la nota conserva su columna de lectura.
+        note.image = None
+        note.save()
+        self.assertNotContains(self.client.get(reverse('note_detail', args=[note.pk])), 'image-transcription')
+
+    def test_rejected_image_shows_only_its_own_error(self):
+        response = self.client.post(reverse('note_create', args=[self.patient.pk]), {
+            'session_date': '2026-12-10', 'content': '',
+            'image': SimpleUploadedFile('nota.png', b'no es una imagen', 'image/png'),
+        })
+        self.assertIn('image', response.context['form'].errors)
+        self.assertNotIn('content', response.context['form'].errors)
+        self.assertEqual(Note.objects.count(), 0)
+
+    @staticmethod
+    def image():
+        buffer = io.BytesIO()
+        Image.new('RGB', (4, 4), 'white').save(buffer, 'PNG')
+        return SimpleUploadedFile('nota.png', buffer.getvalue(), 'image/png')
 
     def test_edit_archive_and_restore(self):
         note = Note.objects.create(patient=self.patient, content='Primera versión.')

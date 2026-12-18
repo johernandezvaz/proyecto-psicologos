@@ -21,8 +21,8 @@ Prioridad: **Alta** = exigido por la LFPDPPP para un aviso de privacidad válido
 
 | # | Prioridad | Sección | Qué falta | Cómo quedó hoy |
 |---|---|---|---|---|
-| P1 | Alta | 1. Quién es responsable | **Identidad del responsable**: nombre o razón social, domicilio y RFC. | «SigmundFiles es responsable del tratamiento…», sin persona física ni moral identificada. |
-| P2 | Alta | 1. Quién es responsable | **Confirmar con asesoría legal el reparto de papeles**: el psicólogo(a) como responsable de los datos de sus pacientes y SigmundFiles como encargado. | El texto ya afirma ese reparto; falta validarlo. |
+| P1 | Alta | 1. Quién es responsable | **Identidad del responsable**: nombre o razón social, domicilio y RFC. | «FreudNote es responsable del tratamiento…», sin persona física ni moral identificada. |
+| P2 | Alta | 1. Quién es responsable | **Confirmar con asesoría legal el reparto de papeles**: el psicólogo(a) como responsable de los datos de sus pacientes y FreudNote como encargado. | El texto ya afirma ese reparto; falta validarlo. |
 | P3 | Alta | 7. Derechos ARCO | **Medio para ejercer los derechos ARCO**: correo (u otro medio) de contacto de privacidad. | Solo dice qué se puede hacer desde el perfil y la exportación a PDF. No hay medio de contacto. |
 | P4 | Alta | 7. Derechos ARCO | **Requisitos de la solicitud ARCO** (qué debe incluir: nombre, identificación, derecho que ejerce, etc.). | Se quitó. |
 | P5 | Alta | 7. Derechos ARCO | **Plazo de respuesta** a las solicitudes ARCO. | Se quitó. |
@@ -51,5 +51,5 @@ Hoy los términos tienen las secciones 1 a 5 (servicio, cuenta, expedientes, uso
 ## Otros pendientes de cumplimiento
 
 - **Revisión legal completa** de ambas páginas. Ya no hay banner de borrador, pero el texto no lo ha revisado un abogado.
-- **Aviso de privacidad del psicólogo a sus pacientes**: los términos dicen que cada psicólogo(a) es responsable de dar su propio aviso a sus pacientes y de obtener su consentimiento. SigmundFiles no ofrece hoy una plantilla; decidir si se ofrecerá.
+- **Aviso de privacidad del psicólogo a sus pacientes**: los términos dicen que cada psicólogo(a) es responsable de dar su propio aviso a sus pacientes y de obtener su consentimiento. FreudNote no ofrece hoy una plantilla; decidir si se ofrecerá.
 - **Cloudinary**: confirmar la región de la cuenta y si el plan permite elegirla (mismo dato que P8; ver también `docs/SECURITY_CHECKLIST.md`, sección C).

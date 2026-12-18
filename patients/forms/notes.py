@@ -23,6 +23,7 @@ class NoteForm(AccessibleFormMixin, forms.ModelForm):
         }
         help_texts = {
             'duration_minutes': 'En minutos.',
+            'content': 'Escribe la nota, adjunta una imagen o las dos cosas.',
         }
         widgets = {
             'session_date': DateInput(),
@@ -35,7 +36,6 @@ class NoteForm(AccessibleFormMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['session_date'].widget.attrs['max'] = timezone.localdate().isoformat()
         self.fields['content'].widget.attrs['class'] = 'form-input note-editor__text'
-        self.fields['content'].error_messages['required'] = 'La nota está vacía.'
 
     def clean_session_date(self):
         value = self.cleaned_data['session_date']
@@ -50,16 +50,24 @@ class NoteForm(AccessibleFormMixin, forms.ModelForm):
         return value
 
     def clean_content(self):
-        value = self.cleaned_data['content'].strip()
-        if not value:
-            raise forms.ValidationError('La nota está vacía.')
-        return value
+        return self.cleaned_data['content'].strip()
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
         if image and getattr(image, 'size', 0) > MAX_IMAGE_MB * 1024 * 1024:
             raise forms.ValidationError(f'La imagen pesa más de {MAX_IMAGE_MB} MB.')
         return sanitize_image(image) if image else image
+
+    def clean(self):
+        cleaned = super().clean()
+        # Una imagen rechazada ya muestra su propio error: no se suma el de nota vacía.
+        if cleaned.get('content') or 'image' in self.errors:
+            return cleaned
+        uploaded = self.files.get(self.add_prefix('image'))
+        keeps_image = cleaned.get('image') and not cleaned.get('remove_image')
+        if not uploaded and not keeps_image:
+            self.add_error('content', 'La nota está vacía. Escribe algo o adjunta una imagen.')
+        return cleaned
 
     def save(self, commit=True):
         note = super().save(commit=False)

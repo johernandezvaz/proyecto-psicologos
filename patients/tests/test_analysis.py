@@ -145,6 +145,8 @@ class ReportTests(TestCase):
 
     def test_ranges(self):
         self.assertEqual(self.report(rango='5')['note_count'], 5)
+        Note.objects.create(patient=self.patient, content='', image='nota.png')  # solo imagen: no cuenta
+        self.assertEqual(self.report()['note_count'], 5)
         report = self.report(rango='fechas', desde=date(2026, 10, 10), hasta=date(2026, 10, 25))
         self.assertEqual(report['note_count'], 2)
 

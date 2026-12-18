@@ -39,8 +39,8 @@ class SendMailTemplateTests(SimpleTestCase):
         message = mail.outbox[0]
         self.assertEqual(message.from_email, settings.DEFAULT_FROM_EMAIL)
         self.assertEqual(message.to, ['ana@example.test'])
-        self.assertEqual(message.subject, 'Correo de prueba · SigmundFiles')
-        self.assertIn('SigmundFiles', message.body)
+        self.assertEqual(message.subject, 'Correo de prueba · FreudNote')
+        self.assertIn('FreudNote', message.body)
         self.assertEqual(message.alternatives[0].mimetype, 'text/html')
 
     @override_settings(EMAIL_MISSING_SETTINGS=['EMAIL_HOST', 'EMAIL_HOST_PASSWORD'])

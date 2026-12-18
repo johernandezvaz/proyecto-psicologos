@@ -35,18 +35,18 @@ services:
       - key: CLOUDINARY_FOLDER
         value: sigmundfiles
       # Dominio propio (docs/DOMINIO.md). La forma canónica es sin www, igual que en Render
-      # (Custom Domains: www.sigmundfiles.com «redirects to sigmundfiles.com» en el borde de Render).
+      # (Custom Domains: www.freudnote.com «redirects to freudnote.com» en el borde de Render).
       # Nunca pongas www aquí sin cambiar antes esa redirección en Render: sería un bucle.
       # URL pública sin barra final: canonical, Open Graph, JSON-LD, robots.txt y sitemap.xml.
       - key: SITE_URL
-        value: https://sigmundfiles.com
+        value: https://freudnote.com
       # El host de Render (RENDER_EXTERNAL_HOSTNAME) se agrega solo a las dos listas.
       - key: ALLOWED_HOSTS
-        value: sigmundfiles.com,www.sigmundfiles.com
+        value: freudnote.com,www.freudnote.com
       - key: CSRF_TRUSTED_ORIGINS
-        value: https://sigmundfiles.com,https://www.sigmundfiles.com
+        value: https://freudnote.com,https://www.freudnote.com
       # Activa: sigmundfiles.onrender.com (y cualquier otro host permitido) redirige con 301 a
-      # SITE_URL. Dominios verificados en Render el 2026-12-14. /healthz nunca se redirige.
+      # SITE_URL. Dominios verificados en Render el 2026-12-18. /healthz nunca se redirige.
       - key: CANONICAL_HOST_REDIRECT
         value: "True"
       # Opcionales: códigos de verificación (meta tag) de Google Search Console y Bing.

@@ -39,12 +39,12 @@ DEBUG = env_bool('DEBUG')
 # /admin/ solo existe si se pide explícitamente (T16): no hay modelos registrados y es superficie de ataque.
 ADMIN_ENABLED = env_bool('ADMIN_ENABLED')
 
-# URL pública del sitio, sin barra final (en producción, https://sigmundfiles.com). La usan canonical,
+# URL pública del sitio, sin barra final (en producción, https://freudnote.com). La usan canonical,
 # Open Graph, robots.txt y sitemap.xml. Al cambiar de dominio basta con cambiar esta variable.
 SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
 if SITE_URL and not SITE_URL.startswith(('https://', 'http://')):
-    raise ImproperlyConfigured('SITE_URL debe empezar con https:// (p. ej. https://sigmundfiles.com).')
-# Dominio propio: con True, cualquier otro host (www.sigmundfiles.com, *.onrender.com) redirige con 301 a SITE_URL.
+    raise ImproperlyConfigured('SITE_URL debe empezar con https:// (p. ej. https://freudnote.com).')
+# Dominio propio: con True, cualquier otro host (www.freudnote.com, *.onrender.com) redirige con 301 a SITE_URL.
 # Apagado por defecto; ver docs/DOMINIO.md. /healthz queda fuera de la redirección.
 CANONICAL_HOST_REDIRECT = env_bool('CANONICAL_HOST_REDIRECT')
 if CANONICAL_HOST_REDIRECT and not SITE_URL:
@@ -101,6 +101,7 @@ MIDDLEWARE = [
     'seo.middleware.CanonicalHostMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'csp.middleware.CSPMiddleware',
+    'sigmundfiles.middleware.OcrWorkerCSPMiddleware',
     'sigmundfiles.middleware.PermissionsPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     # noindex central (después de WhiteNoise para no tocar los estáticos).
@@ -204,7 +205,7 @@ if RUNNING_TESTS:
 # ---------- Verificación en dos pasos (TOTP, django-otp) ----------
 # True: toda cuenta debe activar la verificación en dos pasos antes de abrir cualquier expediente.
 REQUIRE_2FA = env_bool('REQUIRE_2FA')
-OTP_TOTP_ISSUER = 'SigmundFiles'
+OTP_TOTP_ISSUER = 'FreudNote'
 TWO_FACTOR_LOGIN_TIMEOUT = 5 * 60  # segundos para escribir el código tras la contraseña
 
 # ---------- Recuperación de contraseña ----------
@@ -325,7 +326,7 @@ ANALYSIS_MIN_NOTES = 3      # con menos notas se muestra un estado vacío
 # ---------- Correo ----------
 # SMTP por variables de entorno: Resend (smtp.resend.com, puerto 2587 con STARTTLS, usuario «resend» y
 # una API key como contraseña). El plan gratis de Render bloquea los puertos 25, 465 y 587: por eso
-# 2587. El dominio sigmundfiles.com está verificado en Resend (SPF y DKIM). EMAIL_BACKEND es opcional:
+# 2587. El dominio freudnote.com está verificado en Resend (SPF y DKIM). EMAIL_BACKEND es opcional:
 # en desarrollo, 'django.core.mail.backends.console.EmailBackend' imprime los correos en la terminal.
 # Si falta alguna variable, la app arranca igual: accounts.mail registra el error y no envía.
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND') or 'django.core.mail.backends.smtp.EmailBackend'
@@ -354,7 +355,7 @@ EMAIL_MISSING_SETTINGS = [
 if RUNNING_TESTS:
     # Las pruebas nunca salen a internet, diga lo que diga el .env.
     EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
-    DEFAULT_FROM_EMAIL = SERVER_EMAIL = 'SigmundFiles <no-reply@example.test>'
+    DEFAULT_FROM_EMAIL = SERVER_EMAIL = 'FreudNote <no-reply@example.test>'
     EMAIL_MISSING_SETTINGS = []
 
 # ---------- Producción (detrás del proxy HTTPS de Render) ----------

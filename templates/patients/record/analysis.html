@@ -46,7 +46,7 @@ Pestaña Análisis: repeticiones entre sesiones (patients/analysis/report.py).
 {% if not analysis.enough %}
 <section class="card empty-state empty-state--inline">
     <h2 class="empty-state__title">Aún no hay suficientes notas</h2>
-    <p class="empty-state__text">El análisis necesita al menos 3 notas en las sesiones elegidas{% if analysis.note_count %}; ahora hay {{ analysis.note_count }}{% endif %}. Con más sesiones se pueden comparar las más recientes con las anteriores.</p>
+    <p class="empty-state__text">El análisis necesita al menos 3 notas con texto en las sesiones elegidas{% if analysis.note_count %}; ahora hay {{ analysis.note_count }}{% endif %}. Con más sesiones se pueden comparar las más recientes con las anteriores.</p>
     {% if not patient.is_archived %}<a href="{% url 'note_create' patient.pk %}" class="btn btn-outline">{% include "includes/icon.html" with name="plus" %}Escribir una nota</a>{% endif %}
 </section>
 {% elif analysis.themes_missing %}

@@ -61,5 +61,5 @@ class RequireTwoFactorMiddleware:
 
         if two_factor.is_enabled(request.user):
             return None
-        messages.info(request, 'Para usar SigmundFiles, primero activa la verificación en dos pasos.')
+        messages.info(request, 'Para usar FreudNote, primero activa la verificación en dos pasos.')
         return redirect('two_factor_setup')

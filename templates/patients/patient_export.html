@@ -1,7 +1,7 @@
 {% extends "base_dashboard.html" %}
 {% load static %}
 
-{% block title %}Exportar expediente · SigmundFiles{% endblock %}
+{% block title %}Exportar expediente · FreudNote{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/patients/record.css' %}">
@@ -26,7 +26,7 @@
 
     <header class="form-header">
         <h1 class="page-title">Exportar expediente a PDF</h1>
-        <p class="page-subtitle">Incluye datos personales, historial médico, familia y notas de sesión, con la leyenda <span class="badge-confidential">{% include "includes/icon.html" with name="lock" %}Confidencial</span>. {% if form.asked_password %}Por seguridad, confirma tu contraseña.{% endif %} Guarda el archivo en un lugar protegido: fuera de SigmundFiles ya no podemos resguardarlo.</p>
+        <p class="page-subtitle">Incluye datos personales, historial médico, familia y notas de sesión, con la leyenda <span class="badge-confidential">{% include "includes/icon.html" with name="lock" %}Confidencial</span>. {% if form.asked_password %}Por seguridad, confirma tu contraseña.{% endif %} Guarda el archivo en un lugar protegido: fuera de FreudNote ya no podemos resguardarlo.</p>
     </header>
 
     {% include "includes/error_summary.html" %}

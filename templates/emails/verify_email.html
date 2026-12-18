@@ -2,7 +2,7 @@
 {% block heading %}Confirma tu correo{% endblock %}
 {% block content %}
 <p style="margin:0 0 16px;">Hola{% if first_name %}, {{ first_name }}{% endif %}:</p>
-<p style="margin:0;">Gracias por crear tu cuenta en SigmundFiles. Para activarla, usa este botón:</p>
+<p style="margin:0;">Gracias por crear tu cuenta en FreudNote. Para activarla, usa este botón:</p>
 {% include "emails/button.html" with url=verify_url label="Confirmar mi correo" %}
 <p style="margin:0 0 16px;font-size:14px;color:#5E636B;">Caduca en {{ valid_hours }} horas y solo sirve una vez. Si caduca, pide otro desde la página de inicio de sesión.</p>
 <p style="margin:0 0 16px;font-size:14px;color:#5E636B;">Si el botón no funciona, copia este enlace en tu navegador:<br><span style="word-break:break-all;">{{ verify_url }}</span></p>

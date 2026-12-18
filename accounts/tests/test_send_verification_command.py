@@ -10,7 +10,7 @@ from accounts.models import Psychologist
 from patients.tests.factories import PASSWORD, make_psychologist
 
 
-@override_settings(SITE_URL='https://sigmundfiles.com')
+@override_settings(SITE_URL='https://freudnote.com')
 class SendVerificationCommandTests(TestCase):
     def pending(self):
         return Psychologist.objects.create_user(
@@ -28,7 +28,7 @@ class SendVerificationCommandTests(TestCase):
         self.assertIn('activa=False', output)
         self.assertIn('enviado', output)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn('https://sigmundfiles.com/accounts/verify/', mail.outbox[0].body)
+        self.assertIn('https://freudnote.com/accounts/verify/', mail.outbox[0].body)
         self.assertNotIn('/accounts/verify/', output)  # nunca imprime el enlace
 
     def test_active_account_gets_nothing(self):
